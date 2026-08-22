@@ -722,6 +722,17 @@ Relevant? [y/n/skip]:
 **Cause:** `cli._render_window_lines` (line 546) calls `judge.build_prompt(issue, window)` — the
 *model* prompt — and hands it to `format_labeling_prompt`.
 
+**Severity, verified independently:** this does NOT leak the model's answer, and the
+calibration numbers are not invalid because of it. `build_prompt(issue, window)` takes no
+judgment argument, and the interactive loop in `cmd_calibrate` prints nothing else before
+reading the keypress — so the score, the rationale and the threshold are all genuinely
+unseen by the labeler. DEMO.md's claim of "no visibility into the model's score" is true as
+written. What the labeler actually sees is the model's *task framing*: an `EVENT_ID` line, a
+`### TASK` heading, and a JSON schema instructing a reply of `{"score": ...}`. The cost is
+that a human is asked to answer a question posed to a machine, which is confusing and frames
+relevance in the model's terms rather than the user's own. Fix it because a labeling screen
+should read like one, not because the calibration is currently wrong.
+
 **Fix:** add a human renderer next to the labeling text, in
 `exhibit_a/calibrate/curve.py`:
 
