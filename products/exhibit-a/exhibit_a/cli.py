@@ -47,7 +47,7 @@ from exhibit_a.calibrate import (
     summarize_calibration,
 )
 from exhibit_a.calibrate.stats import CalibrationSummary
-from exhibit_a.connectors import ConnectorError, ParseStats, detect_source_kind, iter_source
+from exhibit_a.connectors import ConnectorError, ParseStats, iter_source
 from exhibit_a.exhibit import (
     assemble_exhibit,
     render_json as render_exhibit_json,

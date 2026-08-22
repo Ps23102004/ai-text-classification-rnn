@@ -541,6 +541,9 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       r.setProperty('--light-y', ly.toFixed(4)); });
   }, { passive: true });
 }
+/* Exposed for the screenshot harness: lets a test drive and freeze the motion
+   layer without reaching into module scope. */
+window.lg = { morph, unmorph, readSpring, stagger, buildSpring, SPRINGS };
 window.__labReady = true;
 </script>
 </body>
