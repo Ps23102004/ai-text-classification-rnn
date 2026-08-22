@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en" data-product="mailroom">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid Glass — data components</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/material.css">
+<link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/data.css">
+<style>
+  /* Harness-only. base.css is another engineer's file; this is the minimum
+     reset needed to look at the data components before it lands. */
+  html { font-size: 100%; }
+  body {
+    margin: 0;
+    min-block-size: 100vh;
+    font-family: var(--font-text);
+    font-size: var(--t-body);
+    line-height: var(--lh-body);
+    color: var(--ink-1);
+    background-color: var(--bg-app);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Something with structure BEHIND the glass, so refraction and the scroll
+     edge have something to bend and dim. The checkerboard is the acceptance
+     test of DESIGN.md 2.5. */
+  .bg {
+    position: fixed; inset: 0; z-index: -1;
+    background:
+      radial-gradient(60vmax 50vmax at 12% 8%,  oklch(0.72 0.16 262 / 0.55), transparent 60%),
+      radial-gradient(52vmax 46vmax at 88% 22%, oklch(0.74 0.15 158 / 0.45), transparent 62%),
+      radial-gradient(58vmax 52vmax at 60% 92%, oklch(0.70 0.17  28 / 0.40), transparent 60%),
+      conic-gradient(from 0deg, oklch(0.55 0.02 265) 0 25%, oklch(0.62 0.02 265) 0 50%) 0 0 / 24px 24px,
+      var(--bg-app);
+  }
+  .wrap { max-inline-size: 76rem; margin-inline: auto; padding: var(--sp-6) var(--sp-5) var(--sp-12); display: grid; gap: var(--sp-8); }
+  .bar {
+    position: sticky; top: var(--sp-3); z-index: 40;
+    display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: center;
+    padding: var(--sp-3) var(--sp-4);
+  }
+  .bar label { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--t-caption); color: var(--ink-2); }
+  .bar select, .bar input {
+    font: inherit; font-size: var(--t-caption); color: var(--ink-1);
+    background: var(--bg-opaque); border: 1px solid var(--border-control);
+    border-radius: var(--r-2); corner-shape: var(--corner); padding: var(--sp-1) var(--sp-2);
+    min-block-size: var(--hit-min);
+  }
+  .bar select:focus-visible, .bar input:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  section { display: grid; gap: var(--sp-5); }
+  h2 {
+    margin: 0; font-size: var(--t-title2); letter-spacing: var(--tr-title2);
+    line-height: var(--lh-title); font-weight: var(--fw-title);
+  }
+  .panel { padding: var(--sp-5); display: grid; gap: var(--sp-5); }
+  .two { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; }
+  .note { font-size: var(--t-footnote); color: var(--ink-2); max-inline-size: var(--measure); margin: 0; }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<div class="wrap">
+  <div class="bar lg-l2" role="group" aria-label="Verification states">
+    <label>theme
+      <select id="c-theme"><option value="">system</option><option value="light">light</option><option value="dark">dark</option></select>
+    </label>
+    <label>transparency
+      <select id="c-transparency"><option value="">system</option><option value="reduce">reduce</option><option value="allow">allow</option></select>
+    </label>
+    <label>contrast
+      <select id="c-contrast"><option value="">system</option><option value="more">more</option><option value="normal">normal</option></select>
+    </label>
+    <label>motion
+      <select id="c-motion"><option value="">system</option><option value="reduce">reduce</option><option value="full">full</option></select>
+    </label>
+    <label>product
+      <select id="c-product"><option value="mailroom">mailroom</option><option value="exhibit-a">exhibit-a</option><option value="thousand-readers">thousand-readers</option><option value="">none</option></select>
+    </label>
+    <label>density
+      <select id="c-density"><option value="">default</option><option value="compact">compact</option></select>
+    </label>
+    <label>type-scale
+      <select id="c-scale"><option value="">product default</option><option value="0.9">0.9</option><option value="1">1.0</option><option value="1.15">1.15</option><option value="1.35">1.35</option></select>
+    </label>
+  </div>
+
+  <section id="s-mailroom">
+    <h2>Mailroom</h2>
+    <div class="panel lg-l1">
+      <div id="verdicts" class="two"></div>
+      <div id="deadlines" class="two"></div>
+      <div id="mr-evidence"></div>
+    </div>
+  </section>
+
+  <section id="s-exhibit">
+    <h2>Exhibit A</h2>
+    <div class="panel lg-l1">
+      <div id="prc"></div>
+      <div id="timeline"></div>
+      <div id="ex-evidence" class="two"></div>
+    </div>
+  </section>
+
+  <section id="s-tr">
+    <h2>Thousand Readers</h2>
+    <div class="panel lg-l1">
+      <div id="tr-stats" class="lg-stat-row"></div>
+      <div id="ablation"></div>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+import material from './js/material.js';
+import D, { PRCurve, Timeline, Ablation, createVerdict, createDeadline, createEvidence,
+             createStatTile, createProvenance } from './js/data.js';
+
+material.installFilters();
+
+/* ---- state controls ---------------------------------------------------- */
+const root = document.documentElement;
+const url = new URL(location.href);
+const map = { theme: 'c-theme', transparency: 'c-transparency', contrast: 'c-contrast',
+              motion: 'c-motion', product: 'c-product', density: 'c-density' };
+for (const [attr, id] of Object.entries(map)) {
+  const sel = document.getElementById(id);
+  const q = url.searchParams.get(attr);
+  if (q !== null) { sel.value = q; }
+  const apply = () => { if (sel.value) root.dataset[attr] = sel.value; else delete root.dataset[attr]; };
+  sel.addEventListener('change', apply); apply();
+}
+const scale = document.getElementById('c-scale');
+const qs = url.searchParams.get('scale');
+if (qs) scale.value = qs;
+const applyScale = () => { if (scale.value) root.style.setProperty('--type-scale', scale.value); else root.style.removeProperty('--type-scale'); };
+scale.addEventListener('change', applyScale); applyScale();
+
+/* ---- 1. Verdict banners ------------------------------------------------- */
+const V = document.getElementById('verdicts');
+V.append(
+  createVerdict({
+    verdict: 'scam', word: 'LIKELY SCAM',
+    detail: 'This letter is not from the IRS. Do not pay it and do not call the number on it.',
+    reasons: [
+      'The IRS never asks for payment in gift cards. This letter does.',
+      'The return address is a private mailbox in Nevada, not an IRS service centre.',
+      'The notice number CP-2000A does not exist. The real one is CP2000.',
+    ],
+  }),
+  createVerdict({
+    verdict: 'real', word: 'REAL',
+    detail: 'This is a genuine Medicaid renewal notice from the State of Ohio.',
+    reasons: [
+      'The return address matches the Ohio Department of Medicaid on file.',
+      'The case number format and check digit are valid.',
+    ],
+  }),
+  createVerdict({
+    verdict: 'unverified', word: 'UNVERIFIED',
+    detail: 'We could not check this one. Call the number on your own statement, not the number on this letter.',
+    reasons: [
+      'The sender is a collections agency we have no record of.',
+      'The photograph cut off the top-left corner where the notice number sits.',
+    ],
+  }),
+);
+
+/* ---- 2. Deadline cards -------------------------------------------------- */
+const DL = document.getElementById('deadlines');
+const today = new Date();
+const plus = (n) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + n);
+const ocr = 'Notice date: March 15, 2026\nYou must respond within 30 days of the date of this notice or your coverage will end.';
+DL.append(
+  createDeadline({
+    deadline: plus(5),
+    calc: [
+      { term: 'Notice date', value: '15 Mar 2026',
+        prov: { label: 'source', text: ocr, span: [13, 27], meta: { page: '1', confidence: '0.98' } } },
+      { term: 'Time allowed', value: '30 days',
+        prov: { label: 'source', text: ocr, span: [56, 63], meta: { page: '1', confidence: '0.94' } } },
+      { term: 'Deadline', value: '14 Apr 2026', sum: true },
+    ],
+  }),
+  createDeadline({
+    deadline: plus(16),
+    calc: [
+      { term: 'Notice date', value: '02 Aug 2026' },
+      { term: 'Time allowed', value: '45 days' },
+      { term: 'Deadline', value: '16 Sep 2026', sum: true },
+    ],
+  }),
+  createDeadline({
+    deadline: plus(-3),
+    calc: [
+      { term: 'Notice date', value: '01 Jul 2026' },
+      { term: 'Time allowed', value: '21 days' },
+      { term: 'Deadline', value: '22 Jul 2026', sum: true },
+    ],
+  }),
+  createDeadline({
+    deadline: null,
+    calc: [
+      { term: 'Notice date', value: 'not found' },
+      { term: 'Time allowed', value: '30 days' },
+      { term: 'Deadline', value: 'cannot compute', sum: true },
+    ],
+  }),
+);
+
+/* ---- 3. Mailroom evidence (the OCR text) -------------------------------- */
+const ocrPage = 'AMOUNT DUE:  $1,247.63\nIf we do not hear from you by April 14, 2026, your Medicaid\ncoverage will end on May 1, 2026.\n\nCase number: 4830-771-0092\nSSN on file: XXX-XX-4471';
+const at = (needle) => { const i = ocrPage.indexOf(needle); return [i, i + needle.length]; };
+document.getElementById('mr-evidence').append(createEvidence({
+  text: ocrPage,
+  mark: at('April 14, 2026'),
+  redactions: [[...at('XXX-XX-4471'), 'SSN redacted']],
+  id: 'scan_p1_r14',
+  hash: '9b21ce7743aa08f5d0c6b1e4907f3a2d',
+  hashState: 'verified',
+  when: '2026-08-14T09:12:00Z',
+  source: 'page 1 of 2',
+}));
+
+/* ---- 4. Precision / recall curve ---------------------------------------- */
+function curveData(n = 61, shift = 0) {
+  const out = [];
+  for (let i = 0; i < n; i += 1) {
+    const t = i / (n - 1);
+    const recall = Math.max(0.02, Math.min(1, 1.02 - Math.pow(t, 1.55) * 0.98 - shift * 0.1));
+    const precision = Math.max(0.05, Math.min(0.99, 0.34 + 0.62 * Math.pow(t, 0.75) + shift * 0.05));
+    const wr = 0.05 + 0.05 * (1 - t);
+    const wp = 0.10 * (1 - t) + 0.03;
+    out.push({
+      t, recall, precision,
+      recallLo: Math.max(0, recall - wr), recallHi: Math.min(1, recall + wr),
+      precisionLo: Math.max(0, precision - wp), precisionHi: Math.min(1, precision + wp),
+    });
+  }
+  return out;
+}
+const curve = new PRCurve({
+  points: curveData(),
+  threshold: 0.62,
+  title: 'Calibration',
+  sub: 'Move the threshold to trade recall for precision.',
+  labelled: 27, total: 40,
+});
+document.getElementById('prc').appendChild(curve.el);
+window.__curve = curve;
+
+/* ---- 5. Timeline with a real coverage gap ------------------------------- */
+const tl = new Timeline({
+  start: '2023-01-01', end: '2025-06-30',
+  title: 'Incident timeline',
+  sub: 'Clusters of related messages, and the windows where no source has anything at all.',
+  clusters: [
+    { id: 'a', label: 'Contract signed', start: '2023-02-06', end: '2023-02-20', count: 31, tone: 'accent' },
+    { id: 'b', label: 'First late payment', start: '2023-05-11', end: '2023-06-02', count: 18, tone: 'caution' },
+    { id: 'c', label: 'Access revoked', start: '2024-03-04', end: '2024-03-26', count: 64, tone: 'critical' },
+    { id: 'd', label: 'Counsel engaged', start: '2024-09-02', end: '2024-09-30', count: 22, tone: 'accent' },
+    { id: 'e', label: 'Settlement talks', start: '2024-10-14', end: '2024-12-01', count: 47, tone: 'good' },
+    { id: 'f', label: 'Filing', start: '2025-04-02', end: '2025-05-20', count: 12, tone: 'accent' },
+  ],
+  gaps: [
+    { start: '2023-08-14', end: '2023-12-19' },
+    { start: '2025-01-08', end: '2025-02-02' },
+  ],
+});
+document.getElementById('timeline').appendChild(tl.el);
+
+/* ---- 6. Exhibit A evidence ---------------------------------------------- */
+document.getElementById('ex-evidence').append(
+  createEvidence({
+    text: 'we agreed on the 14th.  you said the wire would clear "no later than friday"\nand it did not.',
+    mark: [39, 68],
+    id: 'ev_e192f5bd9026f2e4',
+    hash: '3f9a1b2c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f90',
+    hashState: 'verified',
+    when: '2024-03-14T21:07:00Z',
+    source: 'thread 4471',
+  }),
+  createEvidence({
+    text: 'I never said that.',
+    id: 'ev_0a71c3d8e05b1f22',
+    hash: '00c1a5b7e9d3f4602a8b7c6d5e4f3a21',
+    hashState: 'mismatch',
+    when: '2024-03-15T08:02:00Z',
+    source: 'thread 4471',
+    mono: true,
+  }),
+);
+
+/* ---- 7. Thousand Readers ------------------------------------------------ */
+document.getElementById('tr-stats').append(
+  createStatTile({
+    label: 'Largest single-sentence cost',
+    value: -0.31, unit: 'z', signed: true, size: 'display', tone: 'critical', sig: true,
+    ci: { lo: -0.44, hi: -0.18, min: -0.6, max: 0.6, zero: 0 },
+    note: 'Sentence 4 · q = 0.021 · survives correction',
+  }),
+  createStatTile({
+    label: 'Panel reliability (Spearman-Brown)',
+    value: 0.82, size: 'lg', tone: 'good',
+    ci: { lo: 0.74, hi: 0.88, min: 0, max: 1, zero: 0.7 },
+    note: 'Above the 0.70 floor. Results below are reportable.',
+  }),
+  createStatTile({
+    label: 'Mean effect, whole document',
+    value: 0.02, unit: 'z', signed: true, tone: 'unknown', sig: false,
+    ci: { lo: -0.09, hi: 0.13, min: -0.6, max: 0.6, zero: 0 },
+    note: 'q = 0.44 · does not survive correction',
+  }),
+);
+
+const ablation = new Ablation({
+  q: 0.1,
+  title: 'Which sentence costs you',
+  sentences: [
+    { text: 'We rebuilt the scheduler from scratch this quarter.', effect: 0.28, lo: 0.14, hi: 0.42, p: 0.002 },
+    { text: 'It now handles four times the load at half the cost.', effect: 0.41, lo: 0.29, hi: 0.53, p: 0.0004 },
+    { text: 'Obviously this was the right call from the beginning.', effect: -0.31, lo: -0.44, hi: -0.18, p: 0.001 },
+    { text: 'The team worked incredibly hard and I am proud of them.', effect: 0.06, lo: -0.08, hi: 0.20, p: 0.38 },
+    { text: 'Anyone who disagreed simply had not read the design doc.', effect: -0.24, lo: -0.37, hi: -0.11, p: 0.004 },
+    { text: 'Here is the benchmark, the method, and the raw numbers.', effect: 0.19, lo: 0.07, hi: 0.31, p: 0.012 },
+    { text: 'We will publish the failure cases next month.', effect: 0.11, lo: -0.02, hi: 0.24, p: 0.09 },
+    { text: 'It is a genuinely elegant solution.', effect: -0.14, lo: -0.30, hi: 0.02, p: 0.21 },
+  ],
+});
+document.getElementById('ablation').appendChild(ablation.el);
+window.__ablation = ablation;
+window.__tl = tl;
+document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>

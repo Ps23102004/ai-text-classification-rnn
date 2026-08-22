@@ -1,0 +1,1433 @@
+/* ============================================================================
+   LIQUID GLASS -- COMPONENT LAYER
+   products/shared/glass/css/components.css
+
+   The general kit: buttons, segmented control, toolbar, sidebar, sheet/modal,
+   list rows with disclosure, text field, select, toggle, slider, search field,
+   tabs, tooltip, toast, progress, spinner, empty state, file drop zone.
+
+   Load order:  tokens.css -> base.css -> material.css -> motion.css -> components.css
+
+   WHAT THIS FILE OWNS
+     Layout, spacing, typography and interaction states for every control in
+     the kit. It reads tokens only -- no colour, radius, blur or duration is
+     ever a literal here. Where a component sits on glass, it is composed by
+     the AUTHOR adding .lg-l1 / .lg-l2 / .lg-l3 alongside the component class
+     (e.g. <div class="lg-toolbar lg-l2">) -- material.css owns the glass
+     itself, this file only owns what goes inside it.
+
+   WHAT IT DOES NOT OWN
+     The three glass layers, the specular rim, the sheen, the scroll edge, the
+     springs, the morph plumbing (materials.css / motion.css / glass-morph.js),
+     or Rule 1 -- this file never paints a translucent surface directly behind
+     data-encoding colour. Evidence blocks, heat cells and verdict fills are
+     opaque by construction wherever this file lays them out.
+
+   CONVENTION: PLAIN CLASSES, NOT WEB COMPONENTS
+   Every part of this kit is a plain element plus a class, wired by
+   js/components.js only where a native element cannot do the job alone
+   (tabs' roving tabindex, the sheet's morph + focus trap, the tooltip's
+   position, the toast queue, the drop zone's drag state). Native semantics
+   are preferred wherever one exists: <details>/<summary> for disclosure,
+   <input type="checkbox" role="switch"> for the toggle, <input type="range">
+   for the slider, <select> for the select. A native element already has the
+   keyboard behaviour and the ARIA state machine; styling it is less code and
+   fewer bugs than rebuilding it as a <div> with role attributes.
+
+   FOCUS, EVERYWHERE
+   base.css owns the canonical rule (DESIGN.md 8.5) for native interactive
+   elements. This file restates it, scoped with :where() at equal (0,0,1)
+   specificity, for two reasons: components.css must stand on its own while
+   base.css is still being built by another engineer, and this file also adds
+   several custom-role parts (tabs, disclosure summaries, the drop zone) that
+   base.css's selector list does not name. Restating an identical rule is not
+   a conflict -- last-loaded wins with the same values either way.
+
+   MOTION
+   Every transition here reads --spring-* with its matched --dur-* (never
+   ease-in-out), and every animated property is `transform`, `opacity`, or a
+   registered custom property -- never `background-image`, `box-shadow`,
+   `border-radius` or a blur radius (DESIGN.md 9.3). Where a fill needs to
+   report a live value (the slider's fill, determinate progress) the value is
+   carried in a registered custom property driven by `transform: scaleX()`,
+   which is compositor-only and never triggers layout or paint on its own.
+
+   STRUCTURE
+      0  Shared primitives: hit-target overlay, focus rule, control resets
+      1  Buttons -- plain / prominent / destructive
+      2  Segmented control
+      3  Toolbar
+      4  Sidebar
+      5  Sheet / modal
+      6  List rows, with disclosure
+      7  Text field
+      8  Select
+      9  Toggle (switch)
+     10  Slider
+     11  Search field
+     12  Tabs
+     13  Tooltip
+     14  Toast
+     15  Progress and spinner
+     16  Empty state
+     17  File drop zone
+     18  Reduced motion / forced colours / print touch-ups local to this file
+   ========================================================================== */
+
+
+/* ==========================================================================
+   0  SHARED PRIMITIVES
+   ========================================================================== */
+
+@property --lg-progress   { syntax: "<number>";     inherits: false; initial-value: 0; }
+@property --lg-slider-fill{ syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --lg-spin       { syntax: "<angle>";      inherits: false; initial-value: 0deg; }
+
+/* Extended hit target (DESIGN.md 7.4, 8.6, 10.2). Density and inline
+   controls shrink the VISUAL box; the hit target is restored with an
+   overlay pseudo-element sized to --hit-min and centred over the element,
+   never by growing the element's own layout box. A click landing on the
+   pseudo-element resolves to its host, so this needs no pointer-events
+   trickery and no JS. */
+.lg-hit { position: relative; }
+.lg-hit::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  translate: -50% -50%;
+  inline-size: max(100%, var(--hit-min));
+  block-size: max(100%, var(--hit-min));
+}
+
+/* The canonical focus ring (DESIGN.md 8.5), restated here at :where()
+   specificity so this file works whether or not base.css has loaded yet,
+   and extended to the custom-role parts this kit introduces. box-shadow,
+   never outline: it follows corner-shape: squircle and an outline may not. */
+:where(
+    a, button, input, select, textarea, summary, [tabindex],
+    .lg-tab, .lg-chip, .lg-toast__close, .lg-slider-thumb,
+    .lg-dropzone, .lg-disclosure-summary
+  ):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: inherit;
+  corner-shape: inherit;
+}
+
+/* One control reset, consumed by every text-entry surface (field, select,
+   search) so the native chrome never leaks through. */
+.lg-control-reset {
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+
+/* ==========================================================================
+   1  BUTTONS
+   Three weights, matching DESIGN.md's fill rule: plain carries no fill,
+   prominent and destructive are FILLED, and every filled button gets a
+   border in its own -ink colour (DESIGN.md 5.3's fill rule) -- redundant
+   against a deep light-mode fill, load-bearing against a bright dark-mode
+   one, and the same declaration either way so no theme branch is needed
+   here at all.
+   ========================================================================== */
+
+.lg-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  box-sizing: border-box;
+  min-block-size: var(--hit-min);
+  padding-inline: var(--sp-4);
+  padding-block: var(--sp-2);
+  border-radius: var(--r-2);
+  corner-shape: var(--corner);
+  font-family: var(--font-text);
+  font-size: var(--t-subhead);
+  line-height: 1.1;
+  font-weight: var(--fw-emphasis);
+  letter-spacing: var(--tr-subhead);
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-1);
+  transition:
+    transform  var(--dur-snappy) var(--spring-snappy),
+    background-color var(--dur-snappy) var(--spring-snappy),
+    border-color      var(--dur-snappy) var(--spring-snappy);
+}
+.lg-btn:active { transform: scale(var(--lg-press-scale, 0.97)); }
+.lg-btn:not(:active) {
+  transition-duration: var(--dur-bouncy);
+  transition-timing-function: var(--spring-bouncy);
+}
+:root[data-product="mailroom"] .lg-btn:not(:active) {
+  /* --spring-bouncy is already remapped to snappy under Mailroom (tokens.css
+     7); restated selector here only documents that a press-release on a
+     Mailroom button is never playful, it just settles. */
+  transition-timing-function: var(--spring-bouncy);
+}
+.lg-btn:disabled,
+.lg-btn[aria-disabled="true"] {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.lg-btn:disabled { pointer-events: none; }
+.lg-btn svg { inline-size: 1.0625em; block-size: 1.0625em; flex: none; }
+
+/* --- plain: an outlined control, the default weight ---------------------- */
+.lg-btn--plain {
+  border-color: var(--border-control);
+  background: var(--bg-opaque);
+  color: var(--ink-1);
+}
+.lg-btn--plain:hover { background: var(--bg-sunken); }
+
+/* A borderless variant for a toolbar's own buttons, where the L2 glass
+   already provides the boundary and a second outline would double it up. */
+.lg-btn--borderless {
+  border-color: transparent;
+  background: transparent;
+}
+.lg-btn--borderless:hover { background: oklch(from var(--ink-1) l c h / 0.08); }
+.lg-l2 .lg-btn--borderless:hover,
+.lg-l3 .lg-btn--borderless:hover { background: oklch(1 0 0 / 0.10); }
+
+/* --- prominent: the affirmative action, one per view -------------------- */
+.lg-btn--prominent {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.lg-btn--prominent:hover { background: var(--accent-fill); filter: brightness(1.06); }
+
+/* --- destructive: the one action that removes or ends something --------- */
+.lg-btn--destructive {
+  background: var(--critical-fill);
+  color: var(--on-critical);
+  border-color: var(--critical-border);
+}
+.lg-btn--destructive:hover { background: var(--critical-fill); filter: brightness(1.06); }
+
+/* Sizes. Comfort (56px) is Mailroom's default target via --hit-comfort;
+   compact trims padding for dense toolbars but never the hit target. */
+.lg-btn--comfort { min-block-size: var(--hit-comfort); padding-inline: var(--sp-5); }
+.lg-btn--compact {
+  min-block-size: var(--hit-min);
+  padding-inline: var(--sp-3);
+  font-size: var(--t-footnote);
+}
+
+.lg-btn--icon {
+  padding-inline: 0;
+  inline-size: var(--hit-min);
+}
+.lg-btn--icon.lg-btn--comfort { inline-size: var(--hit-comfort); }
+
+.lg-btn-group {
+  display: inline-flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+
+/* ==========================================================================
+   2  SEGMENTED CONTROL
+   A real <fieldset role="radiogroup"> of radio inputs under label text, so
+   arrow-key roving and single-select semantics come from the browser, not
+   from JS. The knob is a single ::before on the group, translated into
+   place with `transform` -- never re-laid-out -- driven by --lg-seg-i, the
+   0-based index of the checked segment, written once by
+   js/components.js on 'change' (and on load, for a pre-checked default).
+   ========================================================================== */
+
+@property --lg-seg-i { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --lg-seg-n { syntax: "<number>"; inherits: false; initial-value: 1; }
+
+.lg-segmented {
+  --lg-seg-i: 0;
+  --lg-seg-n: 1;
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--sp-05);
+  padding: var(--sp-05);
+  border: 0;
+  margin: 0;
+  border-radius: var(--r-2);
+  corner-shape: var(--corner);
+  background: var(--bg-sunken);
+  border: 1px solid var(--hairline);
+  isolation: isolate;
+}
+.lg-l2 .lg-segmented,
+.lg-l3 .lg-segmented { background: oklch(0 0 0 / 0.06); border-color: transparent; }
+:root:not([data-theme="light"]) .lg-l2 .lg-segmented,
+:root:not([data-theme="light"]) .lg-l3 .lg-segmented { background: oklch(0 0 0 / 0.18); }
+
+/* The knob: one element, positioned by percentage of the track and sized by
+   percentage of the track -- both pure `transform`/sizing math, so a resize
+   of the control needs no JS re-measurement. */
+.lg-segmented::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset-block: var(--sp-05);
+  inset-inline-start: var(--sp-05);
+  inline-size: calc((100% - 2 * var(--sp-05)) / var(--lg-seg-n));
+  border-radius: calc(var(--r-2) - var(--sp-05));
+  corner-shape: var(--corner);
+  background: var(--bg-opaque);
+  box-shadow: 0 1px 2px var(--shadow-c-a), 0 1px 1px var(--shadow-c-b);
+  transform: translateX(calc(var(--lg-seg-i) * 100%));
+  transition: transform var(--dur-snappy) var(--spring-snappy);
+}
+:root:not([data-theme="light"]) .lg-segmented::before { background: var(--n-700); }
+
+.lg-segmented__opt {
+  position: relative;
+  z-index: 1;
+  display: flex;
+}
+.lg-segmented input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.lg-segmented label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  min-block-size: calc(var(--hit-min) - 2 * var(--sp-05));
+  padding-inline: var(--sp-3);
+  border-radius: calc(var(--r-2) - var(--sp-05));
+  corner-shape: var(--corner);
+  font-size: var(--t-subhead);
+  font-weight: var(--fw-emphasis);
+  color: var(--ink-2);
+  white-space: nowrap;
+  user-select: none;
+  text-align: center;
+}
+.lg-l2 .lg-segmented label,
+.lg-l3 .lg-segmented label { color: var(--ink-2-glass); }
+.lg-segmented input:checked + label { color: var(--ink-1); }
+.lg-segmented input:focus-visible + label {
+  box-shadow: var(--focus-ring);
+}
+/* Increased contrast: the moving knob is redundant chrome once every fill
+   gains a boundary; a checked segment gets a real border instead. */
+:root:not([data-contrast="normal"]) .lg-segmented::before { display: none; }
+:root:not([data-contrast="normal"]) .lg-segmented input:checked + label {
+  background: var(--bg-opaque);
+  border: 1px solid var(--border-strong);
+}
+:root[data-contrast="more"] .lg-segmented::before { display: none; }
+:root[data-contrast="more"] .lg-segmented input:checked + label {
+  background: var(--bg-opaque);
+  border: 1px solid var(--border-strong);
+}
+
+
+/* ==========================================================================
+   3  TOOLBAR
+   Layout only -- the author supplies .lg-l2 (or, rarely, .lg-l1) alongside
+   this class for the material. A toolbar is L2 by definition (DESIGN.md
+   1.1): it floats over scrolling, arbitrary content, so it may never be L1.
+   ========================================================================== */
+
+.lg-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: var(--hit-comfort);
+  padding-inline: var(--sp-4);
+  padding-block: var(--sp-2);
+}
+.lg-toolbar--sticky {
+  position: sticky;
+  inset-block-start: var(--sp-3);
+  z-index: 50;
+}
+.lg-toolbar__title {
+  font-size: var(--t-headline);
+  font-weight: var(--fw-headline);
+  color: var(--ink-1);
+  margin-inline-end: var(--sp-2);
+}
+.lg-l2 .lg-toolbar__title,
+.lg-l3 .lg-toolbar__title { color: var(--ink-1); }
+.lg-toolbar__spacer { flex: 1 1 auto; }
+.lg-toolbar__group { display: flex; align-items: center; gap: var(--sp-2); }
+.lg-toolbar__divider {
+  align-self: stretch;
+  inline-size: 1px;
+  margin-block: var(--sp-2);
+  background: var(--hairline);
+}
+.lg-l2 .lg-toolbar__divider,
+.lg-l3 .lg-toolbar__divider { background: oklch(1 0 0 / 0.14); }
+:root:not([data-theme="light"]) .lg-l2 .lg-toolbar__divider,
+:root:not([data-theme="light"]) .lg-l3 .lg-toolbar__divider { background: oklch(1 0 0 / 0.10); }
+
+
+/* ==========================================================================
+   4  SIDEBAR
+   A fixed-width column, in-flow (L1), never scrolling away on its own --
+   scrolling belongs to its content, not the frame.
+   ========================================================================== */
+
+.lg-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  inline-size: 17rem;
+  max-inline-size: 100%;
+  padding: var(--sp-3);
+  overflow-y: auto;
+}
+.lg-sidebar__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-05);
+  padding-block: var(--sp-3);
+}
+.lg-sidebar__section + .lg-sidebar__section {
+  border-block-start: 1px solid var(--hairline);
+}
+.lg-sidebar__label {
+  padding-inline: var(--sp-3);
+  font-size: var(--t-caption);
+  font-weight: var(--fw-headline);
+  letter-spacing: var(--tr-caption);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.lg-sidebar__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: var(--hit-min);
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-2);
+  corner-shape: var(--corner);
+  color: var(--ink-1);
+  text-decoration: none;
+  font-size: var(--t-subhead);
+  cursor: pointer;
+}
+.lg-sidebar__item:hover { background: var(--bg-sunken); }
+.lg-sidebar__item[aria-current="page"],
+.lg-sidebar__item[aria-selected="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: var(--fw-emphasis);
+}
+.lg-sidebar__item svg { inline-size: 1.125rem; block-size: 1.125rem; flex: none; }
+.lg-sidebar__count {
+  margin-inline-start: auto;
+  font-variant-numeric: var(--num-tabular);
+  font-size: var(--t-footnote);
+  color: var(--ink-2);
+}
+
+
+/* ==========================================================================
+   5  SHEET / MODAL
+   L3 glass, presented with a morph (js/glass-morph.js hands the trigger and
+   the sheet the same view-transition-name; without View Transitions it runs
+   the identical curve as a FLIP). This file owns the dialog's chrome and the
+   page scrim's layout; material.css owns .lg-page-scrim's colour and
+   .lg-l3's glass.
+
+   `<dialog>` is deliberately NOT used: its UA-native ::backdrop cannot be
+   the glass page-scrim (DESIGN.md 1.2 needs an animated, token-driven scrim,
+   composited under an L3 pane, not a UA pseudo-element outside author CSS
+   reach) and top-layer promotion breaks the view-transition pairing the
+   morph depends on in some engines. A `role="dialog"` div, sized and
+   trapped by this file and js/components.js, gives full control over both.
+   ========================================================================== */
+
+.lg-sheet-host {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: end center;
+  padding: var(--sp-4);
+}
+.lg-sheet-host[hidden] { display: none !important; }
+
+.lg-sheet {
+  position: relative;
+  inline-size: min(34rem, 100%);
+  max-block-size: min(84dvh, 46rem);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.lg-sheet--center { margin-block: auto; }
+.lg-sheet-host:has(.lg-sheet--center) { place-items: center; }
+
+.lg-sheet__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-5) var(--sp-5) var(--sp-3);
+  flex: none;
+}
+.lg-sheet__title {
+  flex: 1;
+  font-size: var(--t-title3);
+  font-weight: var(--fw-title);
+  line-height: var(--lh-title);
+  letter-spacing: var(--tr-title3);
+  color: var(--ink-1);
+  margin: 0;
+}
+.lg-sheet__subtitle {
+  font-size: var(--t-subhead);
+  color: var(--ink-2-glass);
+  margin-block-start: var(--sp-1);
+}
+.lg-sheet__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding-inline: var(--sp-5);
+  padding-block-end: var(--sp-5);
+  max-inline-size: var(--measure);
+}
+.lg-sheet__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  flex: none;
+  border-block-start: 1px solid oklch(1 0 0 / 0.10);
+}
+:root[data-theme="light"] .lg-sheet__footer,
+:root:not([data-theme="dark"]) .lg-sheet__footer { border-block-start-color: oklch(0 0 0 / 0.07); }
+
+/* The dialog itself is what receives view-transition-name and, on the FLIP
+   path, .lg-morphing (motion.css) -- both from js/glass-morph.js, not from
+   here. This file only guards against the class landing on a non-glass
+   surface accidentally clipping the morph's transform. */
+.lg-sheet.lg-morphing { overflow: visible; }
+
+
+/* ==========================================================================
+   6  LIST ROWS, WITH DISCLOSURE
+   .lg-list is a plain, OPAQUE list group (Rule 1: a list of evidence, mail,
+   or objections is content, not chrome). Rows are <li> for a static list or
+   the children of any container the author chooses; a disclosure row is a
+   native <details class="lg-row lg-disclosure"><summary>...</summary>
+   <div class="lg-row-detail">...</div></details> so expand/collapse and
+   keyboard operation exist with zero JS. js/components.js only ANIMATES the
+   open/close height on top of that native baseline -- remove the script tag
+   and disclosure still works, it just snaps instead of springing.
+   ========================================================================== */
+
+.lg-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lg-list--flush { gap: 0; }
+.lg-list--flush .lg-row { border-radius: 0; }
+.lg-list--flush .lg-row + .lg-row { border-block-start: 1px solid var(--hairline); }
+
+.lg-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: var(--row-h, var(--hit-min));
+  padding-inline: var(--sp-4);
+  padding-block: var(--sp-2);
+  border-radius: var(--r-3);
+  corner-shape: var(--corner);
+  background: var(--bg-opaque);
+  border: 1px solid var(--hairline);
+  color: var(--ink-1);
+}
+a.lg-row,
+button.lg-row,
+.lg-row[role="button"] {
+  cursor: pointer;
+  text-decoration: none;
+  text-align: start;
+  font: inherit;
+  width: 100%;
+}
+a.lg-row:hover,
+button.lg-row:hover,
+.lg-row[role="button"]:hover { background: var(--bg-sunken); }
+/* Compact density (Exhibit A, DESIGN.md 10.2): the pseudo-element restores
+   the 44px target the shrunken row no longer visually provides. */
+:root[data-density="compact"] a.lg-row::after,
+:root[data-density="compact"] button.lg-row::after,
+:root[data-density="compact"] .lg-row[role="button"]::after,
+:root[data-density="compact"] .lg-disclosure-summary::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: var(--hit-min);
+  translate: 0 -50%;
+}
+
+.lg-row__lead { flex: none; display: flex; align-items: center; }
+.lg-row__icon,
+.lg-row__avatar {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--r-2);
+  corner-shape: var(--corner);
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  flex: none;
+}
+.lg-row__avatar { border-radius: var(--r-full); corner-shape: var(--corner-round); }
+.lg-row__body { flex: 1 1 auto; min-inline-size: 0; }
+.lg-row__title {
+  font-size: var(--t-body);
+  font-weight: var(--fw-body);
+  color: var(--ink-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lg-row__subtitle {
+  font-size: var(--t-footnote);
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lg-row__trail {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-variant-numeric: var(--num-tabular);
+  color: var(--ink-2);
+  font-size: var(--t-footnote);
+}
+
+/* --- disclosure ------------------------------------------------------------
+   A native <details>. The marker is replaced with a chevron that rotates on
+   the [open] attribute -- `transform` only, so it is always safe to animate,
+   with or without js/components.js height-animating the body. */
+.lg-disclosure { padding: 0; display: block; }
+.lg-disclosure-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: var(--row-h, var(--hit-min));
+  padding-inline: var(--sp-4);
+  padding-block: var(--sp-2);
+  cursor: pointer;
+}
+.lg-disclosure-summary::-webkit-details-marker { display: none; }
+.lg-disclosure-summary::marker { content: ""; }
+.lg-disclosure-summary:hover { background: var(--bg-sunken); }
+.lg-disclosure__chevron {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  color: var(--ink-2);
+  transition: transform var(--dur-snappy) var(--spring-snappy);
+}
+.lg-disclosure[open] > .lg-disclosure-summary .lg-disclosure__chevron {
+  transform: rotate(90deg);
+}
+.lg-row-detail {
+  padding: 0 var(--sp-4) var(--sp-4) calc(var(--sp-4) + 2.25rem + var(--sp-3));
+  color: var(--ink-2);
+  font-size: var(--t-subhead);
+}
+/* js/components.js's animated path measures scrollHeight and drives this
+   custom property with `transform`-adjacent height math is not available in
+   CSS alone, so the animated path uses a max-block-size transition on a
+   wrapper the script controls; height is the one non-transform property this
+   kit transitions, and only here, only on a block-size derived from a single
+   JS-measured constant per toggle (never per frame). */
+.lg-row-detail-wrap {
+  overflow: hidden;
+  max-block-size: 0;
+  transition: max-block-size var(--dur-smooth) var(--spring-smooth);
+}
+.lg-disclosure[open] .lg-row-detail-wrap { max-block-size: var(--lg-detail-h, 60rem); }
+
+
+/* ==========================================================================
+   7  TEXT FIELD
+   ========================================================================== */
+
+.lg-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  max-inline-size: 28rem;
+}
+.lg-field__label {
+  font-size: var(--t-subhead);
+  font-weight: var(--fw-emphasis);
+  color: var(--ink-1);
+}
+.lg-field__label .lg-field__optional {
+  font-weight: var(--fw-body);
+  color: var(--ink-2);
+}
+.lg-field__control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.lg-input,
+.lg-textarea {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--hit-min);
+  padding-inline: var(--sp-3);
+  padding-block: var(--sp-2);
+  border-radius: var(--r-2);
+  corner-shape: var(--corner);
+  background: var(--bg-opaque);
+  border: 1px solid var(--border-control);
+  color: var(--ink-1);
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  transition: border-color var(--dur-snappy) var(--spring-snappy);
+}
+.lg-textarea { min-block-size: 6rem; padding-block: var(--sp-3); resize: vertical; }
+.lg-input::placeholder,
+.lg-textarea::placeholder { color: var(--ink-3); }
+.lg-input:hover,
+.lg-textarea:hover { border-color: var(--border-strong); }
+.lg-input:focus-visible,
+.lg-textarea:focus-visible {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+.lg-input:disabled,
+.lg-textarea:disabled { opacity: 0.5; cursor: not-allowed; }
+.lg-input[aria-invalid="true"],
+.lg-textarea[aria-invalid="true"] { border-color: var(--critical); }
+
+.lg-field__hint { font-size: var(--t-footnote); color: var(--ink-2); }
+.lg-field__error {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--t-footnote);
+  color: var(--critical);
+}
+.lg-field__error svg { inline-size: 1em; block-size: 1em; flex: none; }
+
+/* Case numbers, notice numbers, hashes: identity numerals, slashed zero. */
+.lg-input--ident { font-family: var(--font-mono); font-variant-numeric: var(--num-ident); }
+.lg-input--tnum   { font-variant-numeric: var(--num-tabular); }
+
+
+/* ==========================================================================
+   8  SELECT
+   A wrapper around a native <select> rather than a rebuilt listbox: full
+   keyboard behaviour, type-ahead, and platform ARIA for free. The wrapper
+   exists only to place a chevron -- appearance:none removes the native one
+   without touching the element's actual behaviour.
+   ========================================================================== */
+
+.lg-select {
+  position: relative;
+  display: inline-flex;
+  max-inline-size: 22rem;
+}
+.lg-select select {
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: 100%;
+  box-sizing: border-box;
+  min-block-size: var(--hit-min);
+  padding-inline: var(--sp-3) calc(var(--sp-3) + 1.25rem);
+  padding-block: var(--sp-2);
+  border-radius: var(--r-2);
+  corner-shape: var(--corner);
+  background: var(--bg-opaque);
+  border: 1px solid var(--border-control);
+  color: var(--ink-1);
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  cursor: pointer;
+  transition: border-color var(--dur-snappy) var(--spring-snappy);
+}
+.lg-select select:hover { border-color: var(--border-strong); }
+.lg-select select:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+.lg-select select:disabled { opacity: 0.5; cursor: not-allowed; }
+.lg-select__chevron {
+  position: absolute;
+  inset-inline-end: var(--sp-3);
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  color: var(--ink-2);
+  pointer-events: none;
+}
+
+
+/* ==========================================================================
+   9  TOGGLE (SWITCH)
+   A real <input type="checkbox" role="switch">. Checked state, keyboard
+   (Space to toggle, Tab to reach it) and the accessible name all come from
+   the native element; this file only paints the track/knob and springs the
+   knob's `transform` across it on 'change' -- no JS required at all.
+   ========================================================================== */
+
+.lg-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  cursor: pointer;
+  user-select: none;
+}
+.lg-toggle input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  margin: 0;
+  inline-size: 3rem;
+  block-size: var(--hit-min);
+  flex: none;
+  background: transparent;
+  cursor: pointer;
+}
+/* The track is the input's own background, not a sibling -- so :checked can
+   drive it with zero extra markup. */
+.lg-toggle input::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  translate: 0 -50%;
+  inline-size: 3rem;
+  block-size: 1.75rem;
+  border-radius: var(--r-full);
+  corner-shape: var(--corner-round);
+  background: var(--n-400);
+  transition: background-color var(--dur-snappy) var(--spring-snappy);
+}
+:root:not([data-theme="light"]) .lg-toggle input::before { background: var(--n-600); }
+.lg-toggle input:checked::before { background: var(--good-fill); }
+.lg-toggle input::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0.125rem;
+  translate: 0 -50%;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: var(--r-full);
+  corner-shape: var(--corner-round);
+  background: var(--n-000);
+  box-shadow: 0 1px 3px var(--shadow-c-a), 0 1px 1px var(--shadow-c-b);
+  transition: transform var(--dur-snappy) var(--spring-snappy);
+}
+.lg-toggle input:checked::after { transform: translateX(1.25rem); }
+.lg-toggle input:focus-visible {
+  outline: none;
+}
+.lg-toggle input:focus-visible::before {
+  box-shadow: var(--focus-ring);
+}
+.lg-toggle input:disabled { cursor: not-allowed; }
+.lg-toggle input:disabled::before,
+.lg-toggle input:disabled::after { opacity: 0.5; }
+.lg-toggle__label { font-size: var(--t-subhead); color: var(--ink-1); }
+
+
+/* ==========================================================================
+   10  SLIDER
+   A native <input type="range">. The filled portion of the track is a
+   background gradient split at --lg-slider-fill, a registered <percentage>
+   that js/components.js writes on 'input' -- a discrete write per user
+   interaction, exactly like DESIGN.md 9.1's --edge-p, never a per-frame
+   animation, so it is not subject to the "never animate background-image"
+   rule (there is no animation here, only a value update).
+   ========================================================================== */
+
+.lg-slider {
+  --lg-slider-fill: 0%;
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: 100%;
+  min-inline-size: 10rem;
+  block-size: var(--hit-min);
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+}
+.lg-slider::-webkit-slider-runnable-track {
+  block-size: 0.375rem;
+  border-radius: var(--r-full);
+  background: linear-gradient(to right,
+      var(--accent-fill) 0%, var(--accent-fill) var(--lg-slider-fill),
+      var(--bg-sunken) var(--lg-slider-fill), var(--bg-sunken) 100%);
+  border: 1px solid var(--hairline);
+}
+.lg-slider::-moz-range-track {
+  block-size: 0.375rem;
+  border-radius: var(--r-full);
+  background: var(--bg-sunken);
+  border: 1px solid var(--hairline);
+}
+.lg-slider::-moz-range-progress {
+  block-size: 0.375rem;
+  border-radius: var(--r-full);
+  background: var(--accent-fill);
+}
+.lg-slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  margin-block-start: -0.6875rem;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: var(--r-full);
+  corner-shape: var(--corner-round);
+  background: var(--n-000);
+  border: 1px solid var(--border-control);
+  box-shadow: 0 1px 3px var(--shadow-c-a), 0 1px 1px var(--shadow-c-b);
+  transition: transform var(--dur-snappy) var(--spring-snappy);
+}
+.lg-slider::-moz-range-thumb {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: var(--r-full);
+  corner-shape: var(--corner-round);
+  background: var(--n-000);
+  border: 1px solid var(--border-control);
+  box-shadow: 0 1px 3px var(--shadow-c-a), 0 1px 1px var(--shadow-c-b);
+}
+.lg-slider:active::-webkit-slider-thumb { transform: scale(1.08); }
+.lg-slider:focus-visible { outline: none; }
+.lg-slider:focus-visible::-webkit-slider-thumb { box-shadow: var(--focus-ring); }
+.lg-slider:focus-visible::-moz-range-thumb { box-shadow: var(--focus-ring); }
+.lg-slider:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.lg-slider-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  max-inline-size: 24rem;
+}
+.lg-slider-field__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.lg-slider-field__value {
+  font-variant-numeric: var(--num-tabular);
+  font-size: var(--t-subhead);
+  font-weight: var(--fw-emphasis);
+  color: var(--ink-1);
+}
+
+
+/* ==========================================================================
+   11  SEARCH FIELD
+   ========================================================================== */
+
+.lg-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  max-inline-size: 24rem;
+}
+.lg-search__icon {
+  position: absolute;
+  inset-inline-start: var(--sp-3);
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  color: var(--ink-2);
+  pointer-events: none;
+}
+.lg-search input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--hit-min);
+  padding-inline-start: calc(var(--sp-3) + 1.125rem + var(--sp-2));
+  padding-inline-end: calc(var(--sp-3) + 1.125rem + var(--sp-2));
+  padding-block: var(--sp-2);
+  border-radius: var(--r-full);
+  corner-shape: var(--corner-round);
+  background: var(--bg-sunken);
+  border: 1px solid transparent;
+  color: var(--ink-1);
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  transition: border-color var(--dur-snappy) var(--spring-snappy);
+}
+.lg-l2 .lg-search input,
+.lg-l3 .lg-search input { background: oklch(0 0 0 / 0.06); }
+:root:not([data-theme="light"]) .lg-l2 .lg-search input,
+:root:not([data-theme="light"]) .lg-l3 .lg-search input { background: oklch(0 0 0 / 0.22); }
+.lg-search input::placeholder { color: var(--ink-3); }
+.lg-search input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+.lg-search__clear {
+  position: absolute;
+  inset-inline-end: var(--sp-2);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: var(--r-full);
+  corner-shape: var(--corner-round);
+  border: 0;
+  background: var(--ink-3);
+  color: var(--bg-app);
+  cursor: pointer;
+}
+.lg-search__clear svg { inline-size: 0.8125rem; block-size: 0.8125rem; }
+.lg-search--has-value .lg-search__clear { display: inline-flex; }
+.lg-search__clear:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+
+/* ==========================================================================
+   12  TABS
+   role="tablist" > role="tab" buttons, one role="tabpanel" shown at a time.
+   Roving tabindex and arrow-key navigation are wired by
+   js/components.js's initTabs(); without it every tab is still a real
+   <button> so click and Tab-to-each-one keep working, arrow-key roving is
+   the only thing that needs the script.
+   ========================================================================== */
+
+.lg-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.lg-tablist {
+  display: flex;
+  gap: var(--sp-1);
+  border-block-end: 1px solid var(--hairline);
+  overflow-x: auto;
+  overflow-clip-margin: var(--sp-2);
+}
+.lg-tab {
+  appearance: none;
+  flex: none;
+  position: relative;
+  min-block-size: var(--hit-min);
+  padding-inline: var(--sp-3);
+  padding-block: var(--sp-2);
+  background: transparent;
+  border: 0;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--t-subhead);
+  font-weight: var(--fw-emphasis);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.lg-tab::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--sp-2);
+  inset-block-end: -1px;
+  block-size: 2px;
+  border-radius: var(--r-full);
+  background: transparent;
+  transition: background-color var(--dur-snappy) var(--spring-snappy);
+}
+.lg-tab:hover { color: var(--ink-1); }
+.lg-tab[aria-selected="true"] { color: var(--accent); }
+.lg-tab[aria-selected="true"]::after { background: var(--accent); }
+.lg-tabpanel { outline: none; }
+.lg-tabpanel[hidden] { display: none; }
+
+
+/* ==========================================================================
+   13  TOOLTIP
+   A small, opaque bubble -- not glass. At caption size and a lifespan of a
+   second or two, refraction and a sheen would be pure cost for an effect no
+   one has time to see (DESIGN.md 9.3's budget is better spent on the chrome
+   the user is looking AT). js/components.js positions it: measure the
+   trigger, place above by default, flip below or clamp to the viewport
+   inline, all on show -- never on scroll or resize.
+   ========================================================================== */
+
+.lg-tooltip {
+  position: fixed;
+  z-index: 300;
+  max-inline-size: 18rem;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-2);
+  corner-shape: var(--corner);
+  background: var(--g3-opaque, var(--bg-opaque));
+  color: var(--ink-1);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--g1-shadow, 0 4px 12px var(--shadow-c-a));
+  font-size: var(--t-footnote);
+  line-height: var(--lh-footnote);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(2px) scale(0.98);
+  transition:
+    opacity   var(--dur-snappy) var(--spring-snappy),
+    transform var(--dur-snappy) var(--spring-snappy);
+}
+.lg-tooltip[data-open="true"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+:root:not([data-theme="light"]) .lg-tooltip { background: var(--n-800); }
+
+
+/* ==========================================================================
+   14  TOAST
+   The stacking region is the frame; each toast composes its own material
+   (author adds .lg-l2 for the glass, matching a transient system banner).
+   js/components.js queues, auto-dismisses and removes toasts; the region
+   carries aria-live so the queue is announced without extra wiring.
+   ========================================================================== */
+
+.lg-toast-region {
+  position: fixed;
+  z-index: 400;
+  inset-block-end: var(--sp-6);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--sp-2);
+  align-items: center;
+  max-inline-size: min(28rem, calc(100vw - 2 * var(--sp-4)));
+  pointer-events: none;
+}
+.lg-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  inline-size: 100%;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-3);
+  corner-shape: var(--corner);
+  color: var(--ink-1);
+  opacity: 0;
+  transform: translateY(var(--sp-3)) scale(0.98);
+  transition:
+    opacity   var(--dur-bouncy) var(--spring-bouncy),
+    transform var(--dur-bouncy) var(--spring-bouncy);
+}
+.lg-toast[data-open="true"] { opacity: 1; transform: translateY(0) scale(1); }
+.lg-toast[data-leaving="true"] {
+  opacity: 0;
+  transform: translateY(calc(-1 * var(--sp-2))) scale(0.98);
+  transition-duration: var(--dur-exit);
+  transition-timing-function: var(--spring-exit);
+}
+.lg-toast__icon { flex: none; inline-size: 1.25rem; block-size: 1.25rem; }
+.lg-toast--good .lg-toast__icon    { color: var(--good); }
+.lg-toast--caution .lg-toast__icon { color: var(--caution); }
+.lg-toast--critical .lg-toast__icon{ color: var(--critical); }
+.lg-toast__body { flex: 1 1 auto; min-inline-size: 0; font-size: var(--t-subhead); }
+.lg-toast__title { font-weight: var(--fw-emphasis); }
+.lg-toast__detail { color: var(--ink-2-glass); font-size: var(--t-footnote); }
+.lg-toast__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: var(--r-full);
+  corner-shape: var(--corner-round);
+  border: 0;
+  background: transparent;
+  color: var(--ink-2-glass);
+  cursor: pointer;
+}
+.lg-toast__close:hover { background: oklch(1 0 0 / 0.10); }
+.lg-toast__close svg { inline-size: 0.875rem; block-size: 0.875rem; }
+
+
+/* ==========================================================================
+   15  PROGRESS AND SPINNER
+   Determinate progress fills with `transform: scaleX()` off a registered
+   <number> custom property, --lg-progress (0..1) -- compositor-only, never
+   a width or a background-image change. The spinner rotates a registered
+   <angle>, --lg-spin, so a reduced-motion override can retarget the SAME
+   property to a slow opacity pulse instead of stopping it dead: an
+   indeterminate spinner is functional state, not decoration (DESIGN.md 8.2
+   bans decorative motion; a "loading" indicator is the thing being
+   reported, not an ornament on it), so it keeps moving, just more gently.
+   ========================================================================== */
+
+.lg-progress {
+  --lg-progress: 0;
+  position: relative;
+  inline-size: 100%;
+  block-size: 0.375rem;
+  border-radius: var(--r-full);
+  background: var(--bg-sunken);
+  border: 1px solid var(--hairline);
+  overflow: hidden;
+}
+.lg-progress__fill {
+  position: absolute;
+  inset-block: -1px;
+  inset-inline-start: -1px;
+  inline-size: calc(100% + 2px);
+  border-radius: var(--r-full);
+  background: var(--accent-fill);
+  transform-origin: left center;
+  transform: scaleX(var(--lg-progress));
+  transition: transform var(--dur-smooth) var(--spring-smooth);
+}
+.lg-progress[data-tone="good"] .lg-progress__fill     { background: var(--good-fill); }
+.lg-progress[data-tone="caution"] .lg-progress__fill  { background: var(--caution-fill); }
+.lg-progress[data-tone="critical"] .lg-progress__fill { background: var(--critical-fill); }
+
+/* Indeterminate: a short highlight sweeps the track. `transform` only --
+   never the width or position of a background-image. */
+.lg-progress[data-indeterminate="true"] .lg-progress__fill {
+  inset-inline-start: 0;
+  inline-size: 34%;
+  transform-origin: left center;
+  transform: none;
+  animation: lg-progress-sweep 1.4s linear infinite;
+}
+@keyframes lg-progress-sweep {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(394%); }   /* (100 + 100/0.34)% of the fill's own width */
+}
+
+.lg-spinner {
+  --lg-spin: 0deg;
+  display: inline-block;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: var(--r-full);
+  border: 0.1875rem solid oklch(from var(--accent) l c h / 0.22);
+  border-block-start-color: var(--accent);
+  transform: rotate(var(--lg-spin));
+  animation: lg-spin 0.85s linear infinite;
+}
+@keyframes lg-spin { to { --lg-spin: 360deg; } }
+.lg-spinner--lg { inline-size: 2.5rem; block-size: 2.5rem; border-width: 0.25rem; }
+
+
+/* ==========================================================================
+   16  EMPTY STATE
+   ========================================================================== */
+
+.lg-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--sp-3);
+  padding: var(--sp-10) var(--sp-5);
+  max-inline-size: var(--measure);
+  margin-inline: auto;
+}
+.lg-empty__icon {
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-full);
+  corner-shape: var(--corner-round);
+  background: var(--bg-sunken);
+  color: var(--ink-2);
+  margin-block-end: var(--sp-2);
+}
+.lg-empty__icon svg { inline-size: 1.75rem; block-size: 1.75rem; }
+.lg-empty__title {
+  font-size: var(--t-title3);
+  font-weight: var(--fw-title);
+  color: var(--ink-1);
+}
+.lg-empty__detail {
+  font-size: var(--t-subhead);
+  color: var(--ink-2);
+  max-inline-size: 38ch;
+}
+.lg-empty__actions { display: flex; gap: var(--sp-3); margin-block-start: var(--sp-2); }
+
+
+/* ==========================================================================
+   17  FILE DROP ZONE
+   A <label> wrapping a visually-hidden native <input type="file">, so the
+   whole zone is click-to-browse and Enter/Space-to-browse for free from the
+   native control. js/components.js adds only the drag-over VISUAL state and
+   an aria-live count of what was dropped/selected -- the file picking
+   itself is the browser's.
+   ========================================================================== */
+
+.lg-dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  text-align: center;
+  min-block-size: 12rem;
+  padding: var(--sp-6);
+  border-radius: var(--r-4);
+  corner-shape: var(--corner);
+  border: 1.5px dashed var(--border-control);
+  background: var(--bg-sunken);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    border-color     var(--dur-snappy) var(--spring-snappy),
+    background-color var(--dur-snappy) var(--spring-snappy);
+}
+.lg-dropzone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.lg-dropzone__icon {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  color: var(--ink-2);
+}
+.lg-dropzone__title { font-size: var(--t-subhead); font-weight: var(--fw-emphasis); color: var(--ink-1); }
+.lg-dropzone__hint { font-size: var(--t-footnote); }
+.lg-dropzone:hover { border-color: var(--border-strong); }
+.lg-dropzone:has(input:focus-visible) { box-shadow: var(--focus-ring); }
+/* The real drag-over state, toggled by js/components.js on dragenter/
+   dragleave/drop -- not by :hover, which fires for a drag too unreliably
+   across engines to be the only signal. */
+.lg-dropzone[data-drag="over"] {
+  border-color: var(--accent);
+  border-style: solid;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.lg-dropzone[data-drag="over"] .lg-dropzone__title,
+.lg-dropzone[data-drag="over"] .lg-dropzone__icon { color: var(--accent); }
+.lg-dropzone[data-drag="reject"] {
+  border-color: var(--critical);
+  border-style: solid;
+  background: var(--critical-surface);
+}
+.lg-dropzone__files {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  inline-size: 100%;
+  margin-block-start: var(--sp-2);
+  text-align: start;
+}
+.lg-dropzone__file {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-2);
+  corner-shape: var(--corner);
+  background: var(--bg-opaque);
+  border: 1px solid var(--hairline);
+  font-size: var(--t-footnote);
+  color: var(--ink-1);
+}
+.lg-dropzone__file-name { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-dropzone__file-size { font-variant-numeric: var(--num-tabular); color: var(--ink-2); flex: none; }
+
+
+/* ==========================================================================
+   18  REDUCED MOTION / FORCED COLOURS / PRINT, LOCAL TOUCH-UPS
+   tokens.css section 10 already zeroes --dur-*/--spring-* to 1ms/linear
+   everywhere, which every transition in this file inherits automatically.
+   What is left is the small number of things a duration cannot express.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .lg-progress[data-indeterminate="true"] .lg-progress__fill {
+    animation: none;
+    inline-size: 60%;
+    transform: none;
+  }
+  /* The spinner keeps moving (see section 15's rationale) but stops
+     rotating in favour of a gentle pulse, which reads as "busy" without the
+     vestibular load of continuous rotation. */
+  :root:not([data-motion="full"]) .lg-spinner {
+    animation: lg-spinner-pulse 1.6s ease-in-out infinite;
+    /* ease-in-out is used ONLY here, deliberately: DESIGN.md 4's spring
+       requirement governs discrete state transitions (A settles at B), not
+       a perpetual ambient loop with no destination to settle at -- there is
+       no "B" for a pulse to spring toward. */
+  }
+}
+:root[data-motion="reduce"] .lg-progress[data-indeterminate="true"] .lg-progress__fill {
+  animation: none;
+  inline-size: 60%;
+  transform: none;
+}
+:root[data-motion="reduce"] .lg-spinner {
+  animation: lg-spinner-pulse 1.6s ease-in-out infinite;
+}
+@keyframes lg-spinner-pulse {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 1; }
+}
+
+@media (forced-colors: active) {
+  .lg-segmented::before,
+  .lg-toggle input::before,
+  .lg-tooltip,
+  .lg-toast,
+  .lg-progress__fill { forced-color-adjust: none; }
+  .lg-btn--plain,
+  .lg-input, .lg-textarea, .lg-select select,
+  .lg-search input, .lg-dropzone { border: 1px solid CanvasText; }
+}
+
+@media print {
+  .lg-sheet-host, .lg-page-scrim, .lg-toast-region, .lg-tooltip,
+  .lg-toolbar--sticky, .lg-dropzone input[type="file"] { display: none !important; }
+  .lg-row, .lg-input, .lg-textarea, .lg-select select {
+    box-shadow: none;
+    border-color: var(--n-600);
+  }
+}
