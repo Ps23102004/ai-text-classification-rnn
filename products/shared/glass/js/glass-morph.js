@@ -50,7 +50,8 @@ export async function withViewTransition(apply, { root = document.documentElemen
     await apply();
     return;
   }
-  root.dataset.lgVt = '1';                    /* css/motion.css kills the sheen */
+  root.dataset.lgVt = 'page';   /* css/motion.css: kills the sheen, and times
+                                   the root cross-fade as a route change */
   try {
     const t = doc.startViewTransition(() => apply());
     await t.finished;
@@ -158,7 +159,8 @@ export async function morph(trigger, panel, apply, opts = {}) {
     let p = null;
     const prevTrigger = trigger?.style.viewTransitionName ?? '';
     if (trigger) trigger.style.viewTransitionName = name;
-    root.dataset.lgVt = '1';
+    root.dataset.lgVt = 'morph';   /* css/motion.css: kills the sheen, and lets
+                                      the page behind settle fast */
     try {
       const t = doc.startViewTransition(async () => {
         await apply();

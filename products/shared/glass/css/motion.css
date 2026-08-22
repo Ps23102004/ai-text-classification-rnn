@@ -284,7 +284,8 @@
   animation-timing-function: var(--spring-snappy);
 }
 
-/* The morph pair itself. */
+/* The morph pair itself: the BOX moves on smooth, the CONTENTS cross-fade on
+   snappy. 535ms against 281ms. */
 ::view-transition-group(lg-morph) {
   animation-duration: var(--dur-smooth);
   animation-timing-function: var(--spring-smooth);
@@ -295,28 +296,58 @@
 ::view-transition-new(lg-morph) {
   animation-duration: var(--dur-snappy);
   animation-timing-function: var(--spring-snappy);
-  mix-blend-mode: normal;
-}
-/* The outgoing snapshot leaves on `exit`: overdamped, so a dismissal cannot
-   overshoot back toward the eye. */
-::view-transition-old(lg-morph) {
-  animation-timing-function: var(--spring-exit);
-  animation-duration: var(--dur-exit);
+
+  /* Both snapshots FILL the group box. This is the difference between a morph
+     and a dissolve, and it is worth being exact about.
+     The UA default is `inline-size: 100%; block-size: auto`, which preserves
+     each snapshot's own aspect ratio. A 190x44 button and a 480x390 panel then
+     render at two different heights inside one group, and the part of the
+     button that sticks out past the panel has nothing painted over it -- so a
+     solid ghost of the old control hangs above the new panel for the whole
+     transition. Sizing both to the group and letting them stretch means there
+     is only ever ONE rectangle on screen, which is the entire claim the effect
+     is making.
+     `object-fit: cover` rather than `fill`: a 9x vertical stretch of a button
+     is grotesque even for 120ms, whereas a crop is just a crop. */
+  block-size: 100%;
+  inline-size: 100%;
+  object-fit: cover;
+  object-position: center top;
+
+  /* mix-blend-mode is left at the UA's `plus-lighter` deliberately. It is the
+     correct operator for a cross-fade -- but ONLY when the two opacities sum to
+     1, which is why old and new must share one spring and one duration. Giving
+     the outgoing snapshot its own `exit` curve looks right on paper (a
+     dismissal should not overshoot) and is wrong in practice: the sum stops
+     being 1, the pair brightens through the middle of the transition, and the
+     morph flashes. The overshoot argument does not apply here anyway, because
+     `snappy` does not overshoot either. */
 }
 
-/* The whole-page fallback pair, for products that transition a route rather
-   than a component. */
-::view-transition-old(root),
-::view-transition-new(root) {
+/* Route-level transitions: the whole page moves on smooth. Only for a
+   deliberate page transition -- js/glass-morph.js stamps data-lg-vt="page" via
+   withViewTransition(). */
+:root[data-lg-vt="page"]::view-transition-old(root),
+:root[data-lg-vt="page"]::view-transition-new(root) {
   animation-duration: var(--dur-smooth);
   animation-timing-function: var(--spring-smooth);
+}
+
+/* Component morph: the page behind settles FAST so it does not compete. The
+   morphing object is the thing the eye is meant to follow; a 535ms cross-fade
+   of everything around it turns one clear movement into general softness. */
+:root[data-lg-vt="morph"]::view-transition-old(root),
+:root[data-lg-vt="morph"]::view-transition-new(root) {
+  animation-duration: var(--dur-snappy);
+  animation-timing-function: var(--spring-snappy);
 }
 
 /* DESIGN.md 3.3: inside a transformed ancestor `background-attachment: fixed`
    resolves against that ancestor, so the viewport-space light field goes
    panel-local during a transition. Rather than let the sheen slide, it is
-   switched off for the duration. Set by js/glass-morph.js. */
-:root[data-lg-vt="1"] { --sheen-a: 0; }
+   switched off for the duration. js/glass-morph.js stamps data-lg-vt with
+   "morph" or "page"; either value matches. */
+:root[data-lg-vt] { --sheen-a: 0; }
 /* Same thing without the JS, where the pseudo-class is supported. Its own rule,
    because an unknown pseudo-class invalidates the selector list it sits in. */
 :root:active-view-transition { --sheen-a: 0; }

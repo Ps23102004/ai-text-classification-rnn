@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><title>contrast</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/material.css">
+<style>
+ html{font-size:100%} body{margin:0;font-family:var(--font-text);color:var(--ink-1)}
+ .bed{position:absolute;inset:0}
+ .black{background:#000} .white{background:#fff} .app{background:var(--bg-app)}
+ .col{position:absolute;top:0;bottom:0;width:50%}
+ .l{left:0} .r{left:50%}
+ .stack{position:relative;padding:18px;display:flex;flex-direction:column;gap:18px}
+ .pane{padding:14px 18px;width:300px}
+ .t{margin:0;font-size:var(--t-body);line-height:var(--lh-body);letter-spacing:var(--tr-body);
+    font-weight:var(--fw-body)}
+ .h{margin:0 0 6px;font-size:var(--t-headline);font-weight:var(--fw-headline)}
+ .s{margin:6px 0 0;color:var(--ink-2);font-size:var(--t-footnote);line-height:var(--lh-footnote)}
+</style></head><body>
+<div class="bed black col l"></div><div class="bed white col r"></div>
+<div style="position:absolute;inset:0;display:flex">
+  <div class="stack" style="flex:1">
+    <div class="pane lg-l1" data-m="L1/black"><p class="h" data-k="head">Headline text</p><p class="t" data-k="body">Body text at seventeen</p><p class="s" data-k="sec">Secondary ink line</p></div>
+    <div class="pane lg-l2" data-m="L2/black"><p class="h" data-k="head">Headline text</p><p class="t" data-k="body">Body text at seventeen</p><p class="s" data-k="sec">Secondary ink line</p></div>
+    <div class="pane lg-l3" data-m="L3/black"><p class="h" data-k="head">Headline text</p><p class="t" data-k="body">Body text at seventeen</p><p class="s" data-k="sec">Secondary ink line</p></div>
+    <div class="pane lg-l1" data-m="L1/black+scrim"><div class="lg-text-scrim"><p class="t" data-k="body">Body text at seventeen</p><p class="s" data-k="sec">Secondary ink line</p></div></div>
+  </div>
+  <div class="stack" style="flex:1">
+    <div class="pane lg-l1" data-m="L1/white"><p class="h" data-k="head">Headline text</p><p class="t" data-k="body">Body text at seventeen</p><p class="s" data-k="sec">Secondary ink line</p></div>
+    <div class="pane lg-l2" data-m="L2/white"><p class="h" data-k="head">Headline text</p><p class="t" data-k="body">Body text at seventeen</p><p class="s" data-k="sec">Secondary ink line</p></div>
+    <div class="pane lg-l3" data-m="L3/white"><p class="h" data-k="head">Headline text</p><p class="t" data-k="body">Body text at seventeen</p><p class="s" data-k="sec">Secondary ink line</p></div>
+    <div class="pane lg-l1" data-m="L1/white+scrim"><div class="lg-text-scrim"><p class="t" data-k="body">Body text at seventeen</p><p class="s" data-k="sec">Secondary ink line</p></div></div>
+  </div>
+</div>
+<script type="module" src="/js/material.js"></script>
+<script>
+ const q=new URLSearchParams(location.search);
+ for(const k of ['theme','transparency','contrast','motion','glass-quality','glass-refraction','product'])
+   if(q.has(k)) document.documentElement.setAttribute('data-'+k,q.get(k));
+ if(q.has('lx'))document.documentElement.style.setProperty('--light-x',q.get('lx'));
+ if(q.has('ly'))document.documentElement.style.setProperty('--light-y',q.get('ly'));
+ window.__boxes=()=>[...document.querySelectorAll('[data-k]')].map(e=>{
+   const r=e.getBoundingClientRect(); const m=e.closest('[data-m]').dataset.m;
+   return {m, k:e.dataset.k, x:Math.round(r.x), y:Math.round(r.y),
+           w:Math.round(r.width), h:Math.round(r.height)};});
+</script></body></html>

@@ -275,7 +275,7 @@ def test_personas_text_mode_and_bounds(capsys: pytest.CaptureFixture[str]) -> No
     exit_code = main(["personas", "--n", "6", "--seed", "1"])
     assert exit_code == 0
     out = capsys.readouterr().out
-    assert VALIDITY_DISCLAIMER in out
+    assert VALIDITY_DISCLAIMER in out  # personas prints it unwrapped, on one line
     assert "axis marginals" in out
     for line_fragment in ("role=", "seniority=", "skepticism=", "time_pressure=", "domain_familiarity="):
         assert line_fragment in out

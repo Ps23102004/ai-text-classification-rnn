@@ -206,8 +206,13 @@ button, .seg > label {
 
 /* ==== 3. stagger ========================================================== */
 .list { display: grid; gap: var(--sp-2); list-style: none; padding: 0; margin: 0; }
+/* Rule 1: glass is chrome, glass is never content. A list row is content, so
+   it is opaque -- and ten backdrop-filtered rows would also blow the six-layer
+   budget of DESIGN.md 9.3 on their own. */
 .list li { display: flex; align-items: center; gap: var(--sp-3);
-           padding: var(--sp-3) var(--sp-4); }
+           padding: var(--sp-3) var(--sp-4); background: var(--bg-opaque);
+           border: 1px solid var(--hairline); box-shadow: var(--g1-shadow);
+           border-radius: var(--r-3); corner-shape: var(--corner); }
 .list li .k { inline-size: 2.25rem; block-size: 2.25rem; flex: none;
               border-radius: var(--r-2); corner-shape: var(--corner);
               display: grid; place-items: center; font-size: var(--t-footnote);
@@ -461,7 +466,8 @@ for (const s of built) {
   plot.append(svg('circle', { cx: ex, cy: py(s.progress(s.durationS)), r: 3.5,
     fill: COLOUR[s.name] }));
   const last = s.durationS === TMAX;
-  const lab = svg('text', { x: last ? ex + 2 : ex, y: py(1) - 12, fill: COLOUR[s.name],
+  const lab = svg('text', { x: last ? ex + 2 : ex,
+    y: py(1) - (SPRING_ORDER.indexOf(s.name) % 2 ? 30 : 12), fill: COLOUR[s.name],
     'font-size': 12, 'font-weight': 600, 'text-anchor': last ? 'end' : 'middle' });
   lab.textContent = s.name;
   plot.append(lab);
@@ -496,7 +502,7 @@ const SUBJECTS = ['Deadline moved to the 14th', 'Re: coverage gap, Nov–Mar',
 const list = document.getElementById('list');
 function fill() {
   list.innerHTML = SUBJECTS.map((s, i) => `
-    <li class="lg-glass lg-l1">
+    <li>
       <span class="k">${String(i + 1).padStart(2, '0')}</span>
       <span class="g"><span style="font-weight:var(--fw-headline)">${s}</span></span>
       <span class="n">${(0.5 + i * 0.037).toFixed(3)}</span>

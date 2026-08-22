@@ -239,9 +239,12 @@ def test_cli_scaffolding_contract() -> None:
     with pytest.raises(SystemExit) as exc:
         main(["--help"])
     assert exc.value.code == 0
-    # all five commands exist with --json; handlers exit 3 until M8 lands
+    # all six commands exist with --json (demo has no positional document -- it
+    # runs a bundled fixture)
     for cmd, extra in [("estimate", ["doc.txt"]), ("run", ["doc.txt"]), ("resume", ["doc.txt"]),
-                       ("report", ["r.json"]), ("personas", [])]:
+                       ("report", ["r.json"]), ("personas", []), ("demo", [])]:
         args = build_parser().parse_args([cmd, *extra, "--json"])
         assert args.command == cmd and args.json is True
-    assert main(["personas"]) == 3
+    # M8 has landed: a real command now runs for real and exits 0, not the
+    # scaffold's placeholder exit 3. See tests/test_m8_cli.py for full coverage.
+    assert main(["personas"]) == 0
