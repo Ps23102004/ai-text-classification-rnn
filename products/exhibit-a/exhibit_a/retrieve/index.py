@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import json
 import os
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Final
 
@@ -35,6 +35,20 @@ INDEX_FORMAT_VERSION: Final[int] = 1
 #: evidence of nothing, and letting such rows into a ranking would hand them
 #: reciprocal-rank credit in fusion purely by arriving in some order.
 _MIN_COSINE: Final[float] = 0.0
+
+
+def _normalize_index_path(path: Path | str) -> Path:
+    """Apply numpy's ``.npz`` suffix rule up front, so save and load agree.
+
+    ``numpy.savez`` silently appends ``.npz`` to a filename that lacks it. If
+    we did not do the same, ``save("idx")`` would write ``idx.npz`` while the
+    metadata sidecar and the later ``load("idx")`` looked for ``idx`` -- an
+    index that appears to save successfully and then cannot be found.
+    """
+    text = str(path)
+    if not text.endswith(".npz"):
+        text += ".npz"
+    return Path(text)
 
 
 def _meta_path(path: Path) -> Path:
@@ -174,12 +188,17 @@ class VectorIndex:
 
     def save(self, path: Path | str) -> None:
         """Write the index to ``path`` (.npz) plus a ``.meta.json`` sidecar."""
-        path = Path(path)
+        path = _normalize_index_path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
+        # Event ids go in as a fixed-width unicode array, never dtype=object.
+        # An object array can only be read back with allow_pickle=True, which
+        # would make loading an index file equivalent to executing it. A tool
+        # that holds someone's entire private archive does not get to have an
+        # arbitrary-code-execution path in its file loader.
         np.savez(
             path,
             matrix=self._matrix,
-            ids=np.array(self._ids, dtype=object),
+            ids=np.array(self._ids, dtype=np.str_),
             format_version=np.array(INDEX_FORMAT_VERSION, dtype=np.int64),
         )
         meta = {
@@ -206,7 +225,7 @@ class VectorIndex:
         compared as if they were the same. That must be an error, not a
         degraded mode.
         """
-        path = Path(path)
+        path = _normalize_index_path(path)
         meta_file = _meta_path(path)
         if not path.exists():
             raise FileNotFoundError(f"vector index not found: {path}")
@@ -236,7 +255,15 @@ class VectorIndex:
                 f"vector index at {path} has dim {stored_dim}, backend "
                 f"{backend.name!r} has dim {backend.dim}"
             )
-        with np.load(path, allow_pickle=True) as data:
+        with np.load(path, allow_pickle=False) as data:
+            stored_npz_version = int(data["format_version"])
+            if stored_npz_version != INDEX_FORMAT_VERSION:
+                raise ValueError(
+                    f"vector index at {path} records format version "
+                    f"{stored_npz_version} internally but "
+                    f"{stored_version} in {meta_file.name}; the pair does not "
+                    "belong together. Rebuild the index."
+                )
             matrix = np.asarray(data["matrix"], dtype=np.float32)
             ids = tuple(str(x) for x in data["ids"].tolist())
         if matrix.shape[0] != len(ids):

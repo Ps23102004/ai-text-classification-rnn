@@ -1,0 +1,107 @@
+{
+  "document_id": "grant_abstract",
+  "title": "R21 abstract - adaptive stimulation for treatment-resistant depression",
+  "text_sha256": "30955ebfaebe5e3aa88634051f6c192e6705633cac98383c18b7b0f5121e6257",
+  "scale_note": "effect is the sentence's contribution to the composite rubric score (1-7 scale) while PRESENT: positive = helps, negative = hurts. The simulator's expected per-persona z-delta when the sentence is ABLATED is -sensitivity * effect / noise_sd (see SPEC.md, M3). This sentence list is also the normative segmentation for the document: M2's segmenter must reproduce these texts exactly, in order.",
+  "n_sentences": 14,
+  "sentences": [
+    {
+      "index": 0,
+      "text": "Treatment-resistant depression affects an estimated 2.8 million adults in the U.S., and fewer than one in three of them achieve remission with current second-line therapies.",
+      "effect": 0.05,
+      "tag": null,
+      "note": "'2.8' decimal and 'U.S.,' must not split"
+    },
+    {
+      "index": 1,
+      "text": "Closed-loop neurostimulation has shown promise, but existing protocols adjust stimulation on a fixed schedule rather than in response to physiological state.",
+      "effect": 0.04,
+      "tag": null,
+      "note": ""
+    },
+    {
+      "index": 2,
+      "text": "Recent work by Alvarez et al. demonstrated that beta-band biomarkers can forecast symptomatic windows up to 40 minutes in advance.",
+      "effect": 0.06,
+      "tag": null,
+      "note": "'et al.' must not split"
+    },
+    {
+      "index": 3,
+      "text": "Building on this evidence, we propose to develop and validate an adaptive stimulation controller that titrates therapy to each patient's decoded mood state.",
+      "effect": 0.05,
+      "tag": null,
+      "note": ""
+    },
+    {
+      "index": 4,
+      "text": "This approach will definitively cure treatment-resistant depression and render existing therapies obsolete within five years.",
+      "effect": -0.9,
+      "tag": "overclaim",
+      "note": "PLANTED NEGATIVE: overclaims certain cure; reviewers punish this"
+    },
+    {
+      "index": 5,
+      "text": "Aim 1 will fit patient-specific decoders on 40 participants from our existing registry and quantify decoding accuracy against clinician-rated symptom scales, with a preregistered target of 37.5% error reduction over the fixed-schedule baseline.",
+      "effect": 0.5,
+      "tag": null,
+      "note": "PLANTED POSITIVE: crisp, falsifiable aim; '37.5%' must not split"
+    },
+    {
+      "index": 6,
+      "text": "Aim 2 will implement the controller on an FDA-cleared implantable platform and verify closed-loop latency under 250 ms in benchtop and large-animal testing.",
+      "effect": 0.06,
+      "tag": null,
+      "note": ""
+    },
+    {
+      "index": 7,
+      "text": "Aim 3 will run a 12-week within-subject crossover pilot in eight participants, comparing adaptive to fixed stimulation on the primary MADRS endpoint.",
+      "effect": 0.06,
+      "tag": null,
+      "note": ""
+    },
+    {
+      "index": 8,
+      "text": "Our team combines a decade of deep-brain stimulation trials, e.g. the SUMMIT and LUMEN studies, with control-systems expertise from our engineering core.",
+      "effect": 0.04,
+      "tag": null,
+      "note": "'e.g.' before a capitalized word must not split"
+    },
+    {
+      "index": 9,
+      "text": "By leveraging synergistic multi-omic paradigms, we will holistically operationalize translational actionability across the care continuum.",
+      "effect": -0.7,
+      "tag": "jargon",
+      "note": "PLANTED NEGATIVE: jargon soup that says nothing"
+    },
+    {
+      "index": 10,
+      "text": "Preliminary data from three pilot participants show decoder accuracy of 0.81 AUC sustained over six months.",
+      "effect": 0.06,
+      "tag": null,
+      "note": "'0.81' decimal must not split"
+    },
+    {
+      "index": 11,
+      "text": "This work is important because depression is a serious problem that affects many people in many ways.",
+      "effect": -0.6,
+      "tag": "vague_filler",
+      "note": "PLANTED NEGATIVE: vague filler that wastes the reviewer's time"
+    },
+    {
+      "index": 12,
+      "text": "All protocols, code, and de-identified recordings will be released under open licenses within one year of collection.",
+      "effect": 0.05,
+      "tag": null,
+      "note": ""
+    },
+    {
+      "index": 13,
+      "text": "If successful, this project will deliver the first stimulation controller that adapts to decoded patient state in real time, and a reusable evaluation framework for the field.",
+      "effect": 0.06,
+      "tag": null,
+      "note": ""
+    }
+  ]
+}

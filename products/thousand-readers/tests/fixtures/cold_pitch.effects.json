@@ -1,0 +1,107 @@
+{
+  "document_id": "cold_pitch",
+  "title": "Cold outreach - invoice approval workflow SaaS",
+  "text_sha256": "4a38ca148847ab31ed52d4818c09d67746581a437f065fb4b4783d24cb349014",
+  "scale_note": "effect is the sentence's contribution to the composite rubric score (1-7 scale) while PRESENT: positive = helps, negative = hurts. The simulator's expected per-persona z-delta when the sentence is ABLATED is -sensitivity * effect / noise_sd (see SPEC.md, M3). This sentence list is also the normative segmentation for the document: M2's segmenter must reproduce these texts exactly, in order.",
+  "n_sentences": 14,
+  "sentences": [
+    {
+      "index": 0,
+      "text": "Hi Marcus,",
+      "effect": 0.0,
+      "tag": null,
+      "note": "greeting; closed by paragraph break"
+    },
+    {
+      "index": 1,
+      "text": "I was blown away by your recent LinkedIn post about leadership; truly inspirational content that really resonated with me on many levels.",
+      "effect": -0.8,
+      "tag": "generic_flattery",
+      "note": "PLANTED NEGATIVE: fake personalization every recipient can smell"
+    },
+    {
+      "index": 2,
+      "text": "I am reaching out because Fernwood Manufacturing looks like it still runs invoice approval through email chains and spreadsheets.",
+      "effect": 0.04,
+      "tag": null,
+      "note": ""
+    },
+    {
+      "index": 3,
+      "text": "Relay is an approval workflow tool that plugs into QuickBooks and routes each invoice to the right approver automatically.",
+      "effect": 0.06,
+      "tag": null,
+      "note": ""
+    },
+    {
+      "index": 4,
+      "text": "Verda Logistics, a 300-person freight company much like yours, cut invoice processing time by 41% in their first six weeks on Relay.",
+      "effect": 0.6,
+      "tag": null,
+      "note": "PLANTED POSITIVE: concrete peer case study with a number"
+    },
+    {
+      "index": 5,
+      "text": "Their controller told us, \"Month-end close went from a week of chasing signatures to two quiet days.\"",
+      "effect": 0.05,
+      "tag": null,
+      "note": "terminal period inside closing quote"
+    },
+    {
+      "index": 6,
+      "text": "Our AI-powered synergy platform leverages best-in-class paradigms to unlock frictionless value creation at scale.",
+      "effect": -0.7,
+      "tag": "buzzword",
+      "note": "PLANTED NEGATIVE: buzzword sentence that erases the concrete story"
+    },
+    {
+      "index": 7,
+      "text": "Setup takes under an hour, pricing starts at $18 per user per month, and you can cancel anytime.",
+      "effect": 0.05,
+      "tag": null,
+      "note": ""
+    },
+    {
+      "index": 8,
+      "text": "Teams your size typically see payback within the first quarter.",
+      "effect": 0.02,
+      "tag": null,
+      "note": ""
+    },
+    {
+      "index": 9,
+      "text": "Could we hop on a quick call tomorrow at 9 a.m., or would 2 p.m. work better, or should I just send over a calendar invite now so we can lock something in before Friday?",
+      "effect": -0.7,
+      "tag": "pushy_cta",
+      "note": "PLANTED NEGATIVE: triple CTA with false urgency; 'a.m.'/'p.m.' must not split"
+    },
+    {
+      "index": 10,
+      "text": "If it is easier, reply with one word and I will send a two-minute demo video instead.",
+      "effect": 0.05,
+      "tag": null,
+      "note": ""
+    },
+    {
+      "index": 11,
+      "text": "Either way, thanks for reading this far.",
+      "effect": 0.01,
+      "tag": null,
+      "note": ""
+    },
+    {
+      "index": 12,
+      "text": "Best,\nJordan Ellis",
+      "effect": 0.0,
+      "tag": null,
+      "note": "sign-off block: one sentence spanning an internal newline"
+    },
+    {
+      "index": 13,
+      "text": "P.S. Relay also syncs with Xero and NetSuite if QuickBooks is not your stack.",
+      "effect": 0.0,
+      "tag": null,
+      "note": "'P.S.' must not split despite the following capital"
+    }
+  ]
+}

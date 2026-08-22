@@ -50,9 +50,14 @@ _WORD_RE: Final[re.Pattern[str]] = re.compile(r"\w+", re.UNICODE)
 _WHITESPACE_RE: Final[re.Pattern[str]] = re.compile(r"\s+", re.UNICODE)
 
 #: Cap on the per-instance feature -> (bucket, sign) memo. The map is a pure
-#: function of the feature string, so caching cannot change any result; the
-#: cap only bounds memory on archives with very large vocabularies.
-_MEMO_LIMIT: Final[int] = 1_000_000
+#: function of the feature string, so caching cannot change any result -- it
+#: only avoids re-hashing features that recur across messages, which is most
+#: of them (the cache roughly halves index build time). The cache grows with
+#: an archive's vocabulary rather than its message count: the 2,026-message
+#: test corpus produces about 16,500 distinct features, and 34,000 messages of
+#: the same material produce the same 16,500. The cap is a memory backstop for
+#: a pathologically diverse archive, not a limit anything realistic reaches.
+_MEMO_LIMIT: Final[int] = 400_000
 
 
 class HashingNgramEmbedder:
@@ -156,7 +161,12 @@ class HashingNgramEmbedder:
             for n in range(lo, hi + 1):
                 if length < n:
                     break
-                counts.update(padded[i:i + n] for i in range(length - n + 1))
+                # Both feature kinds are namespaced ("w:" / "c:") so that a
+                # character n-gram lifted out of text that happens to contain
+                # "w:" cannot land in the same bucket as a word feature.
+                counts.update(
+                    "c:" + padded[i:i + n] for i in range(length - n + 1)
+                )
         return counts
 
     def _bucket_and_sign(self, feature: str) -> tuple[int, float]:

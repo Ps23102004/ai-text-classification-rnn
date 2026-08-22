@@ -45,6 +45,23 @@ DEFAULT_WINDOW_BEFORE: Final[int] = 3
 DEFAULT_WINDOW_AFTER: Final[int] = 3
 
 
+#: Maximum ids per ``get_events`` call. SQLite binds one host parameter per id
+#: and the ceiling is build-dependent (as low as 999 on older builds), while a
+#: date-bounded query on a large archive can fuse tens of thousands of
+#: candidates. Chunking keeps this module correct on any SQLite.
+_ID_BATCH: Final[int] = 500
+
+
+def _get_events(store: EventStore, event_ids: Sequence[str]) -> dict[str, Event]:
+    """Fetch events by id in batches, returned as an id -> event map."""
+    found: dict[str, Event] = {}
+    for start in range(0, len(event_ids), _ID_BATCH):
+        batch = list(event_ids[start:start + _ID_BATCH])
+        for event in store.get_events(batch):
+            found[event.id] = event
+    return found
+
+
 def issue_query_text(issue: Issue, store: EventStore) -> str:
     """The text both rankers search with: the issue description plus the
     verbatim bodies of any events the user tagged as examples.
@@ -57,7 +74,7 @@ def issue_query_text(issue: Issue, store: EventStore) -> str:
     """
     parts: list[str] = [issue.description.strip()]
     if issue.seed_event_ids:
-        found = {ev.id: ev for ev in store.get_events(list(issue.seed_event_ids))}
+        found = _get_events(store, issue.seed_event_ids)
         missing = [eid for eid in issue.seed_event_ids if eid not in found]
         if missing:
             raise ValueError(
@@ -126,16 +143,22 @@ def retrieve_candidates(
     fused = rrf_fuse([bm25_ranking, vector_ranking], k=k, limit=None)
 
     if bounded:
-        timestamps = {
-            ev.id: ev.timestamp
-            for ev in store.get_events([c.event_id for c in fused])
-        }
-        fused = [
-            c
-            for c in fused
-            if c.event_id in timestamps
-            and _within_bounds(timestamps[c.event_id], issue)
-        ]
+        # Walk the fused ranking best-first and keep in-window candidates
+        # until `limit` is filled. Fetching every fused id up front would
+        # hydrate most of the archive to read one timestamp per row; because
+        # the ranking is already sorted, stopping early is not an
+        # approximation -- nothing further down could outrank what was kept.
+        kept: list[Candidate] = []
+        for start in range(0, len(fused), _ID_BATCH):
+            batch = fused[start:start + _ID_BATCH]
+            events = _get_events(store, [c.event_id for c in batch])
+            for candidate in batch:
+                event = events.get(candidate.event_id)
+                if event is not None and _within_bounds(event.timestamp, issue):
+                    kept.append(candidate)
+            if len(kept) >= limit:
+                break
+        fused = kept
 
     return renumber(fused[:limit])
 
@@ -192,27 +215,50 @@ def expand_windows(
         raise ValueError(f"max_gap_hours must be >= 0, got {max_gap_hours}")
     max_gap = None if max_gap_hours is None else timedelta(hours=max_gap_hours)
 
-    windows: list[ThreadWindow] = []
-    for candidate in candidates:
-        try:
-            window = store.thread_window(
-                candidate.event_id, before=before, after=after
-            )
-        except ValueError as exc:
-            raise ValueError(
-                f"candidate {candidate.event_id!r} is not in the store; the "
-                "vector index is out of sync with the store and should be "
-                "rebuilt"
-            ) from exc
+    if not candidates:
+        return []
+
+    # Resolve every focus event first, so a stale index is reported once, in
+    # full, instead of failing on whichever candidate happens to come first.
+    event_ids = [c.event_id for c in candidates]
+    focus_events = _get_events(store, event_ids)
+    missing = [eid for eid in event_ids if eid not in focus_events]
+    if missing:
+        raise ValueError(
+            "candidates are not in the store, so the vector index is out of "
+            "sync with it and should be rebuilt: "
+            + ", ".join(sorted(set(missing))[:5])
+            + (" ..." if len(set(missing)) > 5 else "")
+        )
+
+    # One load per thread, not one per candidate. Candidates cluster heavily
+    # into a few threads -- that is what makes them candidates -- and
+    # EventStore.thread_window reloads the whole thread on every call, so a
+    # busy thread would otherwise be re-read hundreds of times.
+    # ``thread_events`` is the same primitive thread_window itself uses, so
+    # the ordering is M2's; test_expand_windows_matches_store_thread_window
+    # asserts the two produce identical windows.
+    threads: dict[str, list[Event]] = {}
+    positions: dict[str, dict[str, int]] = {}
+    for thread_id in sorted({ev.thread_id for ev in focus_events.values()}):
+        ordered = store.thread_events(thread_id)
+        threads[thread_id] = ordered
+        positions[thread_id] = {ev.id: i for i, ev in enumerate(ordered)}
+
+    by_event: dict[str, ThreadWindow] = {}
+    for event_id, focus in focus_events.items():
+        ordered = threads[focus.thread_id]
+        i = positions[focus.thread_id][event_id]
+        before_events = tuple(ordered[max(0, i - before):i])
+        after_events = tuple(ordered[i + 1:i + 1 + after])
         if max_gap is not None:
-            window = ThreadWindow(
-                focus=window.focus,
-                before=_trim_to_gap(
-                    window.before, window.focus, max_gap, reverse=True
-                ),
-                after=_trim_to_gap(
-                    window.after, window.focus, max_gap, reverse=False
-                ),
+            before_events = _trim_to_gap(
+                before_events, focus, max_gap, reverse=True
             )
-        windows.append(window)
-    return windows
+            after_events = _trim_to_gap(
+                after_events, focus, max_gap, reverse=False
+            )
+        by_event[event_id] = ThreadWindow(
+            focus=ordered[i], before=before_events, after=after_events
+        )
+    return [by_event[c.event_id] for c in candidates]
