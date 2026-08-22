@@ -434,20 +434,42 @@ def test_resampling_personas_gives_wider_intervals_than_resampling_reads(
     Reads within a persona are correlated (shared bias, sensitivity, noise
     level). A read-level bootstrap treats P x R correlated reads as P x R
     independent ones, so its intervals shrink roughly like 1/sqrt(P x R) while
-    the honest persona-level interval shrinks like 1/sqrt(P). At 6 ablated
-    repeats the persona intervals are wider for EVERY sentence (measured mean
-    ratio 1.32); at the shipped 2 repeats the gap is smaller (measured mean
-    ratio 1.03) -- and the growth of the gap with repeats is itself the proof
-    that read-resampling is leaking the within-persona correlation.
+    the honest persona-level interval shrinks like 1/sqrt(P). The gap between
+    the two therefore GROWS with repeats, and that growth is the proof that
+    read-resampling is leaking the within-persona correlation.
+
+    What is asserted here, and why these thresholds:
+
+    The effect is SYSTEMATIC, not per-sentence. An earlier version of this test
+    asserted that every single sentence's persona interval is wider, which is
+    not what the statistics guarantee: each ratio is itself a random variable
+    centred above 1, and with 16 personas and 1200 resamples the ones near the
+    centre straddle 1.0 by chance. That assertion held only for the particular
+    seed it was written against, and only on the machine it was written on --
+    it failed in CI at min ratio 0.988 purely from floating-point summation
+    order differing with the runner's CPU.
+
+    Measured over six (panel_seed, stats_seed) combinations at 6 repeats:
+
+        min per-sentence ratio   0.746 .. 1.026
+        fraction wider           0.722 .. 1.000
+        mean ratio               1.166 .. 1.324
+        growth of mean, 2 -> 6   0.153 .. 0.296
+
+    So the mean and the growth are the robust signals and the per-sentence
+    minimum is not. The bounds below sit clear of the observed worst case on
+    each robust quantity, rather than hugging one seed's result.
     """
     ratio_at_6 = _width_ratio_for_repeats(6, tmp_path / "r6")
-    assert np.all(ratio_at_6 > 1.0), (
-        f"at 6 repeats some persona interval was narrower: min ratio {ratio_at_6.min():.3f}"
+    fraction_wider = float((ratio_at_6 > 1.0).mean())
+    assert fraction_wider >= 0.6, (
+        "at 6 repeats the persona interval should be wider for most sentences; "
+        f"only {fraction_wider:.2f} were (min ratio {ratio_at_6.min():.3f})"
     )
-    assert float(ratio_at_6.mean()) > 1.2, f"mean width ratio {ratio_at_6.mean():.3f} <= 1.2"
+    assert float(ratio_at_6.mean()) > 1.10, f"mean width ratio {ratio_at_6.mean():.3f} <= 1.10"
 
     ratio_at_2 = _width_ratio_for_repeats(2, tmp_path / "r2")
-    assert float(ratio_at_6.mean()) > float(ratio_at_2.mean()) + 0.15, (
+    assert float(ratio_at_6.mean()) > float(ratio_at_2.mean()) + 0.10, (
         "the persona/read width gap must GROW with repeats "
         f"(got {ratio_at_2.mean():.3f} at 2 repeats, {ratio_at_6.mean():.3f} at 6)"
     )
