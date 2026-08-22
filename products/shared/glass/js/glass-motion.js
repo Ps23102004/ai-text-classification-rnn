@@ -231,11 +231,17 @@ export function stagger(container, { from = 0, selector = null } = {}) {
     el.style.setProperty('--lg-i', String(i++));
     if (el.dataset.lgStaggerBound === '1') continue;
     el.dataset.lgStaggerBound = '1';
-    el.addEventListener('animationend', function done(ev) {
+    const done = (ev) => {
       if (ev.animationName !== 'lg-enter') return;
-      el.classList.add('lg-entered');
+      el.classList.add('lg-entered');          /* drops will-change            */
       el.removeEventListener('animationend', done);
-    });
+      el.removeEventListener('animationcancel', done);
+    };
+    el.addEventListener('animationend', done);
+    /* animationcancel too: a row removed from the DOM mid-entrance, or one
+       whose animation is interrupted by a re-render, never fires animationend,
+       and would keep its compositing hint for as long as it lives. */
+    el.addEventListener('animationcancel', done);
   }
   return kids.length ?? 0;
 }

@@ -27,10 +27,10 @@
 
    THE FALLBACK CHAIN, top to bottom. Each rung is a designed state.
      1  blur + saturate + contrast + brightness + url(#lg-refract-*)   full glass
-     2  the same chain without url(): layered blur, and the rim earns its
-        thickness from a second tight blur pass instead of a bend       (10.1)
+     2  the same chain without url(): layered blur, a widened rim band, and a
+        soft inset depth ring so the edge still reads as thick     (section 9)
      3  no backdrop-filter at all, or the user asked for less: an opaque
-        surface with a real border and a simplified shadow              (10.2)
+        surface with a real border and a simplified shadow        (section 10)
    Rung 3 is what reduced-transparency and increased-contrast users get, and it
    is the one that has to look deliberate rather than broken.
    ========================================================================== */
@@ -176,12 +176,10 @@
                                                under-edge; a neutral one reads
                                                as dirt on a hue-265 neutral   */
   --lg-rim-band: 3px;      /* rung 2 only: the widened rim (DESIGN.md 2.5)   */
-  --lg-rim-blur: 2.5px;    /* rung 2 only: the second, tighter blur pass     */
-  --lg-rim-pass: ;         /* EMPTY = OFF. `none` is not a legal item inside a
-                              filter list; an empty custom property
-                              substitutes to nothing, which makes the whole
-                              declaration invalid-at-computed-value-time and
-                              therefore `none`. Same convention as tokens.css. */
+  --lg-edge-depth: 0 0 #0000;   /* rung 2 only: see section 9. A no-op shadow,
+                                   because it lives inside a box-shadow LIST
+                                   and an empty value there would invalidate
+                                   the whole stack.                          */
 }
 
 
@@ -224,6 +222,7 @@
       inset 0 -1px 0 -0.5px
         oklch(from var(--lg-rim-shade-c) l c h /
               calc(var(--lg-rim-bot) * var(--rim-bot-boost))),
+      var(--lg-edge-depth),
       var(--glass-outer-ring),
       var(--g1-shadow);
 }
@@ -252,6 +251,7 @@
       inset 0 -1px 0 -0.5px
         oklch(from var(--lg-rim-shade-c) l c h /
               calc(var(--lg-rim-bot) * var(--rim-bot-boost))),
+      var(--lg-edge-depth),
       var(--glass-outer-ring),
       var(--g2-shadow);
 }
@@ -279,6 +279,7 @@
       inset 0 -1px 0 -0.5px
         oklch(from var(--lg-rim-shade-c) l c h /
               calc(var(--lg-rim-bot) * var(--rim-bot-boost))),
+      var(--lg-edge-depth),
       var(--glass-outer-ring),
       var(--g3-shadow);
 }
@@ -344,10 +345,6 @@
       oklch(1 0 0 / calc(var(--lg-rim-peak) * var(--spec-i2) * var(--spec-gain)))  94.44%,
       oklch(1 0 0 / calc(var(--lg-rim-peak) * var(--spec-i1) * var(--spec-gain)))  97.22%,
       oklch(1 0 0 / calc(var(--lg-rim-peak) * var(--spec-i0) * var(--spec-gain))) 100%);
-
-  /* rung 2 of the fallback chain, off by default (empty custom property) */
-  -webkit-backdrop-filter: var(--lg-rim-pass);
-          backdrop-filter: var(--lg-rim-pass);
 
   -webkit-mask: linear-gradient(#000 0 0) content-box,
                 linear-gradient(#000 0 0);
@@ -543,27 +540,56 @@
 
    backdrop-filter: url() is the least portable thing in this system, and
    @supports can report true from parsing alone without the filter ever being
-   applied. tokens.css empties --lens-* here and raises --rim-bot-boost to
-   1.35. This file supplies the other half: the rim gets a second, tighter blur
-   pass on a widened inset ring, so the edge still reads as THICK -- it just
-   does not bend.
+   applied. tokens.css empties --lens-* here. This file supplies the other
+   half: the edge has to keep reading as THICK when it can no longer bend.
 
-   The peak alpha drops with the band width so the ring carries the same amount
-   of light spread over twice the area. A 3px ring at the full 0.72 peak is the
-   hard white ring that DESIGN.md calls the failure mode.
+   WHAT DESIGN.md 2.5 ASKS FOR, AND WHY IT IS NOT WHAT SHIPS HERE
+   The spec says "the rim gets a second, tighter blur pass on a 3px inset ring
+   (backdrop-filter: blur(2.5px) masked to the rim band)". That was built, and
+   measured, and it is wrong in this engine: Chromium clips backdrop-filter by
+   border-radius but NOT by mask or clip-path. The mask correctly cuts the
+   ring's own PAINT to 3px, and the filter still runs across the element's
+   whole box -- and because the rim sits above the content, the thing it blurs
+   is the surface's own text.
 
-   Budget note. In this rung each L2/L3 surface costs TWO backdrop layers
-   instead of one, so DESIGN.md 9.3's cap of 6 composited backdrop-filters
-   applies to 3 chrome surfaces rather than 6. That is why the pass is on L2
-   and L3 only: L1 is the numerous layer (every card), it sits on the app
-   background where the rim-bot boost alone reads correctly, and it is the one
-   that would blow the budget.
+     L2 headline, mean absolute horizontal gradient (glyph edge energy):
+       refraction on, no rim pass          7.60
+       masked rim pass, blur(2.5px)        2.59      34% of sharp
+
+   A fallback that blurs the copy is not a fallback. So the second blur pass is
+   not shipped, and the same optical statement is made a different way.
+
+   WHAT SHIPS INSTEAD
+   A soft inset ring, --lg-edge-depth: no GPU, no filter, no side effects on
+   anything painted above it. Its colour is the same blue-black as the inner
+   bottom shade and its alpha is that shade's alpha; the difference is that it
+   runs all the way round instead of only along the bottom, softened across the
+   same 3px band the blur pass would have occupied.
+
+   That is not a substitution of convenience, it is the right optical
+   statement. DESIGN.md 1.6.3 calls the bottom shade "the thickness of the
+   glass seen from below". When the lens is gone, thickness is no longer
+   conveyed by the bend, so the surface states it directly: the thickness seen
+   from every side. Real thick glass is darker at every edge, because that is
+   where the path length through the material is longest.
+
+   Plus the widened rim band, which does work exactly as specified -- the conic
+   paint IS clipped by the mask -- at a proportionally lower peak. A 3px ring at
+   the full 0.72 peak is the hard white ring DESIGN.md calls the failure mode;
+   0.36 spreads the same light over twice the band.
+
+   Budget note: unlike the blur pass this costs nothing, so it goes on all
+   three layers. DESIGN.md 9.3's cap of 6 composited backdrop-filters is
+   untouched by this rung.
    ========================================================================== */
 
 @supports not (backdrop-filter: url("#lg-refract-md")) {
-  .lg-l2,
-  .lg-l3 { --lg-rim-pass: blur(var(--lg-rim-blur)); }
-
+  .lg-l1, .lg-l2, .lg-l3 {
+    --lg-edge-depth:
+      inset 0 0 var(--lg-rim-band) calc(-0.5 * var(--lg-rim-band))
+        oklch(from var(--lg-rim-shade-c) l c h /
+              calc(var(--lg-rim-bot) * var(--rim-bot-boost)));
+  }
   .lg-l2::before,
   .lg-l3::before {
     padding: var(--lg-rim-band);
@@ -573,9 +599,13 @@
 
 /* The same rung, reached by the kill switch instead of by @supports: dev and
    the product Settings pane both set it. */
+:root[data-glass-refraction="off"] .lg-l1,
 :root[data-glass-refraction="off"] .lg-l2,
 :root[data-glass-refraction="off"] .lg-l3 {
-  --lg-rim-pass: blur(var(--lg-rim-blur));
+  --lg-edge-depth:
+    inset 0 0 var(--lg-rim-band) calc(-0.5 * var(--lg-rim-band))
+      oklch(from var(--lg-rim-shade-c) l c h /
+            calc(var(--lg-rim-bot) * var(--rim-bot-boost)));
 }
 :root[data-glass-refraction="off"] .lg-l2::before,
 :root[data-glass-refraction="off"] .lg-l3::before {
@@ -590,8 +620,7 @@
    paths that reach the same visual state: the kill switch, and the quality
    governor's medium tier, which empties --lens-* without touching the boost.
    Restated here for those two, on the surfaces only, so no token is redefined
-   globally. The boost is a shadow alpha: it costs nothing, so unlike the rim
-   blur pass it is applied on all three layers and in the medium tier too.
+   globally.
 
    The scroll governor's `data-scrolling` is deliberately NOT in this list. It
    comes and goes on a 120ms timer, and a bottom shade that changed weight
@@ -613,9 +642,9 @@
    --spec-gain, makes --spec-shade and --spec-far transparent, gives
    --glass-border a real 1px line and simplifies the shadow to two layers.
 
-   Everything below is what tokens.css cannot express: turning off the second
-   blur pass of rung 2 (invisible behind an opaque surface, but still a live
-   GPU filter), and stopping the rim from consuming a mask and a conic gradient
+   Everything below is what tokens.css cannot express: retiring rung 2's inset
+   depth ring, which on an opaque surface would read as a bevel rather than as
+   thickness, and stopping the rim from consuming a mask and a conic gradient
    it can no longer show.
 
    This rung is a first-class theme. For some users it is the only one they
@@ -629,7 +658,7 @@
 @media (prefers-reduced-transparency: reduce) {
   :root:not([data-transparency="allow"]) .lg-l1,
   :root:not([data-transparency="allow"]) .lg-l2,
-  :root:not([data-transparency="allow"]) .lg-l3 { --lg-rim-pass: ; }
+  :root:not([data-transparency="allow"]) .lg-l3 { --lg-edge-depth: 0 0 #0000; }
   :root:not([data-transparency="allow"]) .lg-l1::before,
   :root:not([data-transparency="allow"]) .lg-l2::before,
   :root:not([data-transparency="allow"]) .lg-l3::before {
@@ -643,7 +672,7 @@
 @media (prefers-contrast: more) {
   :root:not([data-contrast="normal"]) .lg-l1,
   :root:not([data-contrast="normal"]) .lg-l2,
-  :root:not([data-contrast="normal"]) .lg-l3 { --lg-rim-pass: ; }
+  :root:not([data-contrast="normal"]) .lg-l3 { --lg-edge-depth: 0 0 #0000; }
   :root:not([data-contrast="normal"]) .lg-l1::before,
   :root:not([data-contrast="normal"]) .lg-l2::before,
   :root:not([data-contrast="normal"]) .lg-l3::before {
@@ -662,7 +691,7 @@
 :root[data-contrast="more"] .lg-l3,
 :root[data-glass-quality="low"] .lg-l1,
 :root[data-glass-quality="low"] .lg-l2,
-:root[data-glass-quality="low"] .lg-l3 { --lg-rim-pass: ; }
+:root[data-glass-quality="low"] .lg-l3 { --lg-edge-depth: 0 0 #0000; }
 
 :root[data-transparency="reduce"] .lg-l1::before,
 :root[data-transparency="reduce"] .lg-l2::before,
@@ -683,7 +712,7 @@
    surfaces opaque; drop the rim pass and the sheen so nothing is computed for
    an effect that cannot be seen. */
 @supports not (backdrop-filter: blur(1px)) {
-  .lg-l1, .lg-l2, .lg-l3 { --lg-rim-pass: ; }
+  .lg-l1, .lg-l2, .lg-l3 { --lg-edge-depth: 0 0 #0000; }
   .lg-l1::after, .lg-l2::after, .lg-l3::after { display: none; }
 }
 
@@ -738,17 +767,23 @@
    ========================================================================== */
 
 @media (forced-colors: active) {
-  .lg-l1, .lg-l2, .lg-l3 { --lg-rim-pass: ; }
+  .lg-l1, .lg-l2, .lg-l3 { --lg-edge-depth: 0 0 #0000; }
   .lg-l1::before, .lg-l2::before, .lg-l3::before,
   .lg-l1::after,  .lg-l2::after,  .lg-l3::after { display: none; }
   .lg-text-scrim::before { display: none; }
 }
 
 @media print {
+  /* Tier 0 primitives, not Tier 1 roles, and deliberately so: paper has no
+     theme. If the reader had dark mode on when they hit Cmd-P, --ink-1 is a
+     near-white and --border-strong is n-300, and both vanish on a sheet of
+     paper. n-000 / n-1000 / n-600 are theme-independent by construction
+     (tokens.css section 2), which is exactly the property print needs.
+     DESIGN.md 8.6: glass becomes white, shadows vanish, ink becomes n-1000. */
   .lg-l1, .lg-l2, .lg-l3 {
-    background: #fff;
-    color: #000;
-    border: 1px solid #000;
+    background: var(--n-000);
+    color: var(--n-1000);
+    border: 1px solid var(--n-600);
     box-shadow: none;
     -webkit-backdrop-filter: none;
             backdrop-filter: none;

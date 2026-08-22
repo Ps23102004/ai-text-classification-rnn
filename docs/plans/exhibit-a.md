@@ -1,12 +1,20 @@
 # Exhibit A — continuation plan
 
-**Written:** 2026-08-22, against commit `d770bcd` (plus an uncommitted README edit).
+**Written:** 2026-08-22, against commit `d770bcd` plus uncommitted work in the tree
+(`exhibit_a/pipeline.py`, `tests/test_e2e_pipeline.py`, a README edit — all untracked/modified at
+the time of writing; `git status` will tell you whether they landed).
 **Product root:** `/home/user/ai-text-classification-rnn/products/exhibit-a`
 **Audience:** you, six months from now, with no memory of building this and no AI agent.
 
 Everything in this document was read out of the actual code or produced by running the actual
 commands on this machine. Where a number appears, it was measured, not remembered. Where
 something does not work, it says so.
+
+> **One thing was still in flight when this was written.** `exhibit_a/pipeline.py::run_case` and
+> `tests/test_e2e_pipeline.py` appeared in the working tree during this session. I read them, ran
+> them, and they work — the numbers in §1 and §5 are from my own runs. But `cli.cmd_demo` had not
+> yet been rewired to use `run_case`, so there are two end-to-end code paths. Check §5 against the
+> code before trusting it.
 
 ---
 
@@ -55,16 +63,18 @@ python3 -m pytest tests/ --no-header -o addopts="" -q
 ```
 
 ```
-207 passed in 33.5s
+221 passed in 37.9s
 ```
 
-**207 collected, 207 passed, 0 failed, 0 skipped, 0 xfail.** Run four times; stable every time
-(33.5s / 32.6s / 33.7s / 35.3s). There is **no failing test to report**. One caveat worth knowing:
-the very first run in this session printed `206 passed` — I could not reproduce it in four
-subsequent runs and could not attribute it to any conditional collection
-(`tests/test_m3_retrieve.py:229` has a `pytest.skip` that never fires here because
-sentence-transformers is absent; `tests/test_m4_judge.py:1146` has two `importorskip` calls for
-modules that are always present). Treat 207 as the number and re-check if you ever see 206.
+**221 collected, 221 passed, 0 failed, 0 skipped, 0 xfail.** There is **no failing test to
+report.** Two things worth knowing about that number:
+
+- It was **207** for most of this session and became 221 when `tests/test_e2e_pipeline.py`
+  (14 tests) landed mid-write. Run it yourself; do not trust the constant.
+- I saw exactly one transient red, `test_e2e_pipeline.py::test_nothing_claims_completeness`, in a
+  single full-suite run while that file was being edited under me. It passed in isolation
+  immediately after and the next two full runs were clean (221/221 twice). It was in-flight work,
+  not a flake in shipped code — but if you ever see that test red, check it in isolation first.
 
 Per-file counts (from `--collect-only`):
 
@@ -81,6 +91,7 @@ Per-file counts (from `--collect-only`):
 | `tests/test_m6_incidents.py` | 10 | segmentation, labels, coverage |
 | `tests/test_m7_exhibit.py` | 24 | assemble, PDF, text/json, verify, tamper detection |
 | `tests/test_m8_cli.py` | 17 | every subcommand, demo end-to-end |
+| `tests/test_e2e_pipeline.py` | 14 | `run_case` end to end: ingest, promotion, calibration curve, missed estimate, oracle run recovering exactly 9 incidents, byte-identical bodies, tamper detection, determinism, uncalibrated run |
 
 ### The demo, actually run
 
@@ -352,6 +363,19 @@ to_body_hashes(entries) -> dict[str, str]
 `assemble_exhibit` builds **every** entry through `verbatim_exhibit_entry`. There is no code path
 that constructs an `ExhibitEntry` body from an argument.
 
+### `exhibit_a/pipeline.py` — 494 lines. **The whole-case facade. Built this session; see §5.**
+
+```python
+DEFAULT_PIPELINE_CANDIDATE_LIMIT = 400;  DEFAULT_PROMOTE_ROUNDS = 2
+PipelineError(Exception);  LabelProvider = Callable[[ThreadWindow], bool | None]
+SourceSpec(path, kind=None);  IngestOutcome(path, inserted, deduplicated, records_read, records_skipped)
+CaseResult(...)  # every stage's artifact + .ok
+ingest_sources(store, sources, *, default_tz, self_name, self_addrs) -> tuple[IngestOutcome, ...]
+collect_labels(store, sample, label_provider) -> tuple[Label, ...]
+run_case(sources, issue, *, out_dir, ...) -> CaseResult
+```
+Also re-exported lazily as `exhibit_a.run_case` via `__init__.py`'s `__getattr__`.
+
 ### `exhibit_a/cli.py` — M8, 1207 lines. **Finished, with the gaps in §7.**
 
 ```python
@@ -391,6 +415,8 @@ before *or* after the subcommand name; `main()` resolves the real defaults after
   JSON sidecar, text and JSON exports, and a verifier that catches store tampering, sidecar
   tampering, and a swapped PDF.
 - CLI: all ten subcommands, both output modes, all three exit codes.
+- **`pipeline.run_case`**: one call from raw exports to a self-verified exhibit, with the human
+  labeling step as a `label_provider` callback and an honest uncalibrated mode. 14 e2e tests.
 
 ### Partial
 
@@ -406,7 +432,7 @@ before *or* after the subcommand name; `main()` resolves the real defaults after
 
 | thing | notes |
 |---|---|
-| **`pipeline.run_case`** | Does not exist anywhere. `grep -rn "run_case"` returns nothing. See §5 |
+| `cmd_demo` wired to `run_case` | `run_case` exists (§5) but `cli.cmd_demo` still hand-rolls its own copy of the same sequence. Two paths, one product |
 | `SMS_XML` connector | `SourceKind.SMS_XML` is a reserved enum member with no parser. SMS Backup & Restore XML is the obvious target |
 | `INSTAGRAM_JSON` connector | same: reserved enum member, no parser |
 | Identity resolution / people merge | `Incident.participants` are raw per-source sender strings. Running the real corpus produced an incident whose participants are both `Priya Sharma` and `Priya Sharma <priya.sharma@fastmail.example>` — the same human, twice |
@@ -418,121 +444,95 @@ before *or* after the subcommand name; `main()` resolves the real defaults after
 
 ## 5. The end-to-end path: `pipeline.run_case`
 
-**Status: does not exist.** There is no function anywhere in the package that takes an archive and
-an issue and returns a verified exhibit. What exists instead is:
+**Status: EXISTS and works.** `exhibit_a/pipeline.py` (494 lines) landed during this session.
+I read it, ran it, and it reproduces the demo's numbers exactly. Note the name collision: this is
+**`exhibit_a/pipeline.py`** (the whole-case facade), *not* `exhibit_a/retrieve/pipeline.py`
+(the retrieval funnel). Two different modules, both called `pipeline`. Import the full path.
 
-- `exhibit_a/cli.py::cmd_demo` (line 827) — a *hardcoded* end-to-end run against the bundled
-  corpus. It imports `tests.corpus_fixture`, ingests five known paths, and labels the calibration
-  sample from `ground_truth.json`. **It cannot be pointed at a user's archive**, and it imports
-  from `tests/`, so it only works from a source checkout (`_find_corpus_root` raises otherwise).
-- The nine other subcommands, which a human runs in sequence, passing state through
-  `--data-dir` JSON files.
-
-Everything `run_case` needs is already written and already composed correctly inside `cmd_demo`.
-The work is to lift that composition out of the CLI, remove the corpus and ground-truth
-assumptions, and make the human-labeling step a callback.
-
-### What to build
-
-**File:** create `exhibit_a/pipeline.py` (new; note this is *not* `exhibit_a/retrieve/pipeline.py`,
-which is the retrieval funnel — pick a name you will not confuse, e.g. `exhibit_a/case.py`, and
-if you do, adjust every reference below).
+### The API, as written
 
 ```python
-@dataclass(frozen=True, slots=True)
-class CaseResult:
-    store_path: Path
-    issue: Issue
-    candidates: tuple[Candidate, ...]
-    judgments: tuple[RelevanceJudgment, ...]
-    failures: tuple[JudgeFailure, ...]
-    calibration: CalibrationSummary | None
-    incidents: tuple[Incident, ...]
-    coverage: CoverageReport
-    exhibit: Exhibit
-    pdf_path: Path
-    manifest_path: Path
-    verification: VerificationReport
+from exhibit_a.pipeline import run_case, SourceSpec, CaseResult, PipelineError
+# also: from exhibit_a import run_case      (lazy __getattr__ re-export in __init__.py)
 
-Labeler = Callable[[ThreadWindow, int, int], bool | None]   # window, index, total -> y/n/skip
+LabelProvider = Callable[[ThreadWindow], bool | None]   # True / False / None(skip)
+
+@dataclass(frozen=True, slots=True)
+class SourceSpec:
+    path: Path
+    kind: SourceKind | None = None       # None => detect_source_kind infers it
 
 def run_case(
+    sources: Sequence[SourceSpec | Path | str],
+    issue: Issue | str,
     *,
-    data_dir: Path,
-    sources: Sequence[tuple[Path, SourceKind | None]],
-    issue: Issue,
-    out_pdf: Path,
-    judge_backend: LlmBackend | None = None,        # default DeterministicKeywordBackend()
-    embedding_backend: EmbeddingBackend | None = None,   # default HashingNgramEmbedder()
-    labeler: Labeler | None = None,                 # None => skip calibration entirely
+    out_dir: Path | str,
+    store_path: Path | str | None = None,        # default: out_dir/store.db
+    judge_backend: LlmBackend | None = None,     # default DeterministicKeywordBackend()
+    embedding_backend_name: str = "offline",
+    label_provider: LabelProvider | None = None, # None => UNCALIBRATED run
     default_tz: str = "UTC",
     self_name: str = "Me",
     self_addrs: frozenset[str] = frozenset(),
-    candidate_limit: int = DEFAULT_CANDIDATE_LIMIT,
-    promote_rounds: int = 1,
-    sample_n: int = 40,
+    candidate_limit: int = DEFAULT_PIPELINE_CANDIDATE_LIMIT,   # 400, not 300
+    promote_rounds: int = DEFAULT_PROMOTE_ROUNDS,              # 2, not 1
+    calibration_n: int = 40,
+    calibration_seed: int = 7,
     target_recall: float = 0.90,
-    gap_hours: float = DEFAULT_GAP_HOURS,
+    threshold_override: float | None = None,
+    default_threshold: float = 0.5,
+    gap_hours: float = 72.0,
     min_gap_days: float = 14.0,
     propose_labels: bool = False,
-    generated_at: datetime | None = None,           # None => datetime.now(timezone.utc)
+    title: str | None = None,
+    generated_at: datetime | None = None,
+    write_text: bool = True,
+    write_json: bool = True,
 ) -> CaseResult
 ```
 
-Body (each line already exists somewhere; the references are where to copy from):
+Helpers exported alongside it: `ingest_sources(store, sources, *, default_tz, self_name,
+self_addrs) -> tuple[IngestOutcome, ...]` and `collect_labels(store, sample, label_provider)
+-> tuple[Label, ...]`.
 
-1. `EventStore(data_dir / "store.db")`; for each source `store.insert_events(iter_source(...))`
-   — `cli.cmd_ingest` lines 340-406.
-2. `build_index(embedding_backend, store.all_events())` — `cli._build_index` line 451.
-3. `retrieve_candidates(store, index, issue, limit=candidate_limit)` then
-   `expand_windows(store, candidates)` — `cli.cmd_judge` lines 497-499.
-4. `judge_with_expansion(judge_backend, store, issue, windows, rounds=promote_rounds)`;
-   `store.save_judgments(judgments)` — `cli.cmd_judge` lines 502-506.
-5. If `labeler` is not None: `stratified_sample(judgments, n=sample_n)`, `LabelingSession(...)`,
-   loop `next_unlabeled()` → `labeler(window, i, total)` → `record`/`skip`, then
-   `summarize_calibration(judgments, session.labels(), sample, target_recall=target_recall)`
-   — `cli.cmd_calibrate` lines 566-620. Threshold = `summary.result.chosen_threshold`.
-   If `labeler` is None: threshold = 0.5 and `calibration=None` (the exhibit will say
-   "not calibrated" — that path is already tested by
-   `test_exhibit_without_calibration_says_so`).
-6. `selected_event_ids(judgments, threshold)` → `store.get_events(...)` →
-   `segment_incidents(events, gap_hours=gap_hours)`; optionally `propose_incident_labels(...)`
-   — `cli.cmd_incidents` lines 648-660.
-7. `build_coverage(store, min_gap_days=min_gap_days, generated_at=generated_at)`.
-8. `assemble_exhibit(...)` with `candidates_considered=len(candidates)` and
-   `events_judged=len(judgments)` — `cli.cmd_exhibit` lines 705-716.
-9. `render_pdf(exhibit, out_pdf)`, then
-   `verify_exhibit(sidecar_path(out_pdf), store)`.
-10. Return `CaseResult`. **Do not swallow `ExhibitIntegrityError`** — it must propagate.
+`CaseResult` carries every stage's real artifact — not a summary: `store_path`, `ingests`,
+`total_events`, `issue`, `candidates`, `judgments`, `judge_failures`, `sample`, `labels`,
+`calibration`, `threshold`, **`threshold_source`** (`"override"` / `"calibrated"` / `"default"`),
+`selected_event_ids`, `incidents_count`, `coverage`, `exhibit`, `pdf_path`, `manifest_path`,
+`text_path`, `json_path`, `coverage_path`, `verification`, and `.ok`
+(= `verification.ok and not judge_failures`).
 
-Then rewrite `cmd_demo` to call `run_case` with a corpus-ground-truth labeler, so there is exactly
-one end-to-end code path in the product instead of two that can drift.
+`PipelineError` is raised — never a partial result — when: a source will not parse, the store is
+empty after ingest, retrieval returns nothing, the judge produced no usable judgments, every
+sampled message was skipped, or nothing scored above the threshold. Each message names the stage
+and what the caller can change.
 
-**Test to write:** `tests/test_pipeline.py::test_run_case_matches_the_demo`
+### Verified by running it (`generated_at` pinned, seeds default, ground-truth label provider)
 
-```python
-def test_run_case_matches_the_demo(tmp_path, corpus):
-    result = run_case(
-        data_dir=tmp_path / "data",
-        sources=[(corpus.wa_landlord_path, SourceKind.WHATSAPP), ...],
-        issue=Issue(description=corpus.issue_description, seed_event_ids=corpus.seed_ids),
-        out_pdf=tmp_path / "exhibit.pdf",
-        labeler=lambda w, i, n: w.focus.id in corpus.relevant_ids,
-        default_tz=corpus.default_tz, self_name=corpus.self_name,
-        self_addrs=frozenset({corpus.self_email}),
-        candidate_limit=400, promote_rounds=2,
-        generated_at=datetime(2025, 1, 1, tzinfo=timezone.utc),
-    )
-    assert result.verification.ok
-    assert len(result.exhibit.entries) == len(result.incidents_entry_count)  # sanity
-    overlap = {e.event_id for e in result.exhibit.entries} & corpus.relevant_ids
-    assert len(overlap) >= 30
-    assert result.coverage.gaps and max(g.days for g in result.coverage.gaps) > 60
+```
+total_events=2026  candidates=400  judged=516  failures=0
+threshold=0.34  threshold_source=calibrated  incidents=49  entries=140
+vs ground truth: TP=41/43  precision=0.293  recall=0.953
+gaps=1  verify_ok=True  entries_checked=140  result.ok=True
+recall@chosen=1.000 CI[0.476,1.000]  precision@chosen=0.406
+wrote: exhibit.pdf, exhibit.pdf.manifest.json, exhibit.txt, exhibit.json, coverage.json, store.db
 ```
 
-**Done when:** that test passes, `cmd_demo` is a thin wrapper over `run_case`, and the demo's
-printed numbers are unchanged (140 entries, 49 incidents, verify PASS) — regenerate them and
-update this document if they move.
+Identical to `exhibit-a demo` — which is the point, and is what
+`test_e2e_pipeline.py::test_pipeline_is_deterministic` guards.
+
+### What is still missing here
+
+**`cli.cmd_demo` (line 827) does not call `run_case`.** It still hand-rolls the same sequence
+against the bundled corpus, importing `tests.corpus_fixture` and mutating `sys.path`. So the
+product currently has **two end-to-end code paths that can silently drift apart** — and they are
+already slightly different in defaults (`cmd_demo` uses `limit = max(300, 400)` and `rounds=2`
+inline; `run_case` names those `DEFAULT_PIPELINE_CANDIDATE_LIMIT = 400` and
+`DEFAULT_PROMOTE_ROUNDS = 2`). Closing this is work item 5.
+
+Note also that `run_case` writes `exhibit.txt`, `exhibit.json` and `coverage.json` with a bare
+`write_text` (lines ~424, ~444, ~448), so they land **world-readable** while the PDF and sidecar
+are 0600 — the same bug as the CLI's, in a third place. See work item 4.
 
 ---
 
@@ -627,6 +627,38 @@ exhibit-a --data-dir ./empty coverage
 exhibit-a --data-dir ./empty ingest /nonexistent/file.mbox
 # -> FAILED  /nonexistent/file.mbox: path does not exist: ...                          (exit 1)
 ```
+
+### The same thing as one library call
+
+```python
+from datetime import datetime, timezone
+from pathlib import Path
+from exhibit_a.pipeline import run_case, SourceSpec
+from exhibit_a.types import Issue, SourceKind
+
+C = Path("tests/fixtures/corpus")
+result = run_case(
+    [SourceSpec(C / "whatsapp/landlord-dale/_chat.txt", SourceKind.WHATSAPP),
+     SourceSpec(C / "whatsapp/sharma-fam.txt",          SourceKind.WHATSAPP),
+     SourceSpec(C / "email/archive.mbox",               SourceKind.EMAIL_MBOX),
+     SourceSpec(C / "sms/sms_export.csv",               SourceKind.GENERIC_CSV),
+     SourceSpec(C / "photos",                           SourceKind.PHOTO_EXIF)],
+    Issue(description="landlord ignoring black mold in unit 4B", name="mold"),
+    out_dir="./rc-out",
+    default_tz="America/New_York",
+    self_name="Priya Sharma",
+    self_addrs=frozenset({"priya.sharma@fastmail.example"}),
+    label_provider=lambda window: ask_the_human(window),   # or None => uncalibrated
+    generated_at=datetime(2025, 1, 1, tzinfo=timezone.utc),  # pin for reproducibility
+)
+assert result.ok            # verification passed AND no judge failures
+print(result.threshold, result.threshold_source, result.incidents_count,
+      len(result.exhibit.entries), result.pdf_path)
+```
+
+With `label_provider=None` the run is **uncalibrated**: threshold falls back to
+`default_threshold` (0.5), `calibration` is `None`, and the exhibit cover says "not calibrated".
+That is honest and supported — it is just weaker, and the manifest says so.
 
 ### Regenerating the corpus
 
@@ -765,34 +797,68 @@ was labeled.
 `.json` and `coverage.json` with a bare `write_text` and inherits the umask. Those files contain
 the *same verbatim evidence* as the PDF.
 
-**Fix:** in `exhibit_a/cli.py`, after each of:
-- `cmd_exhibit` line ~721 `out_path.with_suffix(".txt").write_text(...)`
-- `cmd_exhibit` line ~723 `out_path.with_suffix(".json").write_text(...)`
-- `cli._write_json` (line 154) — used for `coverage.json`, `issue.json`, `incidents.json`,
-  `calibration.json`, `meta.json`
+`run_case` has the same bug in a third place — verified, its `rc-out/` had `exhibit.txt`,
+`exhibit.json` and `coverage.json` at `0644`.
 
-add `path.chmod(0o600)`. Doing it inside `_write_json` covers four of the five in one edit.
+**Fix — three sites, all `write_text` calls that need a following `chmod(0o600)`:**
+- `exhibit_a/cli.py::_write_json` (line 154) — covers `coverage.json`, `issue.json`,
+  `incidents.json`, `calibration.json`, `meta.json` in one edit
+- `exhibit_a/cli.py::cmd_exhibit` lines ~721 and ~723 — the `.txt` and `.json` exports
+- `exhibit_a/pipeline.py::run_case` lines ~424 (`coverage_path`), ~444 (`text_path`),
+  ~448 (`json_path`)
 
-**Test:** extend `tests/test_m8_cli.py::test_exhibit_verify_roundtrip`:
+Best shape: put a `_write_private(path, text)` helper somewhere shared (`provenance.py` or a new
+`exhibit_a/fsutil.py`) and route all six through it, so site number seven cannot reintroduce it.
+
+**Test:** extend `tests/test_m8_cli.py::test_exhibit_verify_roundtrip` **and**
+`tests/test_e2e_pipeline.py`:
 ```python
-for suffix in (".txt", ".json"):
-    assert out_pdf.with_suffix(suffix).stat().st_mode & 0o077 == 0
-assert (out_dir / "coverage.json").stat().st_mode & 0o077 == 0
+for p in (result.text_path, result.json_path, result.coverage_path):
+    assert Path(p).stat().st_mode & 0o077 == 0
 ```
 (`tests/test_m7_exhibit.py::test_rendered_files_are_not_world_readable` only checks the two files
-`render_pdf` writes; it will not catch this.)
+`render_pdf` writes; it will not catch any of these.)
 
-**Done when:** every file the CLI writes under `--data-dir` or next to the PDF is `0600`.
+**Done when:** every file either the CLI or `run_case` writes is `0600`.
 
 ---
 
-### 5. Build `pipeline.run_case` *(half a day)*
+### 5. Collapse the two end-to-end paths: make `cmd_demo` call `run_case` *(2 hours)*
 
-Full specification in §5. Do this before item 6 — a real-model run is much easier to script
-against one function than nine subcommands.
+`run_case` already exists and works (§5). What has not happened is deleting its duplicate.
+`exhibit_a/cli.py::cmd_demo` (lines 827–1003) still hand-rolls ingest → index → retrieve → judge →
+sample → label → calibrate → segment → coverage → assemble → render → verify. Every one of those
+lines now exists twice, and the two copies already disagree on where their defaults live.
 
-**Done when:** `tests/test_pipeline.py::test_run_case_matches_the_demo` passes and `cmd_demo` is a
-wrapper.
+**Edit:** `exhibit_a/cli.py::cmd_demo` — keep the printing (it is good: the keyword-heuristic
+disclosure, the "a human labels in real use" disclosure, the RESULT block, the verbatim
+non-completeness statement, all asserted by `test_demo_end_to_end`), replace the mechanics with:
+
+```python
+result = run_case(
+    [SourceSpec(corpus.wa_landlord_path, SourceKind.WHATSAPP), ...],
+    Issue(description=corpus.issue_description, name="demo",
+          seed_event_ids=corpus.seed_ids),
+    out_dir=out_dir,
+    store_path=out_dir / "data" / "store.db",     # test_demo_end_to_end opens this exact path
+    default_tz=corpus.default_tz, self_name=corpus.self_name,
+    self_addrs=frozenset({corpus.self_email}),
+    label_provider=lambda w: w.focus.id in corpus.relevant_ids,
+    title=f"{TOOL_NAME} Exhibit - Demo",
+)
+```
+then print from `result`. Keep `_save_issue`/`_save_calibration`/`_save_incidents`/`_save_meta`
+if you want `demo --out X` to leave a `--data-dir` a user can continue from — that is genuinely
+useful and `run_case` does not do it.
+
+**Watch for:** `test_m8_cli.py::test_demo_end_to_end` asserts `out_dir/"data"/"store.db"`,
+`out_dir/"exhibit.pdf"`, `out_dir/"exhibit.pdf.manifest.json"` and `out_dir/"coverage.json"` all
+exist. `run_case` defaults `store_path` to `out_dir/store.db`, so you **must** pass `store_path`
+explicitly or that test breaks.
+
+**Done when:** `cmd_demo` contains no `assemble_exhibit`/`render_pdf`/`judge_with_expansion` call
+of its own, the full suite is green, and `exhibit-a demo --out ./demo-out` still prints
+140 entries / 49 incidents / verify PASS.
 
 ---
 
@@ -1056,10 +1122,25 @@ because the code copies it; only *which* messages were selected can move.
 
 ### A real embedding model
 
+> **Installing this will turn the test suite red, on purpose.**
+> `tests/test_environment.py::test_forbidden_dependencies_absent` asserts that **`torch` and
+> `sentence_transformers` are NOT importable**:
+> ```python
+> for name in ("torch", "sentence_transformers"):
+>     assert importlib.util.find_spec(name) is None, f"{name} must not be installed ..."
+> ```
+> That test exists to guarantee the product runs with no model weights, and it is the right test
+> for CI. It is the wrong test for *your* machine once you have weights. **Do not delete it** —
+> change it to skip when a `EXHIBIT_A_ALLOW_MODEL_WEIGHTS=1` env var is set, or split it into a
+> CI-only marker, so CI keeps proving the offline guarantee while your workstation can run the
+> real backend. Also expect `tests/test_m3_retrieve.py:229`'s
+> `test_real_backend_is_absent_and_says_so` to start skipping (it already has the skip written).
+
 ```bash
 python3 -m pip install sentence-transformers      # brings torch; ~2 GB
 exhibit-a --data-dir ./mycase search --embedding-backend sentence-transformers --limit 300
 exhibit-a --data-dir ./mycase judge --embedding-backend sentence-transformers ...
+# library: run_case(..., embedding_backend_name="sentence-transformers")
 ```
 
 `--embedding-backend` accepts exactly `offline` and `sentence-transformers` (`cli.py:1094`,
@@ -1095,7 +1176,7 @@ be surprised:
    perturb the last bits. Retrieval order can move between runs. Evidence text cannot.
 3. `tests/test_m3_retrieve.py:229` has `pytest.skip("sentence-transformers is installed here")` —
    `test_real_backend_is_absent_and_says_so` will start skipping. That is correct behaviour, not
-   a regression.
+   a regression. `test_forbidden_dependencies_absent` will *fail*, which is not — see the box above.
 
 ---
 
@@ -1301,7 +1382,10 @@ group photo sources by directory in `build_coverage` when it matters.
 | **T3** | `cli._build_index` | Rebuilds the whole vector index on every `search` and every `judge`. 1s on 2,026 events; minutes on a real archive. `VectorIndex.load` is written and unused. See work item 9 |
 | **T4** | `cli.cmd_demo` | Imports `tests.corpus_fixture` and mutates `sys.path`. The `demo` subcommand only works from a source checkout — `pip install exhibit-a` and run `demo` and you get an `_OperationalError`. That is handled, but it means `demo` is not a product feature, it is a development one |
 | **T5** | `cmd_calibrate` interactive path | Shows the human the model's JSON-output instructions. See work item 2 |
-| **T6** | `.txt` / `.json` / `coverage.json` exports | Written world-readable while the PDF is 0600. See work item 4 |
+| **T6** | `.txt` / `.json` / `coverage.json` exports, in **three** places (`cli.cmd_exhibit`, `cli._write_json`, `pipeline.run_case`) | Written world-readable (0644) while the PDF and sidecar are 0600 — and they contain the same verbatim evidence. Verified on both `exhibit-a exhibit` and `run_case` output. See work item 4 |
+| **T6b** | `tests/test_environment.py::test_forbidden_dependencies_absent` | Asserts `torch` and `sentence_transformers` are absent. Installing a real embedding model **turns the suite red**. Correct for CI, wrong for a workstation with weights — see §8 |
+| **T6c** | `exhibit_a/pipeline.py` vs `exhibit_a/retrieve/pipeline.py` | Two modules named `pipeline`. `from exhibit_a.pipeline import ...` is the whole-case facade; `from exhibit_a.retrieve.pipeline import ...` is the retrieval funnel. A bare `import pipeline` or a careless relative import will pick the wrong one |
+| **T6d** | `cli.cmd_demo` vs `pipeline.run_case` | Two full end-to-end implementations of the same sequence. They agree today (both produce 140 entries / 49 incidents); nothing enforces that they keep agreeing. See work item 5 |
 | **T7** | Two different `MissedEstimate` classes | `exhibit_a/calibrate/stats.py:450` and `exhibit_a/exhibit/build.py:76`. **Same name, different fields, different arithmetic.** The calibrate one is a population Horvitz–Thompson estimate over judged events with `judged_population` / `represented_population` / `unrepresented_population`; the exhibit one is derived from the manifest alone as `selected × precision × (1-recall)/recall`. Both are correct for their purpose, and both print "about N missed" to a user. If you `from ... import MissedEstimate` you will get whichever you typed last. **Rename one** — `PopulationMissedEstimate` and `ManifestMissedEstimate` — before you confuse them at 2 a.m. |
 | **T8** | `email_thread_id` | Threads by normalized subject only, not `References`/`In-Reply-To`. Renamed threads split; unrelated same-subject threads merge |
 | **T9** | `EventStore.sources()` | Groups by `source_file`, so every photo is its own "source". 4,000 photos → 4,000 coverage rows |
@@ -1347,6 +1431,7 @@ products/exhibit-a/
   SPEC.md                       the build contract, M1-M8, with test lists  (READ THIS)
   README.md                     user-facing; the honesty notes are load-bearing
   exhibit_a/types.py            the contract                                (READ THIS SECOND)
+  exhibit_a/pipeline.py         run_case: the whole case as one call        (READ THIS THIRD)
   exhibit_a/provenance.py       rule 1's enforcement
   exhibit_a/connectors/         M1
   exhibit_a/store/db.py         M2
@@ -1364,8 +1449,21 @@ docs/IDEAS.md:35                where the product came from
 
 ### If you only do three things
 
-1. Put it in CI (item 1) so the 207 green tests stay green.
-2. Build `run_case` (item 5) so there is one end-to-end path instead of two.
-3. Run it against a real Ollama and a real embedder (items 6, 7a) and write the new numbers into
-   §1 of this document. That is the difference between "the plumbing is correct" and "the tool is
-   good."
+1. **Put it in CI** (item 1) so the 221 green tests stay green. Two lines: rename the `dev` extra
+   to `test` in `pyproject.toml`, add `exhibit-a` to the workflow matrix.
+2. **Collapse `cmd_demo` onto `run_case`** (item 5) so there is one end-to-end path instead of
+   two that already disagree about where their defaults live.
+3. **Run it against a real Ollama and a real embedder** (items 6, 7a) and write the new numbers
+   into §1 of this document. Today: precision 0.293, 49 incidents for 9 real ones. That gap is
+   the whole difference between "the plumbing is correct" — which it demonstrably is, 221 tests
+   and a hash-verifying PDF say so — and "the tool is good."
+
+### Before you trust any number in this document
+
+```bash
+cd /home/user/ai-text-classification-rnn/products/exhibit-a
+git log --oneline -5                                   # how far has the tree moved?
+python3 -m pytest tests/ --no-header -o addopts="" -q   # expect 221 passed
+exhibit-a demo --out /tmp/check                        # expect 140 entries, 49 incidents, PASS
+```
+If those three disagree with §1, §1 is stale and the code is right. Update §1.

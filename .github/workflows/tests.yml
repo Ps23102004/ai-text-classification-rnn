@@ -29,6 +29,8 @@ jobs:
         # the one thing a CI badge must never be.
         product:
           - mailroom
+          - exhibit-a
+          - thousand-readers
 
     defaults:
       run:
@@ -46,7 +48,7 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[test]"
+          pip install -e ".[dev]"
 
       - name: Test
         # These suites are offline by design: no network, no model weights, no

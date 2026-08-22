@@ -197,10 +197,12 @@ def _format_estimate_text(document: Document, grid: GridConfig, estimate) -> str
     return "\n".join(lines)
 
 
-def _avg_persona_prompt_chars(personas: Sequence[Persona]) -> float:
+def _avg_persona_prompt_chars(personas: Sequence[Persona]) -> int:
+    """Mean rendered persona-preamble length, rounded to whole characters --
+    ``estimate_cost`` takes (and its assumptions string prints) whole chars."""
     if not personas:
-        return 700.0
-    return sum(len(p.system_prompt) for p in personas) / len(personas)
+        return 700
+    return round(sum(len(p.system_prompt) for p in personas) / len(personas))
 
 
 def _build_grid(args: argparse.Namespace) -> GridConfig:

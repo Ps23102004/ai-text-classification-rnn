@@ -87,10 +87,26 @@ Nothing is near the SPEC's 120 s budget; the whole suite is under 6 s.
 | M5 stats | `stats/{baselines,effects,fdr,reliability,proportions}.py` | **Complete and well tested** | The credibility core. §6. |
 | M6 objections | `objections/{cluster,pipeline}.py` | **Complete**; ranking metric saturates | See §5.6. |
 | M7 report | `report/{common,html,terminal}.py`, `templates/report.html.j2` | **Complete** | Self-contained HTML verified: 40 613 bytes, 0 external refs, 2 `prefers-color-scheme` blocks. |
+| facade | `pipeline.py` (116 ln) | **Landed 03:06 UTC 2026-08-22** | One-call `run_panel(document, backend, *, grid, stats, cache_root, personas, embedder, ...)`. Samples personas for you; deliberately does **not** default the backend. Inherits §5.1 (its `progress` defaults to `None`). |
 | M8 cli | `cli.py` (557 ln) | **Complete**, plus an unspecified `demo` command | No stats flags; crashes late on short documents (§5.5). |
 | §10 acceptance | `tests/test_recovery.py` | **DOES NOT EXIST** | The biggest single gap. §7.4 and §10 item 3. |
 | CI | `.github/workflows/*.yml` | **Thousand Readers is NOT in the CI matrix** | Only `mailroom` is. §10 item 8. |
 | README | `README.md` | **Stale and in one place wrong** | Says "M1–M8 are specified but not yet implemented". Also overstates the naive grid ~2.7×. §5.7, §10 item 6. |
+
+### 1.2b A note on when this was written
+
+This repository was being actively worked in a parallel session while this plan was being
+written. Between my first and last test runs (02:48 → 03:06 UTC on 2026-08-22) the suite went
+from 118 collected / 2 failed, to 153, to 165 passed, and `tests/test_m7_report.py`,
+`tests/test_m8_cli.py`, a real `cli.py`, and `thousand_readers/pipeline.py` all appeared. **The
+final verified state is 165 passed in 5.67 s.** If you find files this document does not
+mention, they landed after 03:06 UTC — check `git log` for `products/thousand-readers/` after
+commit `76905a6`. Everything I assert about a defect (§5) was re-verified against the newest
+code I saw, and the two most important ones (§5.1, §5.2) were still present at 03:06.
+
+Two items from that session's own task list were still open when I finished:
+`tests/test_recovery.py` (§10 item 3) and the README/DEMO rewrite (§10 items 6–7). If they have
+landed, check them against §7.4's measured numbers rather than assuming they are right.
 
 ### 1.3 Things a fresh reader will assume and be wrong about
 
@@ -297,7 +313,8 @@ if progress is not None:
 backend's `read_calls`, and its `_stable()` helper *pops* `n_calls_made` and `n_cache_hits` out
 of the manifest before comparing results. The CLI always passes a progress callback
 (`cli.py:329`), so the bug is invisible from the command line and only bites library callers and
-`manifest.json` on disk.
+`manifest.json` on disk. **The new `pipeline.run_panel` facade defaults `progress=None`, so
+every library caller who uses the documented entry point hits this.**
 
 **Test to add** (`tests/test_m4_panel.py`):
 
@@ -358,7 +375,7 @@ code. Right now the code and the SPEC disagree silently.
 
 ### 5.4 MEDIUM — the CLI has no statistics flags at all
 
-`_run_or_resume` hard-codes `StatsConfig()` (`cli.py:344`). There is no way from the command line
+`_run_or_resume` hard-codes `StatsConfig()` (`cli.py:341`). There is no way from the command line
 to set `--alpha`, `--bootstrap-n`, `--stats-seed`, `--reliability-splits`, `--sd-floor`, or
 `--sd-shrink-k`. `StatsConfig` is not part of `run_id_for` either, so two runs with different
 alpha share a cache directory and overwrite each other's `result.json` — which is arguably
@@ -406,7 +423,7 @@ same treatment for `len(personas) < 4`.
 ### 5.6 MEDIUM — `persona_share`, the objection ranking metric, saturates at 1.0
 
 `persona_share` is *distinct personas with a read in this cluster ÷ distinct personas with any
-objection* (`objections/pipeline.py:139-144`). On the shipped grid every persona reads every
+objection* (`objections/pipeline.py:153`). On the shipped grid every persona reads every
 variant several times, so every persona voices every planted complaint at least once. Measured
 across all three fixtures at 32 personas:
 
@@ -590,7 +607,7 @@ value proposition — it *is* the product's value proposition, inverted.
 
 So: `SentenceEffect.significant` is set from the corrected q-value **and nothing else**, and
 `types.py` deliberately provides **no field** for "significant before correction" so that no
-caller can be tempted (`types.py:625-660`, docstring says so explicitly).
+caller can be tempted (`types.py:619-660`; the module docstring at `types.py:52` says so explicitly: *"There is no field for 'significant before correction' on purpose"*).
 
 The rule (classic step-up, Benjamini & Hochberg 1995): sort the m p-values ascending, scale each
 by `m / rank`, take a running minimum from the largest rank downward to enforce monotonicity,
@@ -675,9 +692,10 @@ signal from noise.
 
 **Honest limitation, currently undisclosed to the user.** This statistic is an average over
 splits of *one* panel, not an estimate of a population quantity, and it is reported **without an
-interval**. The terminal report says exactly that in one sentence ("This statistic is an average
-over the splits of one panel, not an estimate of a population quantity, so it is reported without
-an interval"), which is honest as far as it goes — but a reader can still not tell 0.62 from 0.58
+interval**. The terminal report says exactly that in one sentence (`report/terminal.py:142`, mirrored in
+`templates/report.html.j2:282`): "This statistic is an average over the splits of one panel, not
+an estimate of a population quantity, so it is reported without an interval. Every sentence-level
+number below carries one." That is honest as far as it goes — but a reader can still not tell 0.62 from 0.58
 when the band boundary sits at 0.60. `test_m5_stats.py:522` documents the distributional
 behaviour under noise (median |r_sb| ≤ 0.45, ≥ 75 % of noise matrices inside ±0.45, max < 0.60
 over 40 replications) and deliberately refuses to make the single-matrix assertion SPEC.md asked
@@ -1075,7 +1093,7 @@ facts about your audience.
 | `test_skeleton.py:142` | Asserts three substrings of the constant | Weak but useful |
 | `test_m7_report.py:229 test_disclaimer_first_and_verbatim` | Verbatim, and its index precedes the reliability number, which precedes the first sentence | **Strong — this is the good one** |
 | `test_m8_cli.py` (several) | Disclaimer present in `run` stdout, `report.html`, `personas`, `demo` | Strong |
-| `types.py:718-722` | `ObjectionCluster.__post_init__` **raises** unless `"model"` appears in `label_source` | Strong, and clever |
+| `types.py:719-724` | `ObjectionCluster.__post_init__` **raises** unless `"model"` appears in `label_source` | Strong, and clever |
 
 ### 9.3 The gap — and the test to close it
 
@@ -1247,8 +1265,8 @@ cached reads is free. Do not start any of it before items 1–6.
 | `_mc_draw_cache = {key: value}` replaces the whole dict instead of inserting | Deliberate single-slot cache to bound memory across panel sizes. §7.4. |
 | `run_panel` imports M5/M6 *inside* the function | Build-order isolation: M4 lands before M5/M6, and a top-level import would break every M4 test for reasons unrelated to M4. The module docstring explains it. Same call graph, not a smaller one. |
 | `run_panel` reports `Reliability(0.0, 0.0, ...)` for a tiny panel | 0.0 routes the reader to the "unstable — do not trust" band, and `method` says the number was not estimated. §4.3. |
-| The report shows a `-` marker for effects that did not survive FDR | Markers, not colour alone; colour is desaturated for unflagged effects. Accessibility *and* honesty. |
-| Terminal renderer raises rather than dropping columns at narrow widths | "*silently dropping columns would hide intervals — which is the one thing this report may not do*" (`report/terminal.py:23`). |
+| The report shows a `.` marker for effects that did not survive FDR, spelled out as "did NOT survive FDR correction and is not a finding" (`report/terminal.py:190`) | Markers, not colour alone; colour is desaturated for unflagged effects. Accessibility *and* honesty. |
+| Terminal renderer raises below `MIN_WIDTH = 56` rather than dropping columns | "*silently dropping columns would hide intervals -- which is the one thing this report may not do*" (`report/terminal.py:23-25`). Pinned by `test_m7_report.py:456`. |
 | `HashingEmbedder` fits IDF per `embed()` call and keeps no state | Vectors are only comparable within one call. M6 embeds one batch, so this is fine — and it makes the embedder trivially deterministic. Documented in `types.EmbeddingBackend`. |
 | `cache.load()` tolerates a torn **final** line but raises on a torn middle line | A torn final line is the signature of an interrupted append. A torn middle line means corruption, and silently dropping it would make `n_reads` counts and z-scores wrong with no trace. |
 | `test_m5_stats.py:522` refuses the single-matrix reliability assertion SPEC asked for | Seed-hunting for a passing noise matrix would be the exact self-deception the product exists to refuse. The distributional assertion is the honest one. Read that test's docstring. |
@@ -1320,7 +1338,7 @@ render_system_prompt(assignment, axes=DEFAULT_AXES) -> str
 persona_id(position, assignment) -> str;  persona_seed(panel_seed, assignment) -> int
 
 # document/
-ABBREVIATIONS: frozenset[str]                # 36 entries incl. "e.g", "U.S", "Ph.D", "P.S"
+ABBREVIATIONS: frozenset[str]                # 34 entries incl. "e.g", "U.S", "Ph.D", "P.S"
 segment(text) -> tuple[Sentence, ...]
 document_from_text(text, document_id, title="") -> Document
 load_document(path, document_id=None, title="") -> Document
@@ -1386,6 +1404,15 @@ render_terminal(result, width=100) -> str
 # report/common.py additive: reliability_band, fdr_footnote, ranked_effects, cluster_rows,
 #   document_segments, significance_marker, tint_strength, delta_scale, ci_domain, fmt_*, wrap
 DELTA_COLUMN_HEADER = "score change when removed (z)"      # NORMATIVE
+
+# pipeline.py -- the one-call library facade (landed late; prefer this over panel.runner)
+run_panel(document, backend, *, grid=None, stats=None, cache_root="data/runs",
+          personas=None, embedder=None, max_workers=2, progress=None,
+          allow_truncate=False) -> PanelResult
+document_from_text, load_document          # re-exported for convenience
+# Samples stratified personas from grid.panel_seed when `personas` is None; defaults the
+# embedder to HashingEmbedder; deliberately does NOT default the backend, because
+# "simulator or a live model" is the one choice with a real cost and a real meaning.
 
 # cli.py
 build_parser() -> argparse.ArgumentParser;  main(argv=None) -> int

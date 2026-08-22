@@ -185,7 +185,7 @@ Python 3.11+. From this directory:
 ```bash
 cd /home/user/ai-text-classification-rnn/products/mailroom
 pip install -e .            # runtime dependencies
-pip install -e '.[test]'    # + pytest, to run the suite
+pip install -e '.[dev]'    # + pytest, to run the suite
 ```
 
 Optional, for the real backends (none are required for the offline stack):

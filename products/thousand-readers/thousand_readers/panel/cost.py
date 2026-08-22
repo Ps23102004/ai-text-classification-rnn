@@ -100,7 +100,7 @@ def estimate_cost(
         f"{n_measured} measured sentences x {grid.ablated_repeats} ablated repeats)) "
         f"plus 1 objection-cluster labeling call. Tokens are estimated as "
         f"ceil(chars / 4): each read's prompt is {persona_tokens} tokens (persona "
-        f"preamble, {persona_prompt_chars} chars) + {rubric_tokens} tokens (fixed rubric "
+        f"preamble, ~{persona_prompt_chars:.0f} chars) + {rubric_tokens} tokens (fixed rubric "
         f"instructions, ~{RUBRIC_BLOCK_CHARS} chars) + ~{variant_tokens} tokens (mean "
         f"document-variant text actually scheduled, ~{mean_variant_chars:.0f} chars) + "
         f"{PROMPT_OVERHEAD_TOKENS} tokens (JSON-schema/formatting overhead); completion is "
