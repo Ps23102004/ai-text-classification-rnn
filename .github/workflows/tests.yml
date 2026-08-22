@@ -1,14 +1,19 @@
 name: tests
 
+# A branch with an open PR would otherwise be checked twice per commit: once
+# for `push` and once for `pull_request`. Those two events carry different
+# github.ref values, so the concurrency group below cannot collapse them --
+# the fix has to be at the trigger. Branch work is covered by `pull_request`,
+# and `push` is left to guard the default branch only.
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
 # A push that lands while an older run is still going makes that run irrelevant.
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
