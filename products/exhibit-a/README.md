@@ -33,14 +33,39 @@ non-loopback host. The test suite runs with no network at all.
 
 ## Status
 
-Phase 1 (architecture) is complete:
+All eight modules are built and tested against the shared corpus:
 
 | piece | state |
 |---|---|
 | `exhibit_a/types.py` — the full type contract | done, tested |
 | `SPEC.md` — signatures + test cases for M1–M8 | done |
 | `tests/fixtures/corpus/` — 2,026-event synthetic archive with ground truth | done, tested |
-| M1 connectors, M2 store, M3 retrieval, M4 judge, M5 calibration, M6 incidents/coverage, M7 exhibit PDF, M8 CLI | specified in SPEC.md, to be built |
+| M1 connectors, M2 store, M3 retrieval, M4 judge, M5 calibration, M6 incidents/coverage, M7 exhibit PDF, M8 CLI | done, tested (`python3 -m pytest tests/ -q`) |
+
+## Quickstart
+
+    exhibit-a demo --out ./demo-out
+
+runs the whole pipeline — ingest, retrieve, judge (keyword heuristic),
+calibrate (labeled from the corpus's own ground truth so it runs
+unattended), cluster into incidents, render the exhibit PDF, and verify it
+— against the bundled synthetic corpus, and prints the headline numbers.
+That is the 30-second pitch; nothing in it touches the network.
+
+On your own archive:
+
+    exhibit-a --data-dir ./mycase ingest ~/whatsapp-export ~/mail.mbox
+    exhibit-a --data-dir ./mycase issue set "late pickups and missed handoffs"
+    exhibit-a --data-dir ./mycase judge --backend keyword   # or --backend ollama
+    exhibit-a --data-dir ./mycase calibrate                 # interactive y/n/skip
+    exhibit-a --data-dir ./mycase incidents
+    exhibit-a --data-dir ./mycase exhibit --out exhibit.pdf --text
+    exhibit-a --data-dir ./mycase verify --manifest exhibit.pdf.manifest.json
+
+Every subcommand accepts `--json` (before or after the subcommand name) for
+machine-readable output, and `--help` for its exact flags. Exit codes: `0`
+success, `1` an operational problem (missing prerequisite, judge failures,
+failed verification), `2` a usage error.
 
 ## Layout
 

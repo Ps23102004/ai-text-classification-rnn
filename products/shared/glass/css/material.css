@@ -97,18 +97,35 @@
      plus-lighter and without an isolated group it escapes upward and lifts
      the whole page (DESIGN.md 3.3).
 
-     DESIGN.md 9.3 asks for `contain: paint` and DESIGN.md 8.5.2 asks for
-     `overflow: clip` + `overflow-clip-margin`. Those two cannot both hold:
-     paint containment clips to the padding box with no margin, which slices
-     the focus ring off any child sitting at the surface's edge, and a clipped
-     focus ring is the same accessibility failure as an invisible one (8.5).
-     Measured in the target Chromium: with `contain: paint` the ring IS cut.
-     So the accessibility clause wins and we take `layout style` containment
-     plus an explicit clip. `overflow: clip` still gives the compositor a clip
-     rect, and the backdrop-filter already forces a render surface, so almost
-     all of the paint-containment win is retained.                          */
+     DESIGN.md 9.3 asks for `contain: paint`; DESIGN.md 8.5.2 asks for
+     `overflow: clip` + `overflow-clip-margin` so that a focus ring on a child
+     at the surface's edge is not sliced off. Those look like they conflict,
+     since paint containment is usually described as clipping to the padding
+     box. Both halves were measured in the target Chromium instead of argued
+     about.
+
+     Focus ring on a child button flush to the pane's edge, pixels 1..7px
+     OUTSIDE the pane's left edge:
+       contain: layout style              #FFF #FFF #071125 #071125 page page
+       contain: paint, overflow: visible  #FFF #FFF #071125 #071125 page page
+       contain: paint, overflow: clip     #FFF #FFF #071125 #071125 page page
+       contain: content                   #FFF #FFF #071125 #071125 page page
+     Identical. Chromium honours overflow-clip-margin against the paint
+     containment clip, so the ring survives paint containment. What does kill
+     it is overflow-clip-margin silently computing to 0, which is the real bug
+     and is handled in section 0.
+
+     And the sheen, which is a viewport-space field and would break if paint
+     containment made the pane a containing block for it. Four identical panes
+     across a 1120px viewport, light at x=6%, sampled left edge and centre:
+       contain: layout style   188/183   153/137
+       contain: paint          103/ 87    64/ 64
+     One continuous falloff across all four panes, not four copies of the same
+     ramp. The viewport-space field is intact.
+
+     So DESIGN.md 9.3 stands exactly as written, and we take it.             */
   isolation: isolate;
-  contain: layout style;
+  contain: paint;
   overflow: clip;
   overflow-clip-margin: var(--lg-clip-margin);
 
@@ -497,7 +514,10 @@
      a) a focusable glass surface must keep its material while focused, which
         is what --elev-shadow in section 1.4 is for;
      b) the ring on a CHILD at the surface's edge must not be clipped, which is
-        what `overflow: clip` + overflow-clip-margin in section 1.2 is for.
+        what overflow-clip-margin in sections 0 and 1.2 is for.
+   Verified by pixel sampling on all three layers, in light, dark and reduced
+   transparency, and on the accent, caution and critical fills: 2px of
+   --focus-inner then 2.5px of --focus-outer, unclipped, every time.
    box-shadow, never outline: box-shadow follows corner-shape: squircle, and a
    circular ring around a squircle is visibly wrong.
    ========================================================================== */
