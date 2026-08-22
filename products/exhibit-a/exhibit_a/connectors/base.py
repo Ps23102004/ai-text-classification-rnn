@@ -196,9 +196,12 @@ def detect_source_kind(path: Path) -> SourceKind:
     :class:`ConnectorError` when nothing matches, naming the path.
     """
     if path.is_dir():
-        jpgs = any(
-            p.suffix.lower() in (".jpg", ".jpeg") for p in path.iterdir()
-        )
+        try:
+            jpgs = any(
+                p.suffix.lower() in (".jpg", ".jpeg") for p in path.iterdir()
+            )
+        except OSError as exc:
+            raise ConnectorError(f"cannot list directory {path}: {exc}") from exc
         if jpgs:
             return SourceKind.PHOTO_EXIF
         raise ConnectorError(

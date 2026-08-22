@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thousand-readers"
+version = "0.1.0"
+description = "Measures which sentence is costing you, by deleting it and re-running a simulated persona panel. Reports ablation deltas with bootstrap CIs, FDR correction, and split-half reliability. Measures model beliefs, not human behaviour."
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "jinja2>=3.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4", "pytest-cov>=4.1"]
+
+[project.scripts]
+thousand-readers = "thousand_readers.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["thousand_readers*"]
+
+[tool.setuptools.package-data]
+thousand_readers = ["**/*.j2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
