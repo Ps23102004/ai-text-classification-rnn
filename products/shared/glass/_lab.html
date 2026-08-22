@@ -2,147 +2,96 @@
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/material.css">
 <style>
-  /* minimal stand-in for base.css so this page tests MY layer only */
-  html { font-size:100%; }
-  body{ margin:0; font-family:var(--font-text); color:var(--ink-1);
-        background:var(--bg-app); min-height:100vh; }
-  .stage{ position:relative; min-height:100vh; }
-  /* the worst-case backdrop band: pure black, pure white, a photo-ish field,
-     and a 12px checkerboard for the refraction acceptance test */
-  .bed{ position:absolute; inset:0; z-index:0;
-        background-color:#f4f5f8;
-        background-image:
-          linear-gradient(90deg,#000 0 18%, #fff 18% 36%, transparent 36%),
-          linear-gradient(45deg,#101319 25%,transparent 25% 75%,#101319 75%),
-          linear-gradient(45deg,#101319 25%,transparent 25% 75%,#101319 75%),
-          linear-gradient(135deg,#ff9d00,#d62828 30%,#0353a4 62%,#023047);
-        background-size: auto, 24px 24px, 24px 24px, auto;
-        background-position: 0 0, 0 0, 12px 12px, 0 0; }
-  .bed.plain{ background: var(--bg-app); }
-  .content{ position:relative; z-index:1; padding: 128px 40px 40px; }
-  h1{ font-size:var(--t-title1); line-height:var(--lh-title); letter-spacing:var(--tr-title1);
-      font-weight:var(--fw-title); margin:0 0 4px; }
-  .grid{ display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; }
-  .card{ width:340px; padding:var(--sp-5); }
-  .card h2{ font-size:var(--t-headline); font-weight:var(--fw-headline); margin:0 0 var(--sp-2);
-            letter-spacing:var(--tr-body); }
-  .card p{ font-size:var(--t-body); line-height:var(--lh-body); letter-spacing:var(--tr-body);
-           margin:0 0 var(--sp-3); }
-  .sec{ color:var(--ink-2); font-size:var(--t-footnote); line-height:var(--lh-footnote);
-        letter-spacing:var(--tr-footnote); margin:0; }
-  .stat{ font-variant-numeric:var(--num-tabular); font-size:var(--t-title2);
-         font-weight:var(--fw-title); letter-spacing:var(--tr-title2); }
-  /* toolbar: L2 */
-  .bar{ position:fixed; top:16px; left:40px; right:40px; height:56px; z-index:5;
-        display:flex; align-items:center; gap:var(--sp-4); padding:0 var(--sp-5); }
-  .bar .t{ font-size:var(--t-headline); font-weight:var(--fw-headline); }
-  .bar .s{ color:var(--ink-2); font-size:var(--t-subhead); }
-  .btn{ font:inherit; font-size:var(--t-subhead); font-weight:var(--fw-emphasis);
-        color:var(--ink-1); background:transparent; border:0; cursor:pointer;
-        min-height:2.25rem; padding:0 var(--sp-3); border-radius:var(--r-2);
-        corner-shape:var(--corner); }
-  .btn:focus-visible{ outline:none;
-        box-shadow: var(--focus-ring), var(--elev-shadow, 0 0 #0000); }
-  /* sheet: L3 */
-  .sheet{ position:fixed; left:50%; bottom:40px; transform:translateX(-50%);
-          width:min(560px,86vw); padding:var(--sp-6); z-index:8; }
-  .sheet h2{ font-size:var(--t-title2); font-weight:var(--fw-title); margin:0 0 var(--sp-2);
-             letter-spacing:var(--tr-title2); }
-  .row{ display:flex; gap:var(--sp-4); align-items:baseline; }
-  .op{ padding:var(--sp-3) var(--sp-4); border-radius:var(--r-2); corner-shape:var(--corner);
-       background:var(--bg-opaque); }
-  .lab{ position:absolute; top:-26px; left:2px; font-size:var(--t-caption);
-        font-weight:600; color:#fff; text-shadow:0 1px 3px #000; }
-  .wrapl{ position:relative; }
-</style></head>
-<body>
-<div class="stage">
-  <div class="bed" id="bed"></div>
+  html{font-size:100%}
+  body{margin:0;font-family:var(--font-text);color:var(--ink-1);background:var(--bg-app);
+       min-height:100vh;-webkit-font-smoothing:antialiased}
+  .bed{position:fixed;inset:0;z-index:0;
+       background-color:var(--bg-app);
+       background-image:
+         radial-gradient(60vmax 60vmax at 12% 14%, #ffb703cc, transparent 62%),
+         radial-gradient(52vmax 52vmax at 82% 22%, #e63946cc, transparent 60%),
+         radial-gradient(70vmax 70vmax at 62% 88%, #0353a4cc, transparent 64%),
+         linear-gradient(160deg,#12141b,#2b1d34 45%,#07222e);}
+  .bed.paper{background-image:none;background-color:var(--bg-app)}
+  .bed.extremes{background-image:linear-gradient(90deg,#000 0 50%,#fff 50% 100%)}
+  .wrap{position:relative;z-index:1;padding:110px 34px 40px;
+        display:flex;flex-wrap:wrap;gap:30px;align-items:flex-start}
+  .lab{position:absolute;top:-24px;left:2px;font:600 11px var(--font-text);
+       color:#fff;text-shadow:0 1px 4px #000a}
+  .slot{position:relative;margin-top:26px}
+  .card{width:322px;padding:var(--sp-5)}
+  h2{font-size:var(--t-headline);font-weight:var(--fw-headline);margin:0 0 var(--sp-2);
+     letter-spacing:var(--tr-body);line-height:var(--lh-body)}
+  p{font-size:var(--t-body);line-height:var(--lh-body);letter-spacing:var(--tr-body);
+    margin:0 0 var(--sp-3)}
+  .sec{color:var(--ink-2);font-size:var(--t-footnote);line-height:var(--lh-footnote);
+       letter-spacing:var(--tr-footnote);margin:0}
+  .stat{font-variant-numeric:var(--num-tabular);font-size:var(--t-title2);
+        font-weight:var(--fw-title);letter-spacing:var(--tr-title2);margin:0 0 var(--sp-2)}
+  .bar{position:fixed;top:18px;left:34px;right:34px;height:3.5rem;z-index:6;
+       display:flex;align-items:center;gap:var(--sp-4);padding:0 var(--sp-5)}
+  .bar .t{font-size:var(--t-headline);font-weight:var(--fw-headline)}
+  .bar .s{color:var(--ink-2);font-size:var(--t-subhead)}
+  .btn{font:inherit;font-size:var(--t-subhead);font-weight:var(--fw-emphasis);
+       color:var(--ink-1);background:transparent;border:0;cursor:pointer;
+       min-height:2.25rem;padding:0 var(--sp-3);border-radius:var(--r-2);corner-shape:var(--corner)}
+  .btn:focus-visible{outline:none;box-shadow:var(--focus-ring),var(--elev-shadow,0 0 #0000)}
+  .sheet{width:430px;padding:var(--sp-6)}
+  .sheet h2{font-size:var(--t-title2);font-weight:var(--fw-title);letter-spacing:var(--tr-title2)}
+  .op{padding:var(--sp-3) var(--sp-4);border-radius:var(--r-inner);corner-shape:var(--corner);
+      background:var(--bg-opaque);margin-top:var(--sp-2)}
+  .op p{margin:0;font-size:var(--t-subhead);line-height:var(--lh-subhead)}
+</style></head><body>
+<div class="bed" id="bed"></div>
 
-  <nav class="bar lg-l2 lg-tracks-light" id="bar">
-    <span class="t">Exhibit A</span>
-    <span class="s">2,041 messages &middot; 127-day gap</span>
-    <span style="flex:1"></span>
-    <button class="btn" id="b1">Calibrate</button>
-    <button class="btn">Timeline</button>
-    <button class="btn">Export</button>
-  </nav>
+<nav class="bar lg-l2 lg-tracks-light">
+  <span class="t">Exhibit A</span>
+  <span class="s">2,041 messages &middot; 127-day gap</span>
+  <span style="flex:1"></span>
+  <button class="btn" id="b1">Calibrate</button>
+  <button class="btn">Timeline</button>
+  <button class="btn">Export</button>
+</nav>
 
-  <div class="content">
-    <div class="grid" style="margin-bottom:34px">
-      <div class="wrapl" style="padding:0">
-        <span class="lab">refraction acceptance &middot; 12px checker</span>
-        <div id="accept" style="position:relative;width:520px;height:230px;
-             background-color:#fff;
-             background-image:linear-gradient(45deg,#111 25%,transparent 25% 75%,#111 75%),
-                              linear-gradient(45deg,#111 25%,transparent 25% 75%,#111 75%);
-             background-size:12px 12px;background-position:0 0,6px 6px;">
-          <div class="lg-l1" id="acceptcard" style="position:absolute;inset:26px;background-color:transparent;"></div>
-        </div>
+<div class="wrap">
+  <div class="slot"><span class="lab">L1 &middot; base surface &middot; r-3</span>
+    <article class="card lg-l1 lg-tracks-light">
+      <h2>Notice of Deficiency</h2>
+      <p>Reply by 14 October 2026 or the amount below becomes final.</p>
+      <p class="stat">$4,182.60</p>
+      <p class="sec">Secondary ink on L1 keeps the normal ramp: 5.68:1 measured.</p>
+    </article></div>
+
+  <div class="slot"><span class="lab">L2 &middot; floating chrome &middot; r-4</span>
+    <article class="card lg-l2 lg-tracks-light">
+      <h2>Over arbitrary content</h2>
+      <p>The band is [0,1], so the alpha is derived and not chosen.</p>
+      <p class="sec">Secondary ink is remapped to the compressed glass ramp by the surface itself.</p>
+    </article></div>
+
+  <div class="slot"><span class="lab">L3 &middot; modal glass &middot; r-5</span>
+    <article class="sheet lg-l3 lg-tracks-light">
+      <h2>Confirm export</h2>
+      <p>Sigma 26 with the L3 tint drops backdrop contrast below about 1.3:1.</p>
+      <div class="lg-text-scrim"><p class="sec" style="margin:0">With the text scrim: 9.70:1 becomes 11.79:1.</p></div>
+      <div class="op"><p>Rule 1. Evidence is opaque, always.</p></div>
+    </article></div>
+
+  <div class="slot"><span class="lab">L1 &middot; nested L1 (depth)</span>
+    <article class="card lg-l1">
+      <h2>Depth reads as a stack</h2>
+      <div class="lg-l1" style="padding:var(--sp-4);border-radius:var(--r-inner)">
+        <p class="sec" style="margin:0">Deeper glass is always further from white.</p>
       </div>
-      <div class="wrapl" style="padding:0">
-        <span class="lab">same, refraction off</span>
-        <div style="position:relative;width:520px;height:230px;
-             background-color:#fff;
-             background-image:linear-gradient(45deg,#111 25%,transparent 25% 75%,#111 75%),
-                              linear-gradient(45deg,#111 25%,transparent 25% 75%,#111 75%);
-             background-size:12px 12px;background-position:0 0,6px 6px;">
-          <div class="lg-l1" id="acceptoff" style="position:absolute;inset:26px;background-color:transparent;
-               -webkit-backdrop-filter:blur(6px) saturate(1.38) contrast(0.94) brightness(1.02);
-               backdrop-filter:blur(6px) saturate(1.38) contrast(0.94) brightness(1.02);"></div>
-        </div>
-      </div>
-    </div>
-    <div class="grid">
-      <div class="wrapl"><span class="lab">L1 &middot; base surface</span>
-        <article class="card lg-l1 lg-tracks-light">
-          <h2>Notice of Deficiency</h2>
-          <p>Reply by 14 October 2026 or the amount below becomes final.</p>
-          <p class="stat">$4,182.60</p>
-          <p class="sec">Secondary ink on L1 uses the normal ramp; 5.68:1 measured.</p>
-        </article></div>
-
-      <div class="wrapl"><span class="lab">L1 &middot; text scrim</span>
-        <article class="card lg-l1">
-          <h2>With the text scrim</h2>
-          <div class="lg-text-scrim">
-            <p>The scrim is the last resort for text over a photo.</p>
-            <p class="sec" style="margin-bottom:0">Effective alpha 0.55 &rarr; 0.739.</p>
-          </div>
-        </article></div>
-
-      <div class="wrapl"><span class="lab">L2 &middot; floating chrome (static)</span>
-        <article class="card lg-l2 lg-tracks-light">
-          <h2>Over arbitrary content</h2>
-          <p>Its band is [0,1], so the alpha is derived, not chosen.</p>
-          <p class="sec" style="margin-bottom:0">Secondary ink here is remapped to the compressed glass ramp automatically.</p>
-        </article></div>
-
-      <div class="wrapl"><span class="lab">opaque control (Rule 1)</span>
-        <article class="card lg-l1">
-          <h2>Evidence</h2>
-          <div class="op"><p style="margin:0;font-size:var(--t-subhead)">Data-encoding colour is only ever painted on an opaque surface.</p></div>
-        </article></div>
-    </div>
-  </div>
-
-  <div class="sheet lg-l3 lg-tracks-light" id="sheet">
-    <h2>L3 &middot; modal glass</h2>
-    <div class="row">
-      <span class="stat">26px</span>
-      <p class="sec" style="flex:1;margin:0">&sigma; 26 with the L3 tint drops backdrop contrast below ~1.3:1 &mdash; not merely illegible but non-distracting.</p>
-    </div>
-  </div>
+    </article></div>
 </div>
 <script type="module" src="/js/material.js"></script>
 <script>
-  const q = new URLSearchParams(location.search);
-  for (const k of ['theme','transparency','contrast','motion','glass-quality','glass-refraction','product']) {
-    if (q.has(k)) document.documentElement.setAttribute('data-'+k, q.get(k));
-  }
-  if (q.get('bed')==='plain') document.getElementById('bed').classList.add('plain');
-  if (q.has('lx')) document.documentElement.style.setProperty('--light-x', q.get('lx'));
-  if (q.has('ly')) document.documentElement.style.setProperty('--light-y', q.get('ly'));
-  if (q.get('focus')==='1') addEventListener('load',()=>document.getElementById('b1').focus());
-</script>
-</body></html>
+  const q=new URLSearchParams(location.search);
+  for(const k of ['theme','transparency','contrast','motion','glass-quality','glass-refraction','product','density'])
+    if(q.has(k)) document.documentElement.setAttribute('data-'+k,q.get(k));
+  if(q.has('bed')) document.getElementById('bed').className='bed '+q.get('bed');
+  if(q.has('lx'))document.documentElement.style.setProperty('--light-x',q.get('lx'));
+  if(q.has('ly'))document.documentElement.style.setProperty('--light-y',q.get('ly'));
+  if(q.get('focus')==='1') addEventListener('load',()=>document.getElementById('b1').focus());
+</script></body></html>

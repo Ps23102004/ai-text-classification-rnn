@@ -37,6 +37,40 @@
 
 
 /* ==========================================================================
+   0  ONE REGISTRATION, FOR A REAL BROWSER BUG
+
+   `overflow-clip-margin` is what keeps a focus ring on a child at the surface's
+   edge from being sliced off (DESIGN.md 8.5.2), and a clipped focus ring is the
+   same accessibility failure as an invisible one. Measured in the target
+   Chromium 141: `overflow-clip-margin` accepts a plain length and REJECTS a
+   calc(). `overflow-clip-margin: 0.5rem` gives 8px; `calc(0.5 * 1rem)` gives
+   0px. Silently. No console warning.
+
+   tokens.css builds --focus-clip-margin out of --sp-2, which is
+   calc(0.5 * calc(1rem * 1)) -- correct, and required, because the whole
+   spacing scale has to scale with the type ramp (DESIGN.md 6.3, 7.4). So the
+   token is right and the property cannot read it.
+
+   Registering a typed alias fixes it without touching tokens.css and without
+   changing a single value: a registered <length> custom property computes to a
+   RESOLVED length, so what lands in overflow-clip-margin is `8px`, which the
+   property does accept. Verified: 8px computed, ring intact.
+
+   initial-value must be computationally independent, so it cannot be a rem;
+   it is 0px, and the guarantee comes from the :root line under it, whose var()
+   fallback covers the case where tokens.css has not loaded.
+   ========================================================================== */
+
+@property --lg-clip-margin {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+:root { --lg-clip-margin: var(--focus-clip-margin, 0.5rem); }
+
+
+/* ==========================================================================
    1  THE SHARED MATERIAL BASE
    ========================================================================== */
 
@@ -76,7 +110,7 @@
   isolation: isolate;
   contain: layout style;
   overflow: clip;
-  overflow-clip-margin: var(--focus-clip-margin);
+  overflow-clip-margin: var(--lg-clip-margin);
 
   /* --- 1.3  Ink ----------------------------------------------------------
      DESIGN.md 1.4: --ink-2 measures 2.80:1 over the worst L2-light composite

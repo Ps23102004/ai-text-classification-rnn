@@ -388,6 +388,70 @@ def test_scripted_backend_judge(tmp_path, corpus, capsys):
     assert all(abs(j.score - 0.1) < 1e-9 for j in judgments)
 
 
+def test_no_rationale_reaches_exhibit_output(tmp_path, corpus, capsys):
+    """Cross-module invariant M8 owns (see SPEC.md's build-order section):
+    a model's rationale text must never appear in a rendered exhibit, no
+    matter which backend produced it."""
+    data_dir = tmp_path / "data"
+    _ingest_corpus(data_dir, corpus)
+    _set_issue(data_dir, corpus)
+    capsys.readouterr()
+
+    sentinel = "RATIONALE_SENTINEL_CLI_TEST"
+    store = EventStore(str(data_dir / "store.db"))
+    from exhibit_a.retrieve import build_index, get_embedding_backend, retrieve_candidates
+    from exhibit_a.types import Issue
+
+    issue = Issue(description=corpus.issue_description)
+    backend = get_embedding_backend("offline")
+    index = build_index(backend, store.all_events())
+    candidates = retrieve_candidates(store, index, issue, limit=60)
+    store.close()
+
+    responses = {
+        c.event_id: {"score": 0.9, "rationale": sentinel} for c in candidates
+    }
+    responses_path = tmp_path / "sentinel.json"
+    responses_path.write_text(json.dumps({
+        "responses": responses,
+        "default_response": {"score": 0.9, "rationale": sentinel},
+    }))
+    assert main([
+        "--data-dir", str(data_dir), "judge",
+        "--backend", f"scripted:{responses_path}", "--limit", "60",
+    ]) == 0
+
+    judge_out = capsys.readouterr()
+    # the rationale IS allowed in the judge --json audit view
+    assert main([
+        "--data-dir", str(data_dir), "judge",
+        "--backend", f"scripted:{responses_path}", "--limit", "60", "--json",
+    ]) == 0
+    audit = json.loads(capsys.readouterr().out)
+    assert any(sentinel in j["model_rationale"] for j in audit["judgments"])
+
+    assert main(["--data-dir", str(data_dir), "incidents", "--threshold", "0.5"]) == 0
+    capsys.readouterr()
+
+    pdf_path = tmp_path / "sentinel-exhibit.pdf"
+    assert main([
+        "--data-dir", str(data_dir), "exhibit", "--out", str(pdf_path),
+        "--text", "--json-export",
+    ]) == 0
+    exhibit_stdout = capsys.readouterr().out
+
+    manifest_path = Path(str(pdf_path) + ".manifest.json")
+    haystacks = [
+        pdf_path.read_bytes(),
+        manifest_path.read_bytes(),
+        pdf_path.with_suffix(".txt").read_bytes(),
+        pdf_path.with_suffix(".json").read_bytes(),
+        exhibit_stdout.encode("utf-8"),
+    ]
+    for haystack in haystacks:
+        assert sentinel not in haystack.decode("latin-1", errors="replace")
+
+
 def test_ollama_backend_rejects_remote_host(tmp_path, corpus):
     data_dir = tmp_path / "data"
     _ingest_corpus(data_dir, corpus)

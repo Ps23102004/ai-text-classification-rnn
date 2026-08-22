@@ -762,6 +762,37 @@ def test_verify_catches_swapped_and_missing_pdf(
     assert any("rendered document is missing" in f.reason for f in report.failures)
 
 
+def test_verify_accepts_a_json_export_with_no_pdf(
+    exhibit: Exhibit, store: EventStore, tmp_path: Path
+) -> None:
+    """A JSON export that never claimed a PDF must not be failed for one.
+
+    render_json produces the same entry records without a pdf_sha256, so
+    verification of it checks the text and reports the PDF as not part of
+    the record rather than as missing.
+    """
+    manifest = tmp_path / "export.manifest.json"
+    manifest.write_text(render_json(exhibit), encoding="utf-8")
+    report = verify_exhibit(manifest, store)
+    assert report.ok
+    assert report.entries_checked == 43
+    assert not report.pdf_expected
+    assert not report.pdf_present
+    assert "not part of this record" in report.summary()
+
+    # It still catches an edited quotation.
+    data = json.loads(render_json(exhibit))
+    data["entries"][0]["body"] = data["entries"][0]["body"].replace(
+        "black mold", "black  mold"
+    )
+    manifest.write_text(
+        json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    report = verify_exhibit(manifest, store)
+    assert not report.ok
+    assert [f.event_id for f in report.failures] == [exhibit.entries[0].event_id]
+
+
 def test_verify_needs_a_sidecar(store: EventStore, tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match="verification needs the"):
         verify_exhibit(tmp_path / "nope.pdf.manifest.json", store)
