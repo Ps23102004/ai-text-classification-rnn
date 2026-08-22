@@ -12,6 +12,7 @@ and the file opens identically on a laptop with no network.
 from __future__ import annotations
 
 import html as _htmllib
+import math
 from pathlib import Path
 from typing import Any
 
@@ -246,8 +247,10 @@ def _build_context(result: PanelResult) -> dict[str, Any]:
             "band_key": band.key,
             "verdict": band.verdict,
             "reading": band.reading,
+            # Gauge position; a non-finite reliability parks the marker at zero and the
+            # band verdict above it already says the statistic is not computable.
             "marker_pct": round(max(0.0, min(1.0, rel.spearman_brown)) * 100.0, 2)
-            if rel.spearman_brown == rel.spearman_brown
+            if math.isfinite(rel.spearman_brown)
             else 0.0,
         },
         "document_html": _document_html(result),

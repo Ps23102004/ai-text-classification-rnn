@@ -344,8 +344,12 @@ def test_unflagged_effects_are_visibly_deemphasised(result: PanelResult) -> None
     assert all(t <= 0.30 for t in unflagged)
 
     term = render_terminal(result, 100)
-    unflagged_rows = [ln for ln in term.splitlines() if re.match(r"^\s+\d+\s+[+\-]\d", ln) and ln.rstrip().find("  .  ") > 0]
-    assert unflagged_rows, "unflagged rows must carry the '.' marker"
+    rows = [ln for ln in term.splitlines() if re.match(r"^\s+\d+\s+[+\-]\d+\.\d{3}\s+\[", ln)]
+    assert len(rows) == len(result.effects)
+    n_dot = sum(1 for ln in rows if re.search(r"\s\.\s", ln))
+    n_star = sum(1 for ln in rows if re.search(r"\s\*{1,2}\s", ln))
+    assert n_dot == sum(1 for e in result.effects if not e.significant)
+    assert n_star == sum(1 for e in result.effects if e.significant)
 
 
 def test_never_a_number_without_its_interval(result: PanelResult) -> None:
@@ -442,10 +446,10 @@ def test_terminal_width_and_manifest(result: PanelResult, width: int) -> None:
     term = render_terminal(result, width)
     for line in term.splitlines():
         assert len(line) <= width, repr(line)
-    assert f"calls made ...".split(" ")[0] in term
-    assert str(result.manifest.n_calls_made) in term
-    assert str(result.manifest.n_cache_hits) in term
-    assert result.manifest.run_id in term
+    nterm = _norm(term)
+    assert f"calls made ... {result.manifest.n_calls_made}" in re.sub(r"\.{2,}", "...", nterm)
+    assert f"cache hits ... {result.manifest.n_cache_hits}" in re.sub(r"\.{2,}", "...", nterm)
+    assert f"run id ... {result.manifest.run_id}" in re.sub(r"\.{2,}", "...", nterm)
     assert "#" in term  # the ASCII effect chart
 
 

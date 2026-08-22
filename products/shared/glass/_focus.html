@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><title>focus on glass</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/material.css">
+<style>
+ html{font-size:100%}
+ body{margin:0;font-family:var(--font-text);color:var(--ink-1);min-height:100vh;
+      background-color:var(--bg-app);
+      background-image:
+        radial-gradient(50vmax 50vmax at 10% 10%,#ffb703dd,transparent 60%),
+        radial-gradient(50vmax 50vmax at 88% 30%,#e63946dd,transparent 60%),
+        linear-gradient(160deg,#0b0d12,#241a2c 50%,#05202b);}
+ .row{display:flex;gap:30px;padding:44px 30px;flex-wrap:wrap}
+ .slot{position:relative;margin-top:24px}
+ .lab{position:absolute;top:-22px;left:2px;font:600 11px var(--font-text);color:#fff;
+      text-shadow:0 1px 4px #000a}
+ .pane{width:290px;padding:0}
+ .btn{display:block;width:100%;font:inherit;font-size:var(--t-subhead);
+      font-weight:var(--fw-emphasis);color:var(--ink-1);background:transparent;border:0;
+      text-align:left;cursor:pointer;min-height:2.75rem;padding:0 var(--sp-4);
+      border-radius:var(--r-inner);corner-shape:var(--corner)}
+ .btn:focus-visible{outline:none;box-shadow:var(--focus-ring),var(--elev-shadow,0 0 #0000)}
+ .fills{display:flex;gap:10px;padding:0 30px 30px;flex-wrap:wrap}
+ .fill{min-height:2.75rem;padding:0 var(--sp-4);border:0;border-radius:var(--r-2);
+       corner-shape:var(--corner);font:inherit;font-weight:600;font-size:var(--t-subhead);cursor:pointer}
+ .fill:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+ .acc{background:var(--accent-fill);color:var(--on-accent)}
+ .cau{background:var(--caution-fill);color:var(--on-caution)}
+ .cri{background:var(--critical-fill);color:var(--on-critical)}
+ .paint{contain:paint}
+</style></head><body>
+<div class="row">
+ <div class="slot"><span class="lab">L1 &middot; child button flush to the edge</span>
+   <div class="pane lg-l1"><button class="btn" id="f1">Focused, no padding</button></div></div>
+ <div class="slot"><span class="lab">L2</span>
+   <div class="pane lg-l2"><button class="btn" id="f2">Focused, no padding</button></div></div>
+ <div class="slot"><span class="lab">L3</span>
+   <div class="pane lg-l3"><button class="btn" id="f3">Focused, no padding</button></div></div>
+ <div class="slot"><span class="lab">L1 with contain:paint (the rejected option)</span>
+   <div class="pane lg-l1 paint"><button class="btn" id="f4">Focused, no padding</button></div></div>
+</div>
+<div class="fills">
+ <button class="fill acc" id="f5">accent fill</button>
+ <button class="fill cau" id="f6">caution fill</button>
+ <button class="fill cri" id="f7">critical fill</button>
+</div>
+<script type="module" src="/js/material.js"></script>
+<script>
+ const q=new URLSearchParams(location.search);
+ for(const k of ['theme','transparency','contrast','motion','glass-quality','glass-refraction'])
+   if(q.has(k)) document.documentElement.setAttribute('data-'+k,q.get(k));
+ document.documentElement.style.setProperty('--light-x','0.14');
+ document.documentElement.style.setProperty('--light-y','0.05');
+ // force the visible focus state on every control at once for the screenshot
+ addEventListener('load',()=>{
+   for(const el of document.querySelectorAll('.btn,.fill')){
+     el.style.boxShadow = getComputedStyle(document.documentElement)
+       .getPropertyValue('--focus-ring') + (el.classList.contains('btn')
+         ? ', ' + (getComputedStyle(el.parentElement).getPropertyValue('--elev-shadow')||'0 0 #0000') : '');
+   }
+ });
+</script></body></html>

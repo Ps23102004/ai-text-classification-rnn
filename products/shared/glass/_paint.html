@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>paint containment vs focus ring</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/material.css">
+<style>
+ html{font-size:100%} body{margin:0;background:#7a7a7a;font-family:var(--font-text)}
+ .pane{position:absolute;width:200px;height:60px;padding:0}
+ #A{left:40px;top:40px}
+ #B{left:320px;top:40px;contain:paint;overflow:visible}
+ #C{left:600px;top:40px;contain:paint}
+ #D{left:880px;top:40px;contain:layout style paint}
+ .btn{display:block;width:100%;height:100%;border:0;background:transparent;font:inherit;
+      border-radius:var(--r-inner);corner-shape:var(--corner);
+      box-shadow:var(--focus-ring)}
+</style>
+<div class="pane lg-l1" id="A"><button class="btn"></button></div>
+<div class="pane lg-l1" id="B"><button class="btn"></button></div>
+<div class="pane lg-l1" id="C"><button class="btn"></button></div>
+<div class="pane lg-l1" id="D"><button class="btn"></button></div>
+<script type="module" src="/js/material.js"></script>
