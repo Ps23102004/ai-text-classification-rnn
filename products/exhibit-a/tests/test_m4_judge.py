@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import socket
 import statistics
+import urllib.request
 from collections.abc import Sequence
 from dataclasses import fields
 from typing import Any
@@ -189,9 +190,10 @@ def test_prompt_contains_window_and_event_id(
     for body in neighbour_bodies:
         assert body in prompt
 
-    # The routing line, which every backend keys on.
-    assert f"{EVENT_ID_PREFIX}{AGAIN_ID}" in prompt.split("\n")[1]
-    assert f"{EVENT_ID_PREFIX}{AGAIN_ID}" in prompt.split("\n")
+    # The routing line, which every backend keys on. It sits in the header
+    # block, ahead of any evidence text, so nothing in the archive can
+    # displace it.
+    assert prompt.split("\n")[1] == f"{EVENT_ID_PREFIX}{AGAIN_ID}"
     assert extract_prompt_key(prompt) == AGAIN_ID
 
     # Every message in the window, in order, with sender and timestamp.
@@ -202,6 +204,16 @@ def test_prompt_contains_window_and_event_id(
     assert parsed.focus.body == "again?"
     assert "Dale Kowalski" in parsed.transcript_text
     assert window.focus.timestamp.isoformat(sep=" ") in prompt
+
+    # Attachment filenames survive into the prompt, so a photo sent in the
+    # middle of a thread is visible to the judge as part of the exchange.
+    photo = next(e for e in window.before if e.attachments)
+    parsed_photo = next(
+        m for m in parsed.messages if m.index == window.before.index(photo) + 1
+    )
+    assert parsed_photo.attachments == tuple(
+        a.filename for a in photo.attachments
+    )
 
 
 def test_prompt_injection_cannot_forge_structure(
@@ -580,22 +592,57 @@ def test_ollama_backend_accepts_loopback_without_connecting(
         OllamaBackend(timeout_s=0)
 
 
+def test_ollama_backend_ignores_environment_proxies(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A proxy in the environment must not get a copy of the archive.
+
+    urllib honours HTTP_PROXY by default, and "localhost" traffic routed
+    through a configured proxy would leave the machine -- the one thing
+    this product promises never happens. The backend installs an empty
+    ProxyHandler to defeat that, and this test is the guard on that line.
+    """
+    monkeypatch.setenv("HTTP_PROXY", "http://proxy.example:3128")
+    monkeypatch.setenv("http_proxy", "http://proxy.example:3128")
+    monkeypatch.setenv("ALL_PROXY", "socks5://proxy.example:1080")
+
+    def proxying(opener: urllib.request.OpenerDirector) -> list[object]:
+        return [
+            h
+            for h in opener.handlers
+            if isinstance(h, urllib.request.ProxyHandler) and h.proxies
+        ]
+
+    backend = OllamaBackend(base_url="http://127.0.0.1:11434")
+    assert proxying(backend._opener) == []  # noqa: SLF001 - guards one line
+
+    # The default opener, under the same environment, would have proxied --
+    # which is the whole reason the backend builds its own.
+    assert proxying(urllib.request.build_opener()) != []
+
+
 class _FakeOllama(OllamaBackend):
-    """OllamaBackend with its one socket call replaced by a script."""
+    """OllamaBackend with its one socket call replaced by a script.
+
+    Subclassing rather than monkeypatching keeps the real URL validation,
+    request assembly and retry loop under test while never opening a
+    connection.
+    """
+
+    __slots__ = ("_replies", "_sent")
 
     def __init__(self, replies: Sequence[str], **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        object.__setattr__(self, "_replies", list(replies))
-        object.__setattr__(self, "_sent", [])
-
-    __slots__ = ("_replies", "_sent")
+        self._replies: list[str] = list(replies)
+        self._sent: list[list[dict[str, str]]] = []
 
     def _post_chat(self, messages: Sequence[Any]) -> dict[str, Any]:
         self._sent.append([dict(m) for m in messages])
         if not self._replies:
             raise AssertionError("more calls than scripted replies")
-        return {"message": {"role": "assistant",
-                            "content": self._replies.pop(0)}}
+        return {
+            "message": {"role": "assistant", "content": self._replies.pop(0)}
+        }
 
 
 def test_ollama_generate_json_parses_retries_and_validates() -> None:
@@ -1115,3 +1162,113 @@ def test_fits_m3_retrieval_when_present(
     ids = [j.event_id for j in judgments]
     assert len(ids) == len(set(ids))
     assert len(ids) > len(windows)
+
+
+# ---------------------------------------------------------------------------
+# 10. The demo bar, and degenerate inputs
+# ---------------------------------------------------------------------------
+
+
+def test_keyword_backend_is_good_enough_for_the_demo(
+    store: EventStore,
+    issue: Issue,
+    corpus: CorpusFixture,
+    candidate_windows: list[ThreadWindow],
+) -> None:
+    """A cross-module invariant that lives in this module's code.
+
+    ``exhibit-a demo`` runs on the keyword backend and must put a
+    substantial share of the ground-truth messages into its exhibit, or the
+    demo teaches the wrong thing about what the tool does. That bar depends
+    on this backend's scoring, so it is guarded here rather than only in
+    M8 where it would fail far from its cause. The bar is deliberately
+    loose: a keyword counter is not supposed to be good, only useful.
+    """
+    backend = DeterministicKeywordBackend()
+    judgments, failures = judge_with_expansion(
+        backend, store, issue, candidate_windows, rounds=1
+    )
+    assert failures == []
+
+    truth = corpus.relevant_ids
+    best = max(
+        (
+            len(set(selected_event_ids(judgments, t)) & truth)
+            for t in (0.20, 0.25, 0.30, 0.35, 0.40)
+        )
+    )
+    assert best >= 30, f"keyword backend reached only {best} of {len(truth)}"
+
+    # And it is discriminating, not just permissive: at the threshold that
+    # gets there it is selecting a fraction of what it judged.
+    for threshold in (0.30, 0.35):
+        chosen = set(selected_event_ids(judgments, threshold))
+        if len(chosen & truth) >= 30:
+            assert len(chosen) < 0.5 * len(judgments)
+            break
+    else:  # pragma: no cover - only reached if the bar above changes
+        pytest.fail("no threshold both reached the bar and stayed selective")
+
+    # Ground truth scores higher than the tagged hard negatives on average,
+    # even though the hard negatives share the landlord and the vocabulary.
+    by_id = {j.event_id: j.score for j in judgments}
+    relevant_scores = [by_id[i] for i in truth if i in by_id]
+    hard_scores = [by_id[i] for i in corpus.hard_negative_ids if i in by_id]
+    assert hard_scores, "no hard negatives were judged"
+    assert statistics.mean(relevant_scores) > statistics.mean(hard_scores)
+
+
+def test_explicit_keywords_override_the_issue_text(
+    store: EventStore, issue: Issue
+) -> None:
+    backend = DeterministicKeywordBackend(issue_keywords=["mold", "bathroom"])
+    assert backend.keywords == ("mold", "bathroom")
+    assert backend.keywords_for("anything at all") == ("mold", "bathroom")
+    score, rationale = backend.score_prompt(
+        build_prompt(issue, store.thread_window(G1_MOLD_ID, before=2, after=2))
+    )
+    assert 0.0 <= score <= 1.0
+    assert "2 issue keywords" in rationale
+
+    # An issue with no content words scores 0 and says why, rather than
+    # dividing by zero or inventing a number.
+    empty = DeterministicKeywordBackend(issue_keywords=[])
+    zero, why = empty.score_prompt("### ISSUE\nthe\n\n### TRANSCRIPT\n")
+    assert zero == 0.0
+    assert "no usable keywords" in why
+
+
+def test_degenerate_inputs_do_not_explode(
+    store: EventStore, issue: Issue
+) -> None:
+    backend = ScriptedBackend({}, {"score": 0.5, "rationale": "r"})
+
+    # Nothing to judge is not an error.
+    assert judge_candidates(backend, issue, []) == ([], [])
+    assert judge_with_expansion(backend, store, issue, []) == ([], [])
+    assert promote_neighbours(store, []) == []
+
+    # rounds=0 means no promotion at all.
+    window = store.thread_window(AGAIN_ID, before=3, after=3)
+    judgments, _ = judge_with_expansion(
+        backend, store, issue, [window], rounds=0
+    )
+    assert [j.event_id for j in judgments] == [AGAIN_ID]
+
+    # A judgment for an event this store has never seen is skipped, not
+    # fatal: judgments can outlive the store they were made against.
+    stranger = RelevanceJudgment(
+        event_id="ev_notinthisstore",
+        score=1.0,
+        model_rationale="",
+        decided_by=DecidedBy.MODEL,
+    )
+    assert promote_neighbours(store, [stranger]) == []
+
+    # A window with no neighbours still judges.
+    focus = store.get_event(AGAIN_ID)
+    assert focus is not None
+    lonely, _ = judge_candidates(
+        backend, issue, [ThreadWindow(focus=focus)]
+    )
+    assert len(lonely) == 1

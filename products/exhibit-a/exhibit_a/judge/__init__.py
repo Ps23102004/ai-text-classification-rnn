@@ -17,6 +17,7 @@ Two failure modes this package refuses to have:
   other backend here opens a socket at all.
 """
 from exhibit_a.judge.backends import (
+    ATTACHMENT_LINE_PREFIX,
     BODY_INDENT,
     DEFAULT_KEY_PREFIXES,
     EMPTY_BODY_PLACEHOLDER,
@@ -82,6 +83,7 @@ __all__ = [
     "tokenize",
     "validate_json_object",
     # prompt format constants
+    "ATTACHMENT_LINE_PREFIX",
     "BODY_INDENT",
     "DEFAULT_KEY_PREFIXES",
     "EMPTY_BODY_PLACEHOLDER",

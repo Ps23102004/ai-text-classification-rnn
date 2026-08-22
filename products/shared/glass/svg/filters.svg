@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  LIQUID GLASS : REFRACTION FILTERS
+  products/shared/glass/svg/filters.svg          GENERATED, do not hand edit
+  regenerate:  python3 scripts/gen_filters.py svg/filters.svg
+  optical model: DESIGN.md 2.1 to 2.3
+
+  Three filters, one per bevel bucket, named by the lens-sm / lens-md / lens-lg custom
+  properties in tokens.css and consumed by material.css inside each layer's
+  backdrop-filter chain.
+
+  HOW TO USE THIS FILE
+    A fragment only reference, backdrop-filter: url("%23lg-refract-md"), resolves against
+    the CURRENT document, never against this file. So this markup has to be IN the page.
+    Two supported ways:
+      1. js/material.js injects it on import (it holds a byte identical copy).
+      2. Paste the svg element below into the product's base template, before the first
+         glass element. material.js then finds it and injects nothing.
+    An external reference, url("svg/filters.svg%23lg-refract-md"), does NOT work for
+    backdrop-filter in Chromium and must not be used.
+
+  WHY THE MAP IS A data: URI AND NOT A symbol
+    DESIGN.md 2.3 shows the map as a symbol with id lg-map-md and feImage href="%23lg-map-md".
+    Verified in the target Chromium (141.0.7390.37): feImage pointed at an internal element
+    renders NOTHING. The filter silently becomes a pass through and the glass ships as a
+    plain frosted rectangle, which is exactly the lie DESIGN.md 2.5 forbids. The identical
+    map as a data: URI displaces correctly. The gradient stop lists below are byte for byte
+    the ones in DESIGN.md 2.3; only the delivery changed.
+
+  SIGN CONVENTION, verified by measurement rather than assumed
+    A constant map of rgb(255,128,128) over a 400x200 box at scale 0.055 moves the backdrop
+    +9px in x. So byte 255 at the LEFT rim samples from outside the pane, and byte 0 at the
+    RIGHT rim likewise: the pane magnifies, and the compression band sits just inside the
+    bevel. Chromium's backdrop image extends past the element box, so this does not produce
+    the transparent fringe DESIGN.md 2.1 warns about (measured: real backdrop content, not
+    transparency, in the outer 9px). The mirrored sign was built and compared; it tears the
+    top and bottom edges into visible stubs. These bytes are the ones that look like glass
+    in this engine.
+
+  aria-hidden, focusable="false" and width/height 0 keep it out of layout and out of the
+  accessibility tree.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" class="lg-filters"
+     aria-hidden="true" focusable="false"
+     width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs>
+
+    <!-- ==================================================================
+         #lg-refract-sm   bevel 22% of the box   scale 0.075
+         m(d) sampled on the rim-clustered ladder [0.0, 0.12, 0.25, 0.42, 0.62, 0.82, 1.0]:
+       offset 0        byte 255
+       offset 0.0264   byte 253
+       offset 0.055    byte 245
+       offset 0.0924   byte 228
+       offset 0.1364   byte 199
+       offset 0.1804   byte 163
+       offset 0.22     byte 128
+       offset 0.78     byte 128
+       offset 0.8196   byte  92
+       offset 0.8636   byte  56
+       offset 0.9076   byte  27
+       offset 0.945    byte  10
+       offset 0.9736   byte   2
+       offset 1        byte   0
+         ================================================================== -->
+    <filter id="lg-refract-sm"
+            x="0" y="0" width="100%" height="100%"
+            filterUnits="objectBoundingBox"
+            primitiveUnits="objectBoundingBox"
+            color-interpolation-filters="sRGB">
+
+      <!-- 1. paint the lens map across the whole filter region. -->
+      <feImage href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient%20id='x'%20x1='0'%20y1='0'%20x2='1'%20y2='0'%3E%3Cstop%20offset='0'%20stop-color='rgb(255,128,128)'/%3E%3Cstop%20offset='0.0264'%20stop-color='rgb(253,128,128)'/%3E%3Cstop%20offset='0.055'%20stop-color='rgb(245,128,128)'/%3E%3Cstop%20offset='0.0924'%20stop-color='rgb(228,128,128)'/%3E%3Cstop%20offset='0.1364'%20stop-color='rgb(199,128,128)'/%3E%3Cstop%20offset='0.1804'%20stop-color='rgb(163,128,128)'/%3E%3Cstop%20offset='0.22'%20stop-color='rgb(128,128,128)'/%3E%3Cstop%20offset='0.78'%20stop-color='rgb(128,128,128)'/%3E%3Cstop%20offset='0.8196'%20stop-color='rgb(92,128,128)'/%3E%3Cstop%20offset='0.8636'%20stop-color='rgb(56,128,128)'/%3E%3Cstop%20offset='0.9076'%20stop-color='rgb(27,128,128)'/%3E%3Cstop%20offset='0.945'%20stop-color='rgb(10,128,128)'/%3E%3Cstop%20offset='0.9736'%20stop-color='rgb(2,128,128)'/%3E%3Cstop%20offset='1'%20stop-color='rgb(0,128,128)'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='y'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='rgb(128,255,128)'/%3E%3Cstop%20offset='0.0264'%20stop-color='rgb(128,253,128)'/%3E%3Cstop%20offset='0.055'%20stop-color='rgb(128,245,128)'/%3E%3Cstop%20offset='0.0924'%20stop-color='rgb(128,228,128)'/%3E%3Cstop%20offset='0.1364'%20stop-color='rgb(128,199,128)'/%3E%3Cstop%20offset='0.1804'%20stop-color='rgb(128,163,128)'/%3E%3Cstop%20offset='0.22'%20stop-color='rgb(128,128,128)'/%3E%3Cstop%20offset='0.78'%20stop-color='rgb(128,128,128)'/%3E%3Cstop%20offset='0.8196'%20stop-color='rgb(128,92,128)'/%3E%3Cstop%20offset='0.8636'%20stop-color='rgb(128,56,128)'/%3E%3Cstop%20offset='0.9076'%20stop-color='rgb(128,27,128)'/%3E%3Cstop%20offset='0.945'%20stop-color='rgb(128,10,128)'/%3E%3Cstop%20offset='0.9736'%20stop-color='rgb(128,2,128)'/%3E%3Cstop%20offset='1'%20stop-color='rgb(128,0,128)'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='100'%20height='100'%20fill='rgb(128,128,128)'/%3E%3Crect%20width='100'%20height='100'%20fill='url(%23x)'%20style='mix-blend-mode:multiply'/%3E%3Crect%20width='100'%20height='100'%20fill='url(%23y)'%20style='mix-blend-mode:multiply'/%3E%3C/svg%3E"
+               x="0" y="0" width="1" height="1"
+               preserveAspectRatio="none" result="LENS-sm"/>
+
+      <!-- 2. soften the map by about half a device pixel. A hard map stair-steps the
+              displaced backdrop; blurring the MAP (a tiny bitmap) instead of the
+              backdrop (expensive) is the trick. -->
+      <feGaussianBlur in="LENS-sm" stdDeviation="0.004" result="LENSS-sm"/>
+
+      <!-- 3. bend the backdrop. primitiveUnits="objectBoundingBox" makes scale a
+              fraction of the box diagonal, so the bend stays proportional at every
+              element size. -->
+      <feDisplacementMap in="SourceGraphic" in2="LENSS-sm"
+                         scale="0.075"
+                         xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+
+    <!-- ==================================================================
+         #lg-refract-md   bevel 12% of the box   scale 0.055
+         m(d) sampled on the rim-clustered ladder [0.0, 0.12, 0.25, 0.42, 0.62, 0.82, 1.0]:
+       offset 0        byte 255
+       offset 0.0144   byte 253
+       offset 0.03     byte 245
+       offset 0.0504   byte 228
+       offset 0.0744   byte 199
+       offset 0.0984   byte 163
+       offset 0.12     byte 128
+       offset 0.88     byte 128
+       offset 0.9016   byte  92
+       offset 0.9256   byte  56
+       offset 0.9496   byte  27
+       offset 0.97     byte  10
+       offset 0.9856   byte   2
+       offset 1        byte   0
+         ================================================================== -->
+    <filter id="lg-refract-md"
+            x="0" y="0" width="100%" height="100%"
+            filterUnits="objectBoundingBox"
+            primitiveUnits="objectBoundingBox"
+            color-interpolation-filters="sRGB">
+
+      <!-- 1. paint the lens map across the whole filter region. -->
+      <feImage href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient%20id='x'%20x1='0'%20y1='0'%20x2='1'%20y2='0'%3E%3Cstop%20offset='0'%20stop-color='rgb(255,128,128)'/%3E%3Cstop%20offset='0.0144'%20stop-color='rgb(253,128,128)'/%3E%3Cstop%20offset='0.03'%20stop-color='rgb(245,128,128)'/%3E%3Cstop%20offset='0.0504'%20stop-color='rgb(228,128,128)'/%3E%3Cstop%20offset='0.0744'%20stop-color='rgb(199,128,128)'/%3E%3Cstop%20offset='0.0984'%20stop-color='rgb(163,128,128)'/%3E%3Cstop%20offset='0.12'%20stop-color='rgb(128,128,128)'/%3E%3Cstop%20offset='0.88'%20stop-color='rgb(128,128,128)'/%3E%3Cstop%20offset='0.9016'%20stop-color='rgb(92,128,128)'/%3E%3Cstop%20offset='0.9256'%20stop-color='rgb(56,128,128)'/%3E%3Cstop%20offset='0.9496'%20stop-color='rgb(27,128,128)'/%3E%3Cstop%20offset='0.97'%20stop-color='rgb(10,128,128)'/%3E%3Cstop%20offset='0.9856'%20stop-color='rgb(2,128,128)'/%3E%3Cstop%20offset='1'%20stop-color='rgb(0,128,128)'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='y'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='rgb(128,255,128)'/%3E%3Cstop%20offset='0.0144'%20stop-color='rgb(128,253,128)'/%3E%3Cstop%20offset='0.03'%20stop-color='rgb(128,245,128)'/%3E%3Cstop%20offset='0.0504'%20stop-color='rgb(128,228,128)'/%3E%3Cstop%20offset='0.0744'%20stop-color='rgb(128,199,128)'/%3E%3Cstop%20offset='0.0984'%20stop-color='rgb(128,163,128)'/%3E%3Cstop%20offset='0.12'%20stop-color='rgb(128,128,128)'/%3E%3Cstop%20offset='0.88'%20stop-color='rgb(128,128,128)'/%3E%3Cstop%20offset='0.9016'%20stop-color='rgb(128,92,128)'/%3E%3Cstop%20offset='0.9256'%20stop-color='rgb(128,56,128)'/%3E%3Cstop%20offset='0.9496'%20stop-color='rgb(128,27,128)'/%3E%3Cstop%20offset='0.97'%20stop-color='rgb(128,10,128)'/%3E%3Cstop%20offset='0.9856'%20stop-color='rgb(128,2,128)'/%3E%3Cstop%20offset='1'%20stop-color='rgb(128,0,128)'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='100'%20height='100'%20fill='rgb(128,128,128)'/%3E%3Crect%20width='100'%20height='100'%20fill='url(%23x)'%20style='mix-blend-mode:multiply'/%3E%3Crect%20width='100'%20height='100'%20fill='url(%23y)'%20style='mix-blend-mode:multiply'/%3E%3C/svg%3E"
+               x="0" y="0" width="1" height="1"
+               preserveAspectRatio="none" result="LENS-md"/>
+
+      <!-- 2. soften the map by about half a device pixel. A hard map stair-steps the
+              displaced backdrop; blurring the MAP (a tiny bitmap) instead of the
+              backdrop (expensive) is the trick. -->
+      <feGaussianBlur in="LENS-md" stdDeviation="0.004" result="LENSS-md"/>
+
+      <!-- 3. bend the backdrop. primitiveUnits="objectBoundingBox" makes scale a
+              fraction of the box diagonal, so the bend stays proportional at every
+              element size. -->
+      <feDisplacementMap in="SourceGraphic" in2="LENSS-md"
+                         scale="0.055"
+                         xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+
+    <!-- ==================================================================
+         #lg-refract-lg   bevel 6% of the box   scale 0.03
+         m(d) sampled on the rim-clustered ladder [0.0, 0.12, 0.25, 0.42, 0.62, 0.82, 1.0]:
+       offset 0        byte 255
+       offset 0.0072   byte 253
+       offset 0.015    byte 245
+       offset 0.0252   byte 228
+       offset 0.0372   byte 199
+       offset 0.0492   byte 163
+       offset 0.06     byte 128
+       offset 0.94     byte 128
+       offset 0.9508   byte  92
+       offset 0.9628   byte  56
+       offset 0.9748   byte  27
+       offset 0.985    byte  10
+       offset 0.9928   byte   2
+       offset 1        byte   0
+         ================================================================== -->
+    <filter id="lg-refract-lg"
+            x="0" y="0" width="100%" height="100%"
+            filterUnits="objectBoundingBox"
+            primitiveUnits="objectBoundingBox"
+            color-interpolation-filters="sRGB">
+
+      <!-- 1. paint the lens map across the whole filter region. -->
+      <feImage href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient%20id='x'%20x1='0'%20y1='0'%20x2='1'%20y2='0'%3E%3Cstop%20offset='0'%20stop-color='rgb(255,128,128)'/%3E%3Cstop%20offset='0.0072'%20stop-color='rgb(253,128,128)'/%3E%3Cstop%20offset='0.015'%20stop-color='rgb(245,128,128)'/%3E%3Cstop%20offset='0.0252'%20stop-color='rgb(228,128,128)'/%3E%3Cstop%20offset='0.0372'%20stop-color='rgb(199,128,128)'/%3E%3Cstop%20offset='0.0492'%20stop-color='rgb(163,128,128)'/%3E%3Cstop%20offset='0.06'%20stop-color='rgb(128,128,128)'/%3E%3Cstop%20offset='0.94'%20stop-color='rgb(128,128,128)'/%3E%3Cstop%20offset='0.9508'%20stop-color='rgb(92,128,128)'/%3E%3Cstop%20offset='0.9628'%20stop-color='rgb(56,128,128)'/%3E%3Cstop%20offset='0.9748'%20stop-color='rgb(27,128,128)'/%3E%3Cstop%20offset='0.985'%20stop-color='rgb(10,128,128)'/%3E%3Cstop%20offset='0.9928'%20stop-color='rgb(2,128,128)'/%3E%3Cstop%20offset='1'%20stop-color='rgb(0,128,128)'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='y'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='rgb(128,255,128)'/%3E%3Cstop%20offset='0.0072'%20stop-color='rgb(128,253,128)'/%3E%3Cstop%20offset='0.015'%20stop-color='rgb(128,245,128)'/%3E%3Cstop%20offset='0.0252'%20stop-color='rgb(128,228,128)'/%3E%3Cstop%20offset='0.0372'%20stop-color='rgb(128,199,128)'/%3E%3Cstop%20offset='0.0492'%20stop-color='rgb(128,163,128)'/%3E%3Cstop%20offset='0.06'%20stop-color='rgb(128,128,128)'/%3E%3Cstop%20offset='0.94'%20stop-color='rgb(128,128,128)'/%3E%3Cstop%20offset='0.9508'%20stop-color='rgb(128,92,128)'/%3E%3Cstop%20offset='0.9628'%20stop-color='rgb(128,56,128)'/%3E%3Cstop%20offset='0.9748'%20stop-color='rgb(128,27,128)'/%3E%3Cstop%20offset='0.985'%20stop-color='rgb(128,10,128)'/%3E%3Cstop%20offset='0.9928'%20stop-color='rgb(128,2,128)'/%3E%3Cstop%20offset='1'%20stop-color='rgb(128,0,128)'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='100'%20height='100'%20fill='rgb(128,128,128)'/%3E%3Crect%20width='100'%20height='100'%20fill='url(%23x)'%20style='mix-blend-mode:multiply'/%3E%3Crect%20width='100'%20height='100'%20fill='url(%23y)'%20style='mix-blend-mode:multiply'/%3E%3C/svg%3E"
+               x="0" y="0" width="1" height="1"
+               preserveAspectRatio="none" result="LENS-lg"/>
+
+      <!-- 2. soften the map by about half a device pixel. A hard map stair-steps the
+              displaced backdrop; blurring the MAP (a tiny bitmap) instead of the
+              backdrop (expensive) is the trick. -->
+      <feGaussianBlur in="LENS-lg" stdDeviation="0.004" result="LENSS-lg"/>
+
+      <!-- 3. bend the backdrop. primitiveUnits="objectBoundingBox" makes scale a
+              fraction of the box diagonal, so the bend stays proportional at every
+              element size. -->
+      <feDisplacementMap in="SourceGraphic" in2="LENSS-lg"
+                         scale="0.03"
+                         xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>

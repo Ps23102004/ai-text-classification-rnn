@@ -111,6 +111,9 @@ BODY_INDENT = "    "
 #: Rendered in place of an empty body (photos, attachment-only messages).
 EMPTY_BODY_PLACEHOLDER = "(this message has no text)"
 
+#: Trailer line listing an event's attachment filenames.
+ATTACHMENT_LINE_PREFIX = "[attachments: "
+
 _HEADER_RE = re.compile(r"^\[(\d+)\]\s+(.*)$")
 
 
@@ -124,15 +127,19 @@ class PromptMessage:
     source_kind: str
     body: str
     is_focus: bool
+    attachments: tuple[str, ...] = ()
 
     @property
     def text(self) -> str:
-        """Sender plus body -- what a lexical backend should look at.
+        """Sender, body and attachment names -- what a lexical backend reads.
 
         The sender matters: "landlord Dale" in the issue description and a
-        message *from* Dale are evidence of the same relationship.
+        message *from* Dale are evidence of the same relationship. Attachment
+        filenames matter for the same reason -- a photo sent in the middle of
+        a mold thread is part of the thread.
         """
-        return f"{self.sender}\n{self.body}" if self.sender else self.body
+        parts = [p for p in (self.sender, self.body, *self.attachments) if p]
+        return "\n".join(parts)
 
 
 @dataclass(frozen=True, slots=True)
@@ -228,17 +235,26 @@ def parse_judge_prompt(
     def flush() -> None:
         nonlocal current, body_lines
         if current is not None:
-            body = "\n".join(body_lines)
-            if body == EMPTY_BODY_PLACEHOLDER:
-                body = ""
+            lines = list(body_lines)
+            attachments: tuple[str, ...] = ()
+            if lines and lines[-1].startswith(ATTACHMENT_LINE_PREFIX):
+                trailer = lines.pop()[len(ATTACHMENT_LINE_PREFIX):]
+                attachments = tuple(
+                    name.strip()
+                    for name in trailer.rstrip("]").split(",")
+                    if name.strip()
+                )
+            if lines == [EMPTY_BODY_PLACEHOLDER]:
+                lines = []
             messages.append(
                 PromptMessage(
                     index=current["index"],
                     timestamp_text=current["timestamp_text"],
                     sender=current["sender"],
                     source_kind=current["source_kind"],
-                    body=body,
+                    body="\n".join(lines),
                     is_focus=current["is_focus"],
+                    attachments=attachments,
                 )
             )
         current = None
@@ -462,10 +478,13 @@ class OllamaBackend:
         self._model = model
         self._timeout_s = float(timeout_s)
         self._name = f"ollama:{model}"
-        # An empty ProxyHandler defeats HTTP_PROXY/http_proxy in the
-        # environment. Without it a proxy configured for the shell could
-        # relay a "localhost" request through a third party, which would
-        # send the user's messages off the machine.
+        # urllib's default opener installs a ProxyHandler seeded from
+        # HTTP_PROXY / ALL_PROXY, so a proxy configured for the shell would
+        # relay this request -- and the user's messages -- through a third
+        # party. Passing an empty ProxyHandler makes build_opener drop the
+        # default one (and add nothing in its place, since a handler with no
+        # proxies exposes no *_open methods), leaving a direct connection to
+        # loopback and no proxy path at all.
         self._opener = urllib.request.build_opener(
             urllib.request.ProxyHandler({})
         )
@@ -1112,6 +1131,7 @@ class DeterministicKeywordBackend:
 
 
 __all__ = [
+    "ATTACHMENT_LINE_PREFIX",
     "BODY_INDENT",
     "BackendCapabilityError",
     "BackendError",

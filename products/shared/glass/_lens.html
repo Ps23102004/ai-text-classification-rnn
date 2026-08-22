@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><title>lens acceptance</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/material.css">
+<style>
+ html{font-size:100%} body{margin:0;font-family:var(--font-text);background:#fff}
+ .panels{display:flex;flex-wrap:wrap;gap:26px;padding:26px}
+ .p{position:relative;width:430px;height:250px;background-color:#fff;
+    background-image:
+      repeating-linear-gradient(0deg,#111 0 2px,transparent 2px 18px),
+      repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 18px);}
+ .p.fine{background-image:
+      linear-gradient(45deg,#111 25%,transparent 25% 75%,#111 75%),
+      linear-gradient(45deg,#111 25%,transparent 25% 75%,#111 75%);
+      background-size:12px 12px;background-position:0 0,6px 6px;}
+ .cap{position:absolute;top:-20px;left:0;font:600 12px var(--font-text);color:#111}
+ .g{position:absolute;inset:30px;background-color:transparent}
+ .noblur{-webkit-backdrop-filter:var(--lens-md);backdrop-filter:var(--lens-md)}
+ .noblur-sm{-webkit-backdrop-filter:var(--lens-sm);backdrop-filter:var(--lens-sm)}
+ .noblur-lg{-webkit-backdrop-filter:var(--lens-lg);backdrop-filter:var(--lens-lg)}
+ .flat{-webkit-backdrop-filter:blur(6px) saturate(1.38) contrast(.94) brightness(1.02);
+       backdrop-filter:blur(6px) saturate(1.38) contrast(.94) brightness(1.02)}
+ .wrap{position:relative;margin-top:26px}
+</style></head><body>
+<div class="panels">
+  <div class="wrap"><span class="cap">A &middot; lens md alone, no blur (the bend, isolated)</span>
+    <div class="p"><div class="g lg-l1 noblur" style="background-color:transparent"></div></div></div>
+  <div class="wrap"><span class="cap">B &middot; no lens, blur only (the control)</span>
+    <div class="p"><div class="g lg-l1 flat" style="background-color:transparent"></div></div></div>
+  <div class="wrap"><span class="cap">C &middot; full L1 chain, tint on (what ships)</span>
+    <div class="p"><div class="g lg-l1"></div></div></div>
+  <div class="wrap"><span class="cap">D &middot; full L1, data-glass-refraction=off (the fallback)</span>
+    <div class="p"><div class="g lg-l1" id="off"></div></div></div>
+  <div class="wrap"><span class="cap">E &middot; lens sm (controls bucket), no blur</span>
+    <div class="p"><div class="g lg-l1 noblur-sm" style="background-color:transparent"></div></div></div>
+  <div class="wrap"><span class="cap">F &middot; lens lg (sheets bucket), no blur</span>
+    <div class="p"><div class="g lg-l1 noblur-lg" style="background-color:transparent"></div></div></div>
+</div>
+<script type="module" src="/js/material.js"></script>
+<script>
+ // panel D only: emulate the kill switch on one subtree by re-declaring the chain
+ addEventListener('load',()=>{
+   const el=document.getElementById('off');
+   el.style.backdropFilter='blur(6px) saturate(1.38) contrast(.94) brightness(1.02)';
+   el.style.webkitBackdropFilter=el.style.backdropFilter;
+   el.style.setProperty('--rim-bot-boost','1.35');
+   el.style.setProperty('--lg-rim-pass','blur(2.5px)');
+ });
+ const q=new URLSearchParams(location.search);
+ for(const k of ['theme','transparency','contrast','motion','glass-quality','glass-refraction'])
+   if(q.has(k)) document.documentElement.setAttribute('data-'+k,q.get(k));
+ if(q.has('lx'))document.documentElement.style.setProperty('--light-x',q.get('lx'));
+ if(q.has('ly'))document.documentElement.style.setProperty('--light-y',q.get('ly'));
+</script></body></html>

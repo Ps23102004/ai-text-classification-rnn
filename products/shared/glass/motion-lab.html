@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid Glass — motion bench</title>
+
+<!-- ===========================================================================
+     MOTION BENCH  ·  products/shared/glass/motion-lab.html
+
+     The test harness for the MOTION layer only: css/motion.css, js/spring.js,
+     js/glass-motion.js, js/glass-morph.js. gallery.html (DESIGN.md 11) is the
+     harness for the system as a whole and is owned elsewhere.
+
+     Two things on this page are LOCAL STAND-INS, clearly fenced below, because
+     the files that own them are being built in parallel:
+        · a minimal .lg-l1/.lg-l2/.lg-l3 material   -> css/materials.css
+        · the SVG lens filter defs                  -> js/glass-filters.js
+     They exist so the scroll edge has real translucent chrome over real
+     content to be measured against. Nothing outside this file may import them.
+     =========================================================================== -->
+
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/motion.css">
+
+<style>
+/* ==== page ================================================================ */
+html { font-size: 100%; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  color: var(--ink-1);
+  background: var(--bg-app);
+  -webkit-font-smoothing: antialiased;
+}
+/* Something worth refracting: a fixed mesh so glass always has structure and
+   colour behind it, in both themes. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1;
+  background:
+    radial-gradient(60vmax 48vmax at 12% 8%,  oklch(0.72 0.16 262 / 0.42), transparent 62%),
+    radial-gradient(52vmax 44vmax at 88% 14%, oklch(0.74 0.15 160 / 0.34), transparent 60%),
+    radial-gradient(58vmax 50vmax at 74% 92%, oklch(0.70 0.17  25 / 0.30), transparent 62%),
+    radial-gradient(44vmax 40vmax at 22% 82%, oklch(0.78 0.14  78 / 0.30), transparent 60%),
+    var(--bg-app);
+}
+.wrap { max-width: 74rem; margin: 0 auto; padding: var(--sp-8) var(--sp-6) 8rem; }
+
+h1 { font-size: var(--t-large); line-height: var(--lh-large); letter-spacing: var(--tr-large);
+     font-weight: var(--fw-display); margin: 0 0 var(--sp-2); }
+h2 { font-size: var(--t-title2); line-height: var(--lh-title); letter-spacing: var(--tr-title2);
+     font-weight: var(--fw-title); margin: 0 0 var(--sp-1); }
+h3 { font-size: var(--t-headline); font-weight: var(--fw-headline); margin: 0 0 var(--sp-1); }
+p  { margin: 0 0 var(--sp-3); max-width: var(--measure); }
+.sub { color: var(--ink-2); font-size: var(--t-subhead); line-height: var(--lh-subhead); }
+.on-glass .sub, .lg-l2 .sub, .lg-l3 .sub { color: var(--ink-2-glass); }
+.mono { font-family: var(--font-mono); font-variant-numeric: var(--num-ident); }
+.tnum { font-variant-numeric: var(--num-tabular); }
+section { margin-block: var(--sp-10); }
+.hd { display: flex; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap;
+      margin-bottom: var(--sp-4); }
+.hd .sub { margin: 0; }
+
+/* ==== LOCAL STAND-IN: materials (see fence note above) ==================== */
+.lg-glass {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--r-4);
+  corner-shape: var(--corner);
+  border: var(--glass-border);
+  overflow: clip;
+  overflow-clip-margin: var(--focus-clip-margin);
+}
+.lg-glass::before {              /* specular rim */
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  border-radius: inherit; corner-shape: inherit;
+  padding: var(--rim-w);
+  background: conic-gradient(from var(--light-angle),
+      oklch(1 0 0 / calc(0.72 * var(--spec-gain)))   0%,
+      oklch(1 0 0 / calc(0.58 * var(--spec-gain)))   2.78%,
+      oklch(1 0 0 / calc(0.30 * var(--spec-gain)))   5.56%,
+      oklch(1 0 0 / calc(0.10 * var(--spec-gain)))   8.33%,
+      oklch(1 0 0 / 0)                              12.50%,
+      var(--spec-shade)                             34%,
+      var(--spec-far)                               50%,
+      var(--spec-shade)                             66%,
+      oklch(1 0 0 / 0)                              87.50%,
+      oklch(1 0 0 / calc(0.10 * var(--spec-gain)))  91.67%,
+      oklch(1 0 0 / calc(0.30 * var(--spec-gain)))  94.44%,
+      oklch(1 0 0 / calc(0.58 * var(--spec-gain)))  97.22%,
+      oklch(1 0 0 / calc(0.72 * var(--spec-gain))) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
+}
+.lg-glass::after {               /* broad sheen */
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  border-radius: inherit; corner-shape: inherit;
+  background-image: radial-gradient(120vmax 120vmax at
+      calc(var(--light-x) * 100%) calc(var(--light-y) * 100%),
+      oklch(1 0 0 / var(--sheen-a)) 0%, oklch(1 0 0 / 0) 55%);
+  background-attachment: fixed;
+  mix-blend-mode: plus-lighter;
+}
+.lg-l1 { background: var(--g1-tint); backdrop-filter: var(--g1-backdrop);
+         -webkit-backdrop-filter: var(--g1-backdrop);
+         box-shadow: var(--g1-shadow), var(--glass-outer-ring),
+           inset 0 1px 0 -0.5px oklch(1 0 0 / var(--g1-rim-top)),
+           inset 0 -1px 0 -0.5px oklch(0.15 0.02 265 / var(--g1-rim-bot));
+         --sheen-a: var(--g1-sheen-a); border-radius: var(--r-3); }
+.lg-l2 { background: var(--g2-tint); backdrop-filter: var(--g2-backdrop);
+         -webkit-backdrop-filter: var(--g2-backdrop);
+         box-shadow: var(--g2-shadow), var(--glass-outer-ring),
+           inset 0 1px 0 -0.5px oklch(1 0 0 / var(--g2-rim-top)),
+           inset 0 -1px 0 -0.5px oklch(0.15 0.02 265 / var(--g2-rim-bot));
+         --sheen-a: var(--g2-sheen-a); }
+.lg-l3 { background: var(--g3-tint); backdrop-filter: var(--g3-backdrop);
+         -webkit-backdrop-filter: var(--g3-backdrop);
+         box-shadow: var(--g3-shadow), var(--glass-outer-ring),
+           inset 0 1px 0 -0.5px oklch(1 0 0 / var(--g3-rim-top)),
+           inset 0 -1px 0 -0.5px oklch(0.15 0.02 265 / var(--g3-rim-bot));
+         --sheen-a: var(--g3-sheen-a); border-radius: var(--r-5); }
+.pad { padding: var(--sp-5); }
+/* ==== end stand-in ======================================================== */
+
+/* ==== controls ============================================================ */
+button, .seg > label {
+  font: inherit; font-size: var(--t-subhead); font-weight: var(--fw-emphasis);
+  color: var(--ink-1); border: 1px solid var(--border-control);
+  background: var(--bg-opaque);
+  border-radius: var(--r-2); corner-shape: var(--corner);
+  padding: var(--sp-2) var(--sp-4); min-block-size: var(--hit-min);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  cursor: pointer;
+}
+:where(button, a, input, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--focus-w1) var(--focus-inner),
+              0 0 0 calc(var(--focus-w1) + var(--focus-w2)) var(--focus-outer);
+}
+.seg { display: inline-flex; padding: var(--sp-05); gap: var(--sp-05);
+       background: var(--bg-sunken); border-radius: var(--r-2);
+       corner-shape: var(--corner); border: 1px solid var(--hairline); }
+.seg > label { border: 0; background: transparent; padding: var(--sp-1) var(--sp-3);
+               min-block-size: 2rem; color: var(--ink-2); }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg > label:has(input:checked) { background: var(--bg-opaque); color: var(--ink-1);
+       box-shadow: 0 1px 2px var(--shadow-c-a); }
+.seg > label:has(input:focus-visible) {
+  box-shadow: 0 0 0 var(--focus-w1) var(--focus-inner),
+              0 0 0 calc(var(--focus-w1) + var(--focus-w2)) var(--focus-outer); }
+.bar { position: fixed; inset-inline: 0; inset-block-end: var(--sp-4);
+       display: flex; justify-content: center; z-index: 90; pointer-events: none; }
+.bar > div { pointer-events: auto; display: flex; gap: var(--sp-4); align-items: center;
+             flex-wrap: wrap; justify-content: center;
+             padding: var(--sp-3) var(--sp-5); border-radius: var(--r-full);
+             corner-shape: var(--corner-round); max-inline-size: calc(100vw - var(--sp-8)); }
+.bar label.grp { font-size: var(--t-caption); letter-spacing: var(--tr-caption);
+                 text-transform: none; color: var(--ink-2-glass); margin-inline-end: var(--sp-1); }
+
+/* ==== 1. spring bench ===================================================== */
+.plot { inline-size: 100%; block-size: auto; display: block; }
+.legend { display: flex; gap: var(--sp-5); flex-wrap: wrap; margin-top: var(--sp-3);
+          font-size: var(--t-footnote); font-variant-numeric: var(--num-tabular); }
+.legend b { font-weight: var(--fw-headline); }
+.legend i { inline-size: 1.4rem; block-size: 0.2rem; border-radius: var(--r-full);
+            display: inline-block; vertical-align: middle; margin-inline-end: var(--sp-2); }
+.tracks { display: grid; gap: var(--sp-3); margin-top: var(--sp-5); }
+.track { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; gap: var(--sp-4); }
+.track .lane { position: relative; block-size: 2.25rem; border-radius: var(--r-2);
+               corner-shape: var(--corner); background: var(--bg-sunken);
+               border: 1px solid var(--hairline); }
+.track .dot { position: absolute; inset-block: 0.3125rem; inset-inline-start: 0.3125rem;
+              inline-size: 1.625rem; border-radius: var(--r-2); corner-shape: var(--corner);
+              transform: translateX(0); }
+.running .dot { transform: translateX(calc(100cqw - 2.25rem)); }
+.lane { container-type: inline-size; }
+.track .nm { font-size: var(--t-footnote); font-weight: var(--fw-headline);
+             font-variant-numeric: var(--num-tabular); }
+.track .nm small { display: block; font-weight: var(--fw-body); color: var(--ink-2); }
+
+/* ==== 2. scroll edge ====================================================== */
+.host { position: relative; block-size: 26rem; border-radius: var(--r-4);
+        corner-shape: var(--corner); overflow: clip;
+        overflow-clip-margin: 0; box-shadow: var(--g1-shadow); }
+.scroller { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain;
+            padding: calc(var(--chrome-h, 3.25rem) + var(--sp-4)) var(--sp-5) var(--sp-8); }
+.lg-chrome { position: absolute; inset-block-start: 0; inset-inline: 0; z-index: 50;
+             display: flex; align-items: center; gap: var(--sp-3);
+             padding: var(--sp-3) var(--sp-5); min-block-size: 3.25rem;
+             border-start-start-radius: var(--r-4); border-start-end-radius: var(--r-4);
+             corner-shape: var(--corner); border-end-start-radius: 0; border-end-end-radius: 0; }
+.lg-chrome .t { font-size: var(--t-headline); font-weight: var(--fw-headline); }
+.plate { block-size: 9rem; border-radius: var(--r-3); corner-shape: var(--corner);
+         margin-block: var(--sp-4);
+         background:
+           repeating-linear-gradient(90deg, oklch(1 0 0 / 0.16) 0 6px, transparent 6px 12px),
+           repeating-linear-gradient( 0deg, oklch(0 0 0 / 0.12) 0 6px, transparent 6px 12px),
+           linear-gradient(115deg, oklch(0.62 0.20 25), oklch(0.86 0.17 92) 46%, oklch(0.70 0.16 200)); }
+.rows { display: grid; gap: var(--sp-2); }
+.row { padding: var(--sp-3) var(--sp-4); border-radius: var(--r-2); corner-shape: var(--corner);
+       background: var(--bg-opaque); display: flex; justify-content: space-between; gap: var(--sp-4); }
+
+/* ==== 3. stagger ========================================================== */
+.list { display: grid; gap: var(--sp-2); list-style: none; padding: 0; margin: 0; }
+.list li { display: flex; align-items: center; gap: var(--sp-3);
+           padding: var(--sp-3) var(--sp-4); }
+.list li .k { inline-size: 2.25rem; block-size: 2.25rem; flex: none;
+              border-radius: var(--r-2); corner-shape: var(--corner);
+              display: grid; place-items: center; font-size: var(--t-footnote);
+              font-weight: var(--fw-headline); font-variant-numeric: var(--num-tabular);
+              background: var(--accent-soft); color: var(--accent); }
+.list li .g { flex: 1; min-inline-size: 0; }
+.list li .n { font-variant-numeric: var(--num-tabular); color: var(--ink-2-glass);
+              font-size: var(--t-footnote); }
+
+/* ==== 4. morph ============================================================ */
+.stage { position: relative; min-block-size: 17rem; display: grid; place-items: center;
+         border-radius: var(--r-4); corner-shape: var(--corner);
+         background: var(--bg-sunken); border: 1px solid var(--hairline); padding: var(--sp-5); }
+#morph-trigger { background: var(--accent-fill); color: var(--on-accent);
+                 border-color: transparent; font-weight: var(--fw-headline); }
+#morph-panel { inline-size: min(30rem, 100%); }
+#morph-panel[hidden] { display: none; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-1) var(--sp-4);
+      font-size: var(--t-subhead); margin-block: var(--sp-3) var(--sp-4); }
+.kv dt { color: var(--ink-2-glass); }
+.kv dd { margin: 0; font-variant-numeric: var(--num-tabular); }
+.note { font-size: var(--t-footnote); color: var(--ink-2); }
+</style>
+
+<body>
+<!-- LOCAL STAND-IN for js/glass-filters.js: the md/lg lens buckets, so the
+     backdrop chains in tokens.css resolve. An unresolvable url() in a filter
+     list invalidates the WHOLE chain, so without these the glass would be
+     flat colour and the scroll-edge test would be meaningless. -->
+<svg class="lg-filters" aria-hidden="true" focusable="false" width="0" height="0"
+     style="position:absolute"><defs id="lens-defs"></defs></svg>
+
+<div class="wrap">
+
+  <header>
+    <h1>Motion bench</h1>
+    <p class="sub">Four solved springs, the scroll edge, the stagger and the morph —
+      the parts of the Liquid Glass system that move. Every curve on this page was
+      integrated in the browser by <span class="mono">js/spring.js</span>, the same
+      module that generated the <span class="mono">linear()</span> strings committed
+      in <span class="mono">css/motion.css</span>.</p>
+  </header>
+
+  <!-- ================= 1. springs ================= -->
+  <section>
+    <div class="hd">
+      <h2>The spring set</h2>
+      <p class="sub">Duration is the settling time, not a chosen number.</p>
+    </div>
+
+    <div class="lg-glass lg-l1 pad">
+      <svg class="plot" id="plot" viewBox="0 0 900 300" role="img"
+           aria-label="Progress against time for the four springs. Bouncy overshoots by 8 percent at around 200 milliseconds; the other three arrive without overshoot."></svg>
+      <div class="legend" id="legend"></div>
+
+      <div class="tracks" id="tracks"></div>
+
+      <div style="display:flex;gap:var(--sp-3);margin-top:var(--sp-5);flex-wrap:wrap">
+        <button id="run" class="lg-press">Run all four</button>
+        <button id="reset" class="lg-press">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2. scroll edge ================= -->
+  <section>
+    <div class="hd">
+      <h2>Scroll edge</h2>
+      <p class="sub">Four masked backdrop layers, σ 0.5 → 1.5 → 4 → 11, plus one dim.</p>
+    </div>
+
+    <div class="host" id="host">
+      <div class="scroller" id="scroller" data-lg-scroll-edge>
+        <h3>Notice of intent to levy</h3>
+        <p>Content passing under floating chrome gets progressively blurred and dimmed at the
+          boundary. That ramp is the only reason a translucent toolbar stays readable over a
+          scrolling document — a Gaussian blur cannot change the mean luminance beneath the bar,
+          so blur alone leaves a bright smear and the dim has to do the rest.</p>
+        <div class="plate" role="img" aria-label="A saturated test plate with a fine checkerboard, standing in for a photographed letter."></div>
+        <p>Scroll this panel. The edge strength is driven by an IntersectionObserver watching a
+          sentinel at the top of the content, not by a scroll handler, so nothing here runs per
+          frame and no blur radius is ever animated.</p>
+        <div class="rows">
+          <div class="row"><span>Amount due</span><span class="tnum">$4,182.60</span></div>
+          <div class="row"><span>Respond by</span><span class="tnum">2026-09-14</span></div>
+          <div class="row"><span>Notice number</span><span class="mono">CP504 · 0O0159</span></div>
+          <div class="row"><span>Verdict</span><span>REAL</span></div>
+        </div>
+        <p>Under reduced transparency, increased contrast, forced colours or the low quality tier
+          the whole stack is removed rather than left at <span class="mono">blur(0px)</span> —
+          four backdrop roots that filter nothing are pure cost.</p>
+        <div class="plate" role="img" aria-label="A second test plate."></div>
+        <p>Under reduced motion the edge stays, pinned at full strength. It is a static spatial
+          gradient and it is load-bearing for legibility; what stops is its fading in and out as
+          you scroll, which is the part that was motion.</p>
+      </div>
+      <header class="lg-chrome lg-glass lg-l2">
+        <span class="t">Mailroom</span>
+        <span class="sub" style="margin-left:auto">L2 · σ 14</span>
+      </header>
+    </div>
+  </section>
+
+  <!-- ================= 3. stagger ================= -->
+  <section>
+    <div class="hd">
+      <h2>Staggered entrance</h2>
+      <p class="sub">Pitch is <span class="mono">--dur-snappy / 8</span> = 35.1 ms, capped at 12.</p>
+    </div>
+    <ul class="list lg-stagger" id="list"></ul>
+    <div style="margin-top:var(--sp-4)"><button id="replay" class="lg-press">Replay</button></div>
+  </section>
+
+  <!-- ================= 4. morph ================= -->
+  <section>
+    <div class="hd">
+      <h2>Morph</h2>
+      <p class="sub">The control becomes the panel; it does not fade into one.</p>
+    </div>
+    <div class="stage">
+      <button id="morph-trigger" class="lg-press">Review calibration</button>
+
+      <div id="morph-panel" class="lg-glass lg-l3 pad" hidden>
+        <div data-lg-morph-content>
+          <h3>Calibration · 40 labelled</h3>
+          <p class="sub" style="margin-bottom:0">Threshold held at 0.62 after the last commit.</p>
+          <dl class="kv">
+            <dt>Precision</dt><dd>0.914 <span class="note">± 0.038</span></dd>
+            <dt>Recall</dt><dd>0.871 <span class="note">± 0.044</span></dd>
+            <dt>Exhibit id</dt><dd class="mono">ev_e192f5bd9026f2e4</dd>
+          </dl>
+          <button id="morph-close" class="lg-press">Close</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- floating L2 control bar -->
+<div class="bar">
+  <div class="lg-glass lg-l2">
+    <span class="grp">Theme</span>
+    <span class="seg" id="seg-theme">
+      <label><input type="radio" name="theme" value="" checked>Auto</label>
+      <label><input type="radio" name="theme" value="light">Light</label>
+      <label><input type="radio" name="theme" value="dark">Dark</label>
+    </span>
+    <span class="grp">Motion</span>
+    <span class="seg" id="seg-motion">
+      <label><input type="radio" name="motion" value="" checked>Auto</label>
+      <label><input type="radio" name="motion" value="reduce">Reduce</label>
+    </span>
+    <span class="grp">Transparency</span>
+    <span class="seg" id="seg-transparency">
+      <label><input type="radio" name="transparency" value="" checked>Auto</label>
+      <label><input type="radio" name="transparency" value="reduce">Reduce</label>
+    </span>
+  </div>
+</div>
+
+<script type="module">
+import { buildSpring, SPRINGS, SPRING_ORDER } from './js/spring.js';
+import { initMotion, stagger, readSpring } from './js/glass-motion.js';
+import { morph, unmorph } from './js/glass-morph.js';
+
+/* ---- LOCAL STAND-IN for js/glass-filters.js ------------------------------
+   The displacement map of DESIGN.md 2.2: R carries dx, G carries dy, and the
+   stop values are m(d) = cos(pi/2 * d/bevel) mapped onto 128 +/- 127.        */
+const NS = 'http://www.w3.org/2000/svg';
+const el = (n, a = {}) => { const e = document.createElementNS(NS, n);
+  for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); return e; };
+function lens(id, bevel, scale) {
+  const ds = [0, 0.12, 0.25, 0.42, 0.62, 0.82, 1];
+  const v = d => Math.round(128 + 127 * Math.cos(Math.PI / 2 * d));
+  const ramp = (gid, vert) => {
+    const g = el('linearGradient', { id: gid, x1: 0, y1: 0, x2: vert ? 0 : 1, y2: vert ? 1 : 0 });
+    for (const d of ds) g.append(el('stop', { offset: (d * bevel).toFixed(4),
+      'stop-color': vert ? `rgb(128,${v(d)},128)` : `rgb(${v(d)},128,128)` }));
+    for (const d of [...ds].reverse()) g.append(el('stop', { offset: (1 - d * bevel).toFixed(4),
+      'stop-color': vert ? `rgb(128,${256 - v(d)},128)` : `rgb(${256 - v(d)},128,128)` }));
+    return g;
+  };
+  const defs = document.getElementById('lens-defs');
+  defs.append(ramp(`${id}-mx`, false), ramp(`${id}-my`, true));
+  const sym = el('symbol', { id: `${id}-map`, viewBox: '0 0 100 100', preserveAspectRatio: 'none' });
+  sym.append(el('rect', { width: 100, height: 100, fill: 'rgb(128,128,128)' }));
+  const rx = el('rect', { width: 100, height: 100, fill: `url(#${id}-mx)` });
+  rx.style.mixBlendMode = 'multiply';
+  const ry = el('rect', { width: 100, height: 100, fill: `url(#${id}-my)` });
+  ry.style.mixBlendMode = 'multiply';
+  sym.append(rx, ry);
+  const f = el('filter', { id, x: 0, y: 0, width: '100%', height: '100%',
+    filterUnits: 'objectBoundingBox', primitiveUnits: 'objectBoundingBox',
+    'color-interpolation-filters': 'sRGB' });
+  f.append(el('feImage', { href: `#${id}-map`, x: 0, y: 0, width: 1, height: 1,
+      preserveAspectRatio: 'none', result: 'LENS' }),
+    el('feGaussianBlur', { in: 'LENS', stdDeviation: 0.004, result: 'LENSS' }),
+    el('feDisplacementMap', { in: 'SourceGraphic', in2: 'LENSS', scale,
+      xChannelSelector: 'R', yChannelSelector: 'G' }));
+  defs.append(sym, f);
+}
+lens('lg-refract-sm', 0.22, 0.075);
+lens('lg-refract-md', 0.12, 0.055);
+lens('lg-refract-lg', 0.06, 0.030);
+/* ---- end stand-in ------------------------------------------------------- */
+
+/* ---- 1. the spring plot, integrated live in the browser ------------------ */
+const COLOUR = { snappy: 'var(--accent)', smooth: 'var(--good)',
+                 bouncy: 'var(--caution)', exit: 'var(--critical)' };
+const built = SPRING_ORDER.map(n => buildSpring(SPRINGS[n]));
+const TMAX = Math.max(...built.map(s => s.durationS));
+
+const W = 900, H = 300, L = 46, R = 14, TP = 22, B = 34;
+const px = t => L + (t / TMAX) * (W - L - R);
+const py = p => H - B - (p / 1.12) * (H - TP - B);
+const plot = document.getElementById('plot');
+const svg = (n, a) => { const e = document.createElementNS(NS, n);
+  for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); return e; };
+
+/* gridlines: progress 0, 1 and the 1.12 ceiling; time every 100ms */
+for (const p of [0, 0.5, 1]) {
+  plot.append(svg('line', { x1: L, x2: W - R, y1: py(p), y2: py(p),
+    stroke: p === 1 ? 'var(--ink-2)' : 'var(--hairline)',
+    'stroke-width': p === 1 ? 1 : 1, 'stroke-dasharray': p === 1 ? '3 3' : '' }));
+  const t = svg('text', { x: L - 8, y: py(p) + 4, 'text-anchor': 'end',
+    fill: 'var(--ink-2)', 'font-size': 11 });
+  t.textContent = p.toFixed(1); t.setAttribute('font-variant-numeric', 'tabular-nums');
+  plot.append(t);
+}
+for (let ms = 0; ms <= TMAX * 1000; ms += 100) {
+  plot.append(svg('line', { x1: px(ms / 1000), x2: px(ms / 1000), y1: TP, y2: H - B,
+    stroke: 'var(--hairline)' }));
+  const t = svg('text', { x: px(ms / 1000), y: H - B + 18, 'text-anchor': 'middle',
+    fill: 'var(--ink-2)', 'font-size': 11, 'font-variant-numeric': 'tabular-nums' });
+  t.textContent = ms ? `${ms}ms` : '0';
+  plot.append(t);
+}
+for (const s of built) {
+  let d = '';
+  for (let i = 0; i <= 400; i++) {
+    const t = (s.durationS * i) / 400;
+    d += `${i ? 'L' : 'M'}${px(t).toFixed(2)},${py(s.progress(t)).toFixed(2)} `;
+  }
+  plot.append(svg('path', { d, fill: 'none', stroke: COLOUR[s.name], 'stroke-width': 2.5,
+    'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+    'stroke-dasharray': s.name === 'exit' ? '7 4' : '' }));
+  const lab = svg('text', { x: px(s.durationS) + 4, y: py(1) - 6, fill: COLOUR[s.name],
+    'font-size': 11, 'font-weight': 600, 'text-anchor': 'end' });
+  lab.textContent = s.name;
+  plot.append(lab);
+}
+
+document.getElementById('legend').innerHTML = built.map(s => `
+  <span><i style="background:${COLOUR[s.name]}"></i><b>${s.name}</b>
+  ζ ${s.zeta.toFixed(3)} · ${s.durationMs}ms · ${s.stops} stops ·
+  ${s.overshoot > 1e-6 ? (s.overshoot * 100).toFixed(1) + '% over' : 'no overshoot'}</span>`).join('');
+
+document.getElementById('tracks').innerHTML = built.map(s => `
+  <div class="track">
+    <div class="nm">${s.name}<small>${s.durationMs}ms</small></div>
+    <div class="lane"><div class="dot lg-spring-${s.name}"
+      style="background:${COLOUR[s.name]}"></div></div>
+  </div>`).join('');
+
+const tracks = document.getElementById('tracks');
+document.getElementById('run').addEventListener('click', () => {
+  tracks.querySelectorAll('.track').forEach(t => t.classList.remove('running'));
+  requestAnimationFrame(() => requestAnimationFrame(() =>
+    tracks.querySelectorAll('.track').forEach(t => t.classList.add('running'))));
+});
+document.getElementById('reset').addEventListener('click', () =>
+  tracks.querySelectorAll('.track').forEach(t => t.classList.remove('running')));
+
+/* ---- 3. the stagger list ------------------------------------------------- */
+const SUBJECTS = ['Deadline moved to the 14th', 'Re: coverage gap, Nov–Mar',
+  'Statement of account', 'Scanned: page 2 of 4', 'Threshold committed at 0.62',
+  'Objection cluster · pricing', 'Reliability 0.81', 'Panel re-run complete',
+  'Exhibit draft ready', 'Hash verified'];
+const list = document.getElementById('list');
+function fill() {
+  list.innerHTML = SUBJECTS.map((s, i) => `
+    <li class="lg-glass lg-l1">
+      <span class="k">${String(i + 1).padStart(2, '0')}</span>
+      <span class="g"><span style="font-weight:var(--fw-headline)">${s}</span></span>
+      <span class="n">${(0.5 + i * 0.037).toFixed(3)}</span>
+    </li>`).join('');
+  stagger(list);
+}
+fill();
+document.getElementById('replay').addEventListener('click', fill);
+
+/* ---- 4. morph ------------------------------------------------------------ */
+const trigger = document.getElementById('morph-trigger');
+const panel = document.getElementById('morph-panel');
+trigger.addEventListener('click', () => morph(trigger, panel, () => {
+  trigger.hidden = true; panel.hidden = false;
+}));
+document.getElementById('morph-close').addEventListener('click', () =>
+  unmorph(panel, trigger, () => { panel.hidden = true; trigger.hidden = false; })
+    .then(() => trigger.focus()));
+
+/* ---- the scroll edge + the rest of the motion layer ---------------------- */
+initMotion(document);
+
+/* ---- accessibility-state switches ---------------------------------------- */
+for (const [id, attr] of [['seg-theme', 'theme'], ['seg-motion', 'motion'],
+                          ['seg-transparency', 'transparency']]) {
+  document.getElementById(id).addEventListener('change', (e) => {
+    const v = e.target.value;
+    if (v) document.documentElement.dataset[attr] = v;
+    else delete document.documentElement.dataset[attr];
+  });
+}
+
+/* the light, for the stand-in material (js/glass-light.js owns the real one) */
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let raf = 0, lx = 0.5, ly = 0.12;
+  addEventListener('pointermove', (e) => {
+    lx = e.clientX / innerWidth; ly = e.clientY / innerHeight;
+    if (raf) return;
+    raf = requestAnimationFrame(() => { raf = 0;
+      const r = document.documentElement.style;
+      r.setProperty('--light-x', lx.toFixed(4));
+      r.setProperty('--light-y', ly.toFixed(4)); });
+  }, { passive: true });
+}
+window.__labReady = true;
+</script>
+</body>
+</html>

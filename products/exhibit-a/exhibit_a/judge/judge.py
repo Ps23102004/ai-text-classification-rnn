@@ -39,6 +39,7 @@ from collections.abc import Set as AbstractSet
 from typing import Any
 
 from exhibit_a.judge.backends import (
+    ATTACHMENT_LINE_PREFIX,
     BODY_INDENT,
     EMPTY_BODY_PLACEHOLDER,
     EVENT_ID_PREFIX,
@@ -186,7 +187,7 @@ def _render_body(event: Event) -> list[str]:
     lines = [f"{BODY_INDENT}{line}" for line in body.split("\n")]
     if event.attachments:
         names = ", ".join(a.filename for a in event.attachments)
-        lines.append(f"{BODY_INDENT}[attachments: {names}]")
+        lines.append(f"{BODY_INDENT}{ATTACHMENT_LINE_PREFIX}{names}]")
     return lines
 
 

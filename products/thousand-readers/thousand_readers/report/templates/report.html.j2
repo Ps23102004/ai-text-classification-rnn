@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thousand Readers -- {{ title }}</title>
+<style>
+/* Self-contained by contract: no stylesheet imports, no webfonts, no remote assets, no scripts.
+   Light and dark are one token set, redefined under prefers-color-scheme. */
+:root {
+  color-scheme: light dark;
+  --bg: #f4f4f1;
+  --surface: #ffffff;
+  --surface-2: #faf9f6;
+  --ink: #15161a;
+  --ink-2: #4d5058;
+  --ink-3: #7c8089;
+  --rule: #e2e1db;
+  --rule-2: #cfcec6;
+  --accent: #2b5f86;
+  --pos-rgb: 186 58 44;
+  --neg-rgb: 22 106 118;
+  --pos-ink: #9a2c1e;
+  --neg-ink: #14606c;
+  --flag-ink: #7a3f00;
+  --warn-bg: #fdf3e0;
+  --warn-ink: #6d4a04;
+  --warn-rule: #d9a94b;
+  --disc-bg: #eef2f6;
+  --disc-rule: #2b5f86;
+  --band-unstable: #d8d7d1;
+  --band-moderate: #b9bfa8;
+  --band-stable: #8fae8c;
+  --shadow: 0 1px 2px rgba(20, 20, 25, 0.06), 0 8px 24px rgba(20, 20, 25, 0.05);
+  /* Ceiling on the ablation tint. --tint is the measured strength in [0, 1] and full
+     strength is reserved for effects that survived FDR; the ceiling keeps the darkest
+     tint readable under body text instead of turning a flagged sentence into a block. */
+  --tint-max: 0.46;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101114;
+    --surface: #17181c;
+    --surface-2: #1d1f24;
+    --ink: #eceef2;
+    --ink-2: #b0b5bf;
+    --ink-3: #7f858f;
+    --rule: #2a2c33;
+    --rule-2: #3a3d46;
+    --accent: #7fb2dd;
+    --pos-rgb: 224 96 78;
+    --neg-rgb: 78 178 190;
+    --pos-ink: #f0917c;
+    --neg-ink: #6fc6d2;
+    --flag-ink: #e3b673;
+    --warn-bg: #2a2113;
+    --warn-ink: #f0cf95;
+    --warn-rule: #8a6a25;
+    --disc-bg: #171e26;
+    --disc-rule: #7fb2dd;
+    --band-unstable: #35373d;
+    --band-moderate: #444c3e;
+    --band-stable: #4d6b4c;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.35);
+    --tint-max: 0.42;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.num, .stat, table, .doc .ann, code {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.page { max-width: 1000px; margin: 0 auto; padding: 40px 24px 72px; }
+.masthead { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 28px; }
+.wordmark {
+  font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-3); font-weight: 700;
+}
+.masthead h1 { font-size: 30px; line-height: 1.2; margin: 8px 0 6px; font-weight: 650; letter-spacing: -0.01em; }
+.masthead .sub { margin: 0; color: var(--ink-2); font-size: 14px; }
+section { margin: 0 0 30px; }
+.card {
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+  padding: 22px 24px; box-shadow: var(--shadow);
+}
+h2 {
+  font-size: 13px; letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--ink-2); margin: 0 0 14px; font-weight: 700;
+  display: flex; align-items: baseline; gap: 10px;
+}
+h2 .step {
+  font-size: 11px; color: var(--ink-3); border: 1px solid var(--rule-2);
+  border-radius: 4px; padding: 1px 6px; letter-spacing: 0.04em;
+}
+.lede { margin: 0 0 16px; color: var(--ink-2); font-size: 14px; max-width: 68ch; }
+.small { font-size: 12px; color: var(--ink-3); }
+
+/* 1. disclaimer -- before any number, by contract */
+.disclaimer {
+  background: var(--disc-bg); border: 1px solid var(--rule);
+  border-left: 5px solid var(--disc-rule); border-radius: 10px; padding: 20px 24px;
+}
+.disclaimer h2 { color: var(--ink); margin-bottom: 8px; }
+.disclaimer p { margin: 0; font-size: 15px; max-width: 78ch; }
+
+/* 2. reliability */
+.rel-grid { display: grid; grid-template-columns: minmax(180px, 240px) 1fr; gap: 28px; align-items: start; }
+.rel-figure { border-right: 1px solid var(--rule); padding-right: 24px; }
+.rel-value { font-size: 56px; line-height: 1; font-weight: 660; letter-spacing: -0.02em; }
+.rel-caption { font-size: 12px; color: var(--ink-3); margin-top: 8px; max-width: 24ch; }
+.chip {
+  display: inline-block; margin-top: 12px; font-size: 12px; font-weight: 650;
+  padding: 4px 10px; border-radius: 999px; border: 1px solid var(--rule-2);
+  background: var(--surface-2); color: var(--ink-2);
+}
+.chip-stable { border-color: var(--band-stable); color: var(--ink); background: var(--band-stable); }
+.chip-moderate { border-color: var(--band-moderate); color: var(--ink); background: var(--band-moderate); }
+.chip-unstable, .chip-unusable { border-color: var(--warn-rule); background: var(--warn-bg); color: var(--warn-ink); }
+.band-scale { position: relative; display: flex; height: 30px; border-radius: 6px; overflow: hidden; border: 1px solid var(--rule-2); }
+.band-seg { display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--ink-2); }
+.band-seg.b1 { flex: 60 0 0; background: var(--band-unstable); }
+.band-seg.b2 { flex: 20 0 0; background: var(--band-moderate); }
+.band-seg.b3 { flex: 20 0 0; background: var(--band-stable); }
+.band-marker { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--ink); border-radius: 2px; }
+.band-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-3); margin-top: 4px; }
+.reading { margin: 14px 0 0; font-size: 15px; max-width: 72ch; }
+.rel-stats { display: flex; flex-wrap: wrap; gap: 22px; margin: 16px 0 0; padding: 0; }
+.rel-stats div { min-width: 130px; }
+.rel-stats dt { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.rel-stats dd { margin: 2px 0 0; font-size: 17px; font-weight: 600; }
+.method { margin: 16px 0 0; max-width: 82ch; }
+
+/* 3. ablation map */
+.legend { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin: 0 0 16px; font-size: 12px; color: var(--ink-2); }
+.legend .swatch { display: inline-block; width: 34px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; border: 1px solid var(--rule-2); }
+.sw-pos { background: rgb(var(--pos-rgb) / var(--tint-max)); }
+.sw-neg { background: rgb(var(--neg-rgb) / var(--tint-max)); }
+.sw-faded { background: rgb(var(--pos-rgb) / calc(var(--tint-max) * 0.3)); }
+.doc {
+  white-space: pre-wrap; word-break: break-word;
+  background: var(--surface-2); border: 1px solid var(--rule); border-radius: 8px;
+  padding: 22px 24px; font-size: 15px; line-height: 2;
+}
+.sent { --tint: 0; border-radius: 3px; padding: 1px 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.sent-pos { background: rgb(var(--pos-rgb) / calc(var(--tint) * var(--tint-max))); }
+.sent-neg { background: rgb(var(--neg-rgb) / calc(var(--tint) * var(--tint-max))); }
+.sent-zero { background: transparent; }
+.sent-flagged { box-shadow: inset 0 -2px 0 0 var(--flag-ink); }
+.sent-unflagged { opacity: 0.92; }
+.sent-unmeasured { background: repeating-linear-gradient(135deg, var(--rule) 0, var(--rule) 6px, transparent 6px, transparent 12px); }
+.mark { font-weight: 700; font-size: 11px; color: var(--flag-ink); }
+.ann {
+  font-size: 11px; margin-left: 6px; color: var(--ink-3); white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.sent-flagged .ann { color: var(--ink-2); font-weight: 600; }
+.ann-unmeasured { font-style: italic; }
+
+table { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 13px; }
+caption { text-align: left; font-size: 12px; color: var(--ink-3); padding-bottom: 8px; }
+th, td { padding: 7px 8px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: middle; }
+thead th {
+  font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3);
+  border-bottom: 1px solid var(--rule-2); font-weight: 700; white-space: nowrap;
+}
+td.n, th.n { text-align: right; white-space: nowrap; }
+td.sentence { max-width: 380px; }
+tr.unflagged td { color: var(--ink-3); }
+tr.unflagged td.sentence { color: var(--ink-2); }
+tr.flagged td.delta { font-weight: 700; }
+td.delta.pos, .val-pos { color: var(--pos-ink); }
+td.delta.neg, .val-neg { color: var(--neg-ink); }
+tr.unflagged td.delta { font-weight: 400; }
+.flagcell { font-weight: 700; color: var(--flag-ink); white-space: nowrap; }
+tr.unflagged .flagcell { font-weight: 400; color: var(--ink-3); }
+.bar .zero { stroke: var(--rule-2); stroke-width: 1; stroke-dasharray: 2 2; }
+.bar .whisker { stroke: currentColor; stroke-width: 2; stroke-linecap: butt; }
+.bar .cap { stroke: currentColor; stroke-width: 1.5; }
+.bar .point { fill: currentColor; }
+.bar-pos { color: var(--pos-ink); }
+.bar-neg { color: var(--neg-ink); }
+.bar-zero { color: var(--ink-3); }
+.bar-unflagged { opacity: 0.42; }
+.footnote { margin: 14px 0 0; font-size: 12px; color: var(--ink-2); max-width: 84ch; }
+
+/* 4. objections */
+.cluster { border-top: 1px solid var(--rule); padding: 16px 0 4px; }
+.cluster:first-of-type { border-top: none; padding-top: 4px; }
+.cluster-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.cluster-rank { font-size: 12px; color: var(--ink-3); font-weight: 700; }
+.cluster-label { font-size: 17px; font-weight: 640; }
+.proposed {
+  font-size: 11px; color: var(--ink-3); border: 1px dashed var(--rule-2);
+  border-radius: 999px; padding: 1px 8px; white-space: nowrap;
+}
+.share-line { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
+.share-bar { position: relative; height: 8px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--rule); margin: 8px 0 0; overflow: hidden; }
+.share-ci { position: absolute; top: 0; bottom: 0; background: rgb(var(--neg-rgb) / 0.22); }
+.share-point { position: absolute; top: -2px; bottom: -2px; width: 3px; background: var(--neg-ink); border-radius: 2px; }
+blockquote { margin: 12px 0 0 0; padding: 0 0 0 14px; border-left: 2px solid var(--rule-2); color: var(--ink-2); font-size: 14px; }
+blockquote p { margin: 4px 0; }
+
+/* 5. manifest */
+.manifest { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px 24px; margin: 0; }
+.manifest dt { font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); }
+.manifest dd { margin: 2px 0 0; font-size: 14px; word-break: break-word; }
+.warn {
+  background: var(--warn-bg); border: 1px solid var(--warn-rule); border-radius: 8px;
+  padding: 12px 16px; margin: 0 0 18px; color: var(--warn-ink); font-size: 13px;
+}
+.warn strong { letter-spacing: 0.06em; }
+footer { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-3); }
+@media (max-width: 720px) {
+  .rel-grid { grid-template-columns: 1fr; }
+  .rel-figure { border-right: none; border-bottom: 1px solid var(--rule); padding: 0 0 16px; }
+  .page { padding: 24px 14px 48px; }
+}
+@media print {
+  body { background: #ffffff; }
+  .card, .disclaimer { box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<article class="page">
+
+<header class="masthead">
+  <div class="wordmark">Thousand Readers</div>
+  <h1>{{ title }}</h1>
+  <p class="sub">Sentence-level ablation measurement. Run {{ manifest.run_id }} &middot;
+    {{ manifest.n_personas }} sampled personas &middot;
+    {{ n_measured }} of {{ n_total }} sentences measured &middot;
+    {{ manifest.calls_made }} reads made</p>
+</header>
+
+<section class="disclaimer">
+  <h2>What this measures</h2>
+  <p>{{ disclaimer }}</p>
+</section>
+
+<section class="card" id="reliability">
+  <h2><span class="step">1</span> Panel reliability</h2>
+  <p class="lede">Before any sentence-level number: was the instrument stable? Two independent
+    halves of the panel were asked to rank the same sentences. If they disagree, nothing below
+    is worth reading.</p>
+  <div class="rel-grid">
+    <div class="rel-figure">
+      <div class="rel-value num">{{ reliability.spearman_brown }}</div>
+      <div class="rel-caption">Spearman-Brown corrected split-half reliability</div>
+      <div class="chip chip-{{ reliability.band_key }}">{{ reliability.verdict }}</div>
+    </div>
+    <div class="rel-body">
+      <div class="band-scale">
+        <div class="band-seg b1">unstable</div>
+        <div class="band-seg b2">moderate</div>
+        <div class="band-seg b3">stable</div>
+        <div class="band-marker" style="left: {{ reliability.marker_pct }}%"></div>
+      </div>
+      <div class="band-axis num"><span>0</span><span>0.60</span><span>0.80</span><span>1</span></div>
+      <p class="reading">{{ reliability.reading }}</p>
+      <dl class="rel-stats">
+        <div><dt>Spearman-Brown</dt><dd class="num">{{ reliability.spearman_brown }}</dd></div>
+        <div><dt>Mean split-half r</dt><dd class="num">{{ reliability.split_half_r }}</dd></div>
+        <div><dt>Splits averaged</dt><dd class="num">{{ reliability.n_splits }}</dd></div>
+      </dl>
+      <p class="method small">{{ reliability.method }}</p>
+      <p class="method small">This statistic is itself the stability check on the run, and is
+        reported without an interval because it is an average over
+        {{ reliability.n_splits }} splits of one panel, not an estimate of a population
+        quantity. Every sentence-level number below carries its interval.</p>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="ablation">
+  <h2><span class="step">2</span> Ablation map</h2>
+  <p class="lede">Each sentence was deleted and the whole panel re-read the document. The number
+    on each sentence is the measured change in the panel's z-scored composite score when that
+    sentence is removed, with its {{ ci_level }} bootstrap confidence interval (personas
+    resampled). {{ sign_legend }}</p>
+  <div class="legend">
+    <span><span class="swatch sw-pos"></span>costing you (removal raised the score)</span>
+    <span><span class="swatch sw-neg"></span>helping (removal lowered the score)</span>
+    <span><span class="swatch sw-faded"></span>did not survive FDR correction, shown faded</span>
+    <span><strong>*</strong> q &le; {{ alpha }} &nbsp; <strong>**</strong> q &le; {{ alpha_strong }}</span>
+  </div>
+  <div class="doc">{{ document_html }}</div>
+
+  <table>
+    <caption>Ranked by measured effect, largest cost first.
+      {{ n_flagged }} of {{ n_measured }} sentences survived FDR correction.</caption>
+    <thead>
+      <tr>
+        <th class="n">#</th>
+        <th>sentence</th>
+        <th class="n">{{ delta_header }}</th>
+        <th class="n">{{ ci_level }} CI</th>
+        <th class="n">q</th>
+        <th>FDR</th>
+        <th>effect and interval</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr class="{{ 'flagged' if row.significant else 'unflagged' }}">
+        <td class="n mono">{{ row.index }}</td>
+        <td class="sentence" title="{{ row.full }}">{{ row.snippet }}</td>
+        <td class="n delta {{ row.direction }} mono">{{ row.delta }}{% if row.marker %} {{ row.marker }}{% endif %}</td>
+        <td class="n mono">{{ row.ci }}</td>
+        <td class="n mono">{{ row.q }}</td>
+        <td class="flagcell">{{ 'flagged' if row.significant else 'not flagged' }}</td>
+        <td>{{ row.svg }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="footnote">{{ fdr_note }}</p>
+  <p class="footnote">Intervals are percentile bootstrap intervals resampling whole personas,
+    because reads by one persona share that persona's disposition and are not independent.
+    A sentence whose interval spans zero has not been shown to do anything.</p>
+</section>
+
+<section class="card" id="objections">
+  <h2><span class="step">3</span> Objection clusters</h2>
+  <p class="lede">Free-text objections from every read, clustered by wording. The honest quantity
+    is the persona share: how many of the personas that raised any objection raised this one.
+    Cluster labels are the single place in this product where the model is asked to interpret
+    rather than measure, and they are marked as such.</p>
+  {% if clusters %}
+  {% for c in clusters %}
+  <div class="cluster">
+    <div class="cluster-head">
+      <span class="cluster-rank">#{{ c.rank }}</span>
+      <span class="cluster-label">{{ c.label }}</span>
+      <span class="proposed">model-proposed label ({{ c.label_source }})</span>
+    </div>
+    <p class="share-line num">{{ c.share }} of objecting personas
+      ({{ c.n_personas }} of {{ c.n_objecting }}), {{ ci_level }} CI {{ c.share_ci }}
+      &middot; {{ c.n_reads }} reads</p>
+    <div class="share-bar">
+      <div class="share-ci" style="left: {{ c.low_pct }}%; width: {{ (c.high_pct - c.low_pct) }}%"></div>
+      <div class="share-point" style="left: {{ c.share_pct }}%"></div>
+    </div>
+    {% if c.exemplars %}
+    <blockquote>
+      {% for ex in c.exemplars %}
+      <p>{{ ex }}</p>
+      {% endfor %}
+    </blockquote>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% else %}
+  <p class="lede">No objections were recorded in this run.</p>
+  {% endif %}
+</section>
+
+<section class="card" id="manifest">
+  <h2><span class="step">4</span> Run manifest</h2>
+  {% if dropped %}
+  <p class="warn"><strong>WARNING</strong> &mdash; {{ dropped | length }} sentence(s) were not
+    measured in this run because the grid limit of {{ manifest.max_sentences }} sentences was
+    reached and truncation was explicitly allowed: indices
+    {{ dropped | join(', ') }}. Their effect on the panel is unknown and they are shown
+    hatched in the map above.</p>
+  {% endif %}
+  <dl class="manifest">
+    <div><dt>Run id</dt><dd class="mono">{{ manifest.run_id }}</dd></div>
+    <div><dt>Document</dt><dd>{{ manifest.document_id }}</dd></div>
+    <div><dt>Document sha256</dt><dd class="mono small">{{ manifest.document_sha256 }}</dd></div>
+    <div><dt>Backend</dt><dd>{{ manifest.backend }}</dd></div>
+    <div><dt>Model</dt><dd>{{ manifest.model }}</dd></div>
+    <div><dt>Grid</dt><dd class="num">{{ manifest.grid }}</dd></div>
+    <div><dt>Calls planned</dt><dd class="num">{{ manifest.calls_planned }}</dd></div>
+    <div><dt>Calls made</dt><dd class="num">{{ manifest.calls_made }}</dd></div>
+    <div><dt>Cache hits</dt><dd class="num">{{ manifest.cache_hits }}</dd></div>
+    <div><dt>Panel seed</dt><dd class="num">{{ manifest.panel_seed }}</dd></div>
+    <div><dt>Stats seed</dt><dd class="num">{{ manifest.stats_seed }}</dd></div>
+    <div><dt>Bootstrap draws</dt><dd class="num">{{ manifest.bootstrap_n }}</dd></div>
+    <div><dt>Reliability splits</dt><dd class="num">{{ manifest.reliability_splits }}</dd></div>
+    <div><dt>sd floor / shrink k</dt><dd class="num">{{ manifest.sd_floor }} / {{ manifest.sd_shrink_k }}</dd></div>
+    <div><dt>Alpha (FDR)</dt><dd class="num">{{ alpha }}</dd></div>
+    <div><dt>Rubric items</dt><dd>{{ manifest.rubric_items }}</dd></div>
+    <div><dt>Personas / baselines</dt><dd class="num">{{ manifest.n_personas }} / {{ manifest.n_baselines }}</dd></div>
+    <div><dt>Started</dt><dd class="mono small">{{ manifest.started_at }}</dd></div>
+    <div><dt>Duration</dt><dd class="num">{{ manifest.duration }}</dd></div>
+    <div><dt>Sentences measured</dt><dd class="num">{{ n_measured }} of {{ n_total }}</dd></div>
+    <div><dt>Dropped sentences</dt><dd class="num">{{ dropped | join(', ') if dropped else 'none' }}</dd></div>
+    <div><dt>Schema version</dt><dd class="num">{{ manifest.schema_version }}</dd></div>
+  </dl>
+</section>
+
+<footer>
+  <p>{{ disclaimer }}</p>
+</footer>
+
+</article>
+</body>
+</html>

@@ -1,0 +1,526 @@
+/* ============================================================================
+   LIQUID GLASS -- MOTION LAYER
+   products/shared/glass/css/motion.css
+
+   Load order:  tokens.css -> base.css -> materials.css -> motion.css -> components.css
+
+   Everything that MOVES lives here: the solved springs, the matched-pair helper
+   classes, the morph (View Transitions) timing, the scroll edge effect, and the
+   staggered list entrance. Nothing here paints a colour it did not read from a
+   token, and nothing here uses `ease-in-out` -- DESIGN.md 4 is categorical about
+   that, and js/spring.test.js fails the build if the word appears in this file.
+
+   THREE RULES THIS FILE ENFORCES STRUCTURALLY, NOT BY REVIEW
+
+   1. Easing and duration are a matched pair (DESIGN.md 4.3). A spring curve run
+      at a duration that is not its settling time is a DIFFERENT spring -- the
+      overshoot lands in the wrong place and the tail either truncates or drags.
+      So the helper classes below set both at once and there is no way to take
+      one without the other.
+
+   2. Only `transform`, `opacity` and registered custom properties animate
+      (DESIGN.md 9.3). The helper classes default `transition-property` to
+      `transform, opacity`, which means a component that adopts one physically
+      CANNOT transition `backdrop-filter`, `box-shadow` or a blur radius by
+      accident. Overriding --lg-props is possible and is a deliberate act.
+
+   3. Reduced motion is not a special case bolted on at the end. tokens.css
+      section 10 already collapses every --spring-* to `linear` and every
+      --dur-* to 1ms, so every transition in this file goes instant for free.
+      Section 9 below only has to handle the things a duration cannot express:
+      the entrance offset, the press scale, the view-transition animations, and
+      pinning the scroll edge. 1ms and not 0 -- transitionend/animationend still
+      fire, so no JS state machine stalls waiting for an event that never comes.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1  THE SPRINGS -- GENERATED, DO NOT HAND-EDIT
+
+   Produced by:  node js/spring.js --css
+   Verified by:  node js/spring.js --check     (diffs this file AND tokens.css
+                 against a fresh solve; exits 1 on any drift)
+                 node js/spring.test.js        (same check, plus proof that the
+                 closed form is the ODE, via RK4)
+
+   These are the same four declarations tokens.css section 2.4 ships. The
+   duplication is deliberate and safe:
+
+     - The values are byte-identical, so this block changes nothing. It is here
+       because this is the file that OWNS motion, and a reader should be able to
+       see the parameters that produced the curve next to the curve.
+     - Both files are machine-checked against the solver, so drift is a test
+       failure rather than a silent override.
+     - The cascade is unaffected. Every override in tokens.css is more specific
+       than a bare `:root` -- `:root[data-product="mailroom"]` (which remaps
+       bouncy to snappy), `:root[data-motion="reduce"]`, and
+       `:root:not([data-motion="full"])` inside the reduced-motion media query
+       are all (0,2,0) against this block's (0,1,0). They still win.
+
+   Model: m*x'' + c*x' + k*x = 0, x(0)=1 (distance still to travel), x'(0)=0,
+   progress p(t) = 1 - x(t). Duration is the SETTLING time, the smallest T
+   beyond which |1-p(t)| < 0.0015 forever -- not a number anybody chose. Stops
+   are placed by error-driven recursive subdivision at tolerance 0.0022, so they
+   cluster at the launch where the curvature is and thin out in the tail.
+   ========================================================================== */
+
+:root {
+  /* snappy: m=1 k=780 c=54  ->  w0=27.928 rad/s  zeta=0.9668  overshoot=none  settle=281ms  21 stops  max err 0.00164 */
+  --spring-snappy: linear(0, 0.0064 1.49%, 0.0237 2.98%, 0.0519 4.60%, 0.0947 6.51%, 0.1666 9.22%, 0.3672 16.10%, 0.4627 19.53%, 0.5454 22.79%, 0.6191 26.04%, 0.6955 29.95%, 0.7591 33.85%, 0.8113 37.76%, 0.8534 41.67%, 0.8921 46.26%, 0.9259 51.69%, 0.9498 57.12%, 0.9688 63.54%, 0.9817 70.50%, 0.9905 78.73%, 1);
+  /* smooth: m=1 k=290 c=34.5  ->  w0=17.029 rad/s  zeta=1.0130  overshoot=none  settle=535ms  21 stops  max err 0.00215 */
+  --spring-smooth: linear(0, 0.0048 1.12%, 0.0181 2.24%, 0.0400 3.45%, 0.0737 4.88%, 0.1480 7.46%, 0.3614 13.99%, 0.4622 17.25%, 0.5484 20.35%, 0.6242 23.44%, 0.6922 26.66%, 0.7495 29.88%, 0.8051 33.69%, 0.8492 37.50%, 0.8885 41.88%, 0.9225 47.05%, 0.9465 52.22%, 0.9657 58.33%, 0.9797 65.49%, 0.9892 73.96%, 1);
+  /* bouncy: m=1 k=430 c=26  ->  w0=20.736 rad/s  zeta=0.6269  overshoot=7.98%  settle=485ms  26 stops  max err 0.00219 */
+  --spring-bouncy: linear(0, 0.0078 1.27%, 0.0294 2.55%, 0.0657 3.93%, 0.1222 5.56%, 0.1740 6.83%, 0.2413 8.33%, 0.5099 13.89%, 0.6370 16.67%, 0.7504 19.44%, 0.8007 20.83%, 0.8465 22.22%, 0.8877 23.61%, 0.9243 25%, 0.9841 27.78%, 1.0272 30.56%, 1.0558 33.33%, 1.0683 35.24%, 1.0759 37.15%, 1.0795 39.22%, 1.0789 41.67%, 1.0686 46.12%, 1.0201 59.49%, 1.0005 68.40%, 0.9937 78.94%, 1);
+  /* exit: m=1 k=910 c=66.2  ->  w0=30.166 rad/s  zeta=1.0973  overshoot=none  settle=362ms  21 stops  max err 0.00212 */
+  --spring-exit: linear(0, 0.0046 0.91%, 0.0201 1.99%, 0.0440 3.07%, 0.0801 4.34%, 0.1376 6.06%, 0.3498 11.79%, 0.4489 14.65%, 0.5440 17.74%, 0.6257 20.83%, 0.6898 23.70%, 0.7439 26.56%, 0.7964 29.95%, 0.8386 33.33%, 0.8831 38%, 0.9204 43.52%, 0.9459 49.04%, 0.9658 55.56%, 0.9800 63.19%, 0.9894 72.22%, 1);
+
+  --dur-snappy: 281ms;
+  --dur-smooth: 535ms;
+  --dur-bouncy: 485ms;
+  --dur-exit: 362ms;
+}
+
+
+/* ==========================================================================
+   2  MOTION-LAYER @PROPERTY REGISTRATIONS
+   Typed so they interpolate instead of snapping, and so a bad value falls back
+   to the initial rather than invalidating the whole declaration. tokens.css
+   section 1 registers the material's properties; these are motion's own.
+   ========================================================================== */
+
+@property --lg-i            { syntax: "<integer>";    inherits: false; initial-value: 0; }
+@property --lg-stagger-cap  { syntax: "<integer>";    inherits: true;  initial-value: 12; }
+@property --lg-stagger-step { syntax: "<time>";       inherits: true;  initial-value: 35ms; }
+@property --lg-enter-dy     { syntax: "<length>";     inherits: true;  initial-value: 12px; }
+@property --lg-enter-scale  { syntax: "<number>";     inherits: true;  initial-value: 0.985; }
+@property --lg-press-scale  { syntax: "<number>";     inherits: true;  initial-value: 0.97; }
+@property --edge-p          { syntax: "<number>";     inherits: true;  initial-value: 0; }
+
+
+/* ==========================================================================
+   3  DERIVED MOTION TOKENS
+   Every value here is a function of a token in tokens.css. Nothing is a number
+   somebody liked.
+   ========================================================================== */
+
+:root {
+  /* Stagger pitch. One eighth of the snappy settling time (281/8 = 35.1ms):
+     long enough that consecutive rows read as separate arrivals, short enough
+     that a twelve-row list finishes inside half a second. Derived rather than
+     chosen so it follows the spring if the spring is ever re-solved, and so it
+     collapses to 0.125ms automatically under reduced motion, where --dur-snappy
+     is 1ms. */
+  --lg-stagger-step: calc(var(--dur-snappy) / 8);
+
+  /* Cap the ramp. Row 40 of an Exhibit A list must not wait 1.4 seconds to
+     exist; past this index every row shares the last delay. */
+  --lg-stagger-cap: 12;
+
+  /* Entrance geometry. --sp-3 (0.75rem) of rise, and a scale just off 1 --
+     0.985 is about a 1px inset on a 68px card, which reads as "arriving" rather
+     than "zooming". Both are unit-relative, so they track the type scale. */
+  --lg-enter-dy: var(--sp-3);
+  --lg-enter-scale: 0.985;
+
+  /* Press. Apple's control press is a scale, not a colour change, because a
+     colour change on glass is illegible against half its possible backdrops. */
+  --lg-press-scale: 0.97;
+
+  /* Default transition property list. See rule 2 in the header. */
+  --lg-props: transform, opacity;
+
+  /* Scroll edge strength, 0..1, written by js/glass-motion.js from an
+     IntersectionObserver. 0 = nothing has scrolled under the chrome yet. */
+  --edge-p: 0;
+}
+
+
+/* ==========================================================================
+   4  THE MATCHED-PAIR HELPER CLASSES  (DESIGN.md 4.3)
+
+   One class = one spring = one duration. Adding `.lg-spring-smooth` to an
+   element is the whole of "make this move correctly"; there is no second
+   declaration to forget and no way to pair `--spring-bouncy` with `--dur-exit`.
+
+   Each also republishes its pair as --lg-ease / --lg-dur so a child, a keyframe
+   animation, or element.animate() in JS can read the same curve rather than
+   guessing at one. js/glass-morph.js reads exactly these.
+   ========================================================================== */
+
+.lg-spring-snappy,
+.lg-spring-smooth,
+.lg-spring-bouncy,
+.lg-spring-exit {
+  transition-property: var(--lg-props);
+  transition-duration: var(--lg-dur);
+  transition-timing-function: var(--lg-ease);
+}
+
+/* snappy -- controls: toggles, checkboxes, segmented selection, chip state,
+   button press/release, list-row selection. zeta 0.967, 281ms.             */
+.lg-spring-snappy { --lg-ease: var(--spring-snappy); --lg-dur: var(--dur-snappy); }
+
+/* smooth -- anything large: sheets, panels, sidebars, layout reflow, view
+   transitions. zeta 1.013, 535ms. Large things have visual mass.           */
+.lg-spring-smooth { --lg-ease: var(--spring-smooth); --lg-dur: var(--dur-smooth); }
+
+/* bouncy -- affirmative moments ONLY: a card saved, an exhibit generated, a
+   label committed. 8.0% overshoot, 485ms. tokens.css remaps this to snappy
+   under [data-product="mailroom"], where playfulness is wrong.             */
+.lg-spring-bouncy { --lg-ease: var(--spring-bouncy); --lg-dur: var(--dur-bouncy); }
+
+/* exit -- dismissals and removals. Overdamped, so it CANNOT overshoot: an
+   overshoot on an exit pulls the eye back to something that is leaving.    */
+.lg-spring-exit   { --lg-ease: var(--spring-exit);   --lg-dur: var(--dur-exit); }
+
+/* Opt out of the transform/opacity default for the rare case that needs it.
+   `.lg-anim-colour` is the only sanctioned widening, and only for registered
+   custom properties and `color` -- never for a filter or a shadow. */
+.lg-anim-colour { --lg-props: transform, opacity, color, background-color, border-color; }
+
+
+/* ==========================================================================
+   5  PRESS
+   A press is the one piece of motion that must survive on a control small
+   enough that nothing else about it can move.
+   ========================================================================== */
+
+.lg-press {
+  --lg-props: transform;
+  transition-property: var(--lg-props);
+  transition-duration: var(--dur-snappy);
+  transition-timing-function: var(--spring-snappy);
+}
+.lg-press:active { transform: scale(var(--lg-press-scale)); }
+
+/* The release is a separate spring: a control springs BACK more loosely than it
+   goes down, which is what makes it feel sprung rather than switched. */
+.lg-press:not(:active) {
+  transition-duration: var(--dur-bouncy);
+  transition-timing-function: var(--spring-bouncy);
+}
+
+
+/* ==========================================================================
+   6  STAGGERED LIST ENTRANCE
+
+   Rows arrive in sequence rather than all at once, which is what tells the eye
+   the list is a list and not a repaint. The index comes from --lg-i, written by
+   js/glass-motion.js; where `sibling-index()` is available it is taken from the
+   DOM directly and no JS is needed at all.
+
+   Fill mode is `both`, so a row is at its `from` state during its own delay
+   rather than flashing in at full opacity and then animating. That is the
+   difference between a stagger and four hundred milliseconds of flicker.
+
+   The cap matters: Exhibit A lists 2,000+ messages. Without --lg-stagger-cap,
+   row 400 would be delayed by fourteen seconds and would simply never appear.
+   ========================================================================== */
+
+@keyframes lg-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--lg-enter-dy), 0) scale(var(--lg-enter-scale));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.lg-stagger > * {
+  animation-name: lg-enter;
+  animation-duration: var(--dur-smooth);
+  animation-timing-function: var(--spring-smooth);
+  animation-fill-mode: both;
+  animation-delay: calc(min(var(--lg-i), var(--lg-stagger-cap)) * var(--lg-stagger-step));
+  /* The transform is the only thing being composited; hint it for the duration
+     of the animation and drop the hint the moment it ends (DESIGN.md 9.3). */
+  will-change: transform, opacity;
+}
+.lg-stagger > *.lg-entered { will-change: auto; }
+
+/* Snappier variant for dense tables, where 535ms per row reads as sluggish. */
+.lg-stagger-snappy > * {
+  animation-duration: var(--dur-snappy);
+  animation-timing-function: var(--spring-snappy);
+}
+
+/* No-JS path. sibling-index() gives the same ramp straight from the DOM, so a
+   server-rendered list staggers before a single byte of script has run. Kept in
+   its own @supports block because an unknown function invalidates the whole
+   declaration it appears in. */
+@supports (animation-delay: calc(sibling-index() * 1ms)) {
+  .lg-stagger > *:not([style*="--lg-i"]) {
+    animation-delay: calc(min(sibling-index() - 1, var(--lg-stagger-cap)) * var(--lg-stagger-step));
+  }
+}
+
+
+/* ==========================================================================
+   7  MORPH -- VIEW TRANSITIONS  (DESIGN.md 9.2)
+
+   A control and the surface it opens SHARE GEOMETRY rather than crossfading.
+   js/glass-morph.js hands both ends the same `view-transition-name`, so the
+   browser interpolates one box into the other; where View Transitions are
+   unavailable it runs the identical curve through element.animate() as a FLIP.
+
+   The contents crossfade FASTER than the box moves -- --dur-snappy against
+   --dur-smooth. That ratio is the whole trick: matched durations read as two
+   objects swapping places, a faster crossfade reads as one object changing
+   shape. It also hides the fact that a view transition snapshots to images, so
+   the squircle corner crossfades rather than morphing continuously.
+   ========================================================================== */
+
+/* Defaults for every named transition, so the UA's 250ms ease never leaks into
+   a system that has no ease in it. */
+::view-transition-group(*) {
+  animation-duration: var(--dur-smooth);
+  animation-timing-function: var(--spring-smooth);
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--dur-snappy);
+  animation-timing-function: var(--spring-snappy);
+}
+
+/* The morph pair itself. */
+::view-transition-group(lg-morph) {
+  animation-duration: var(--dur-smooth);
+  animation-timing-function: var(--spring-smooth);
+  z-index: 100;
+}
+::view-transition-image-pair(lg-morph) { isolation: isolate; }
+::view-transition-old(lg-morph),
+::view-transition-new(lg-morph) {
+  animation-duration: var(--dur-snappy);
+  animation-timing-function: var(--spring-snappy);
+  mix-blend-mode: normal;
+}
+/* The outgoing snapshot leaves on `exit`: overdamped, so a dismissal cannot
+   overshoot back toward the eye. */
+::view-transition-old(lg-morph) {
+  animation-timing-function: var(--spring-exit);
+  animation-duration: var(--dur-exit);
+}
+
+/* The whole-page fallback pair, for products that transition a route rather
+   than a component. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-smooth);
+  animation-timing-function: var(--spring-smooth);
+}
+
+/* DESIGN.md 3.3: inside a transformed ancestor `background-attachment: fixed`
+   resolves against that ancestor, so the viewport-space light field goes
+   panel-local during a transition. Rather than let the sheen slide, it is
+   switched off for the duration. Set by js/glass-morph.js. */
+:root[data-lg-vt="1"] { --sheen-a: 0; }
+/* Same thing without the JS, where the pseudo-class is supported. Its own rule,
+   because an unknown pseudo-class invalidates the selector list it sits in. */
+:root:active-view-transition { --sheen-a: 0; }
+
+/* The FLIP fallback needs a stacking context to fly above the page. */
+.lg-morphing {
+  position: relative;
+  z-index: 100;
+  will-change: transform;
+}
+
+
+/* ==========================================================================
+   8  THE SCROLL EDGE EFFECT  (DESIGN.md 9.1)
+
+   Translucent chrome is only readable over scrolling content if the content
+   FADES as it passes under. A blur radius cannot be gradient-ed across space in
+   CSS, so the ramp is built by stacking four masked backdrop layers: later
+   siblings see earlier siblings' painted output as part of their own backdrop,
+   so the blurs accumulate toward the chrome.
+
+       layer   sigma    band (from the content-facing edge)
+       1       0.5px    0%  -> 28%
+       2       1.5px    24% -> 52%
+       3       4px      48% -> 76%
+       4       11px     72% -> 100%
+
+   Each layer's mask is `transparent 0%, opaque across its band, fading out to
+   the far edge`, written by feeding the packed --edge-mN token straight into a
+   gradient as a double-position colour stop:
+
+       linear-gradient(to top, #0000 0%, #000 var(--edge-m2), #0000 100%)
+         ==   #0000 0%, #000 24%, #000 52%, #0000 100%
+
+   -- so layer 2 ramps in from the content edge, is at full strength across its
+   own band, and hands over to layer 3 above it. The 4-point overlaps are what
+   keep the handovers from reading as seams. Consuming the token as-shipped
+   rather than restating its two halves means an edit to tokens.css lands here
+   with no second edit, which is the only way four engineers keep a contract.
+
+   Two deliberate departures from a naive reading of 9.1, both for correctness:
+
+   a) THE DIM IS ONE LAYER, NOT FOUR. Four stacked --edge-dim passes at alpha
+      0.55 composite to 0.86 -- that is a curtain, not an edge. The dim is a
+      single top layer ramping over the full height, so the composite is exactly
+      one --edge-dim at the chrome boundary, which is what the token means.
+
+   b) OPACITY GOES ON THE LAYERS, NEVER ON THE CONTAINER. An ancestor with
+      opacity < 1 becomes a BACKDROP ROOT: its descendants' backdrop-filters
+      would then sample the (empty) group instead of the page, and the entire
+      effect would silently render as nothing. Each layer carries its own
+      opacity, where it only scales that layer's own output.
+
+   Nothing here animates a blur radius. --edge-p transitions opacity, and it is
+   written a handful of times per scroll by an IntersectionObserver, not once
+   per frame by a scroll handler.
+   ========================================================================== */
+
+.lg-scroll-edge {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: var(--edge-h);
+  z-index: var(--lg-edge-z, 40);
+  pointer-events: none;
+  /* Layout + size + style containment. NOT `paint`: paint containment creates a
+     backdrop root, which would cut the child backdrop-filters off from the page
+     exactly as an opacity group would. `overflow: clip` does the clipping
+     without grouping. */
+  contain: layout size style;
+  overflow: clip;
+}
+
+.lg-scroll-edge > * {
+  position: absolute;
+  inset: 0;
+  opacity: var(--edge-p);
+  transition-property: opacity;
+  transition-duration: var(--dur-smooth);
+  transition-timing-function: var(--spring-smooth);
+}
+
+.lg-scroll-edge__l1 {
+  backdrop-filter: blur(var(--edge-b1));
+  -webkit-backdrop-filter: blur(var(--edge-b1));
+  -webkit-mask-image: linear-gradient(to top, #0000 0%, #000 var(--edge-m1), #0000 100%);
+          mask-image: linear-gradient(to top, #0000 0%, #000 var(--edge-m1), #0000 100%);
+}
+.lg-scroll-edge__l2 {
+  backdrop-filter: blur(var(--edge-b2));
+  -webkit-backdrop-filter: blur(var(--edge-b2));
+  -webkit-mask-image: linear-gradient(to top, #0000 0%, #000 var(--edge-m2), #0000 100%);
+          mask-image: linear-gradient(to top, #0000 0%, #000 var(--edge-m2), #0000 100%);
+}
+.lg-scroll-edge__l3 {
+  backdrop-filter: blur(var(--edge-b3));
+  -webkit-backdrop-filter: blur(var(--edge-b3));
+  -webkit-mask-image: linear-gradient(to top, #0000 0%, #000 var(--edge-m3), #0000 100%);
+          mask-image: linear-gradient(to top, #0000 0%, #000 var(--edge-m3), #0000 100%);
+}
+.lg-scroll-edge__l4 {
+  backdrop-filter: blur(var(--edge-b4));
+  -webkit-backdrop-filter: blur(var(--edge-b4));
+  -webkit-mask-image: linear-gradient(to top, #0000 0%, #000 var(--edge-m4), #0000 100%);
+          mask-image: linear-gradient(to top, #0000 0%, #000 var(--edge-m4), #0000 100%);
+}
+
+/* The dim. Blur alone leaves a bright smear under a light toolbar: the mean
+   luminance under the chrome is unchanged by a Gaussian, only its detail is.
+   Painted last so it dims the already-blurred result rather than being blurred
+   by it. */
+.lg-scroll-edge__dim {
+  background-image: linear-gradient(to top, #0000 0%, var(--edge-dim) 100%);
+}
+
+/* Quality governor, medium: three layers, not four (tokens.css sets --edge-b1
+   to 0px there; a blur(0px) layer still costs a backdrop root, so it is removed
+   rather than neutered). */
+:root[data-glass-quality="medium"] .lg-scroll-edge__l1 { display: none; }
+
+
+/* ==========================================================================
+   9  REDUCED MOTION  (media + manual)
+
+   tokens.css has already turned every spring into `linear` and every duration
+   into 1ms, so transitions are handled. What is left is the things a duration
+   cannot express.
+
+   WHAT STAYS, and why (DESIGN.md 8.2): the scroll edge stays -- it is a static
+   spatial gradient and it is load-bearing for legibility, so it is PINNED ON
+   rather than fading in and out with scroll position. A gradient that appears
+   and disappears as you scroll is motion; a gradient that is simply there is
+   not. The specular rim stays too, frozen at the default light angle, but that
+   belongs to materials.css.
+
+   WHAT GOES: the entrance offset and scale (the entrance itself survives as a
+   1ms opacity change so animationend still fires), the press scale, view
+   transitions, and the scroll edge's own fade.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) {
+    --lg-enter-dy: 0px;
+    --lg-enter-scale: 1;
+    --lg-press-scale: 1;
+    --edge-p: 1;
+  }
+  :root:not([data-motion="full"]) .lg-stagger > * {
+    animation-delay: 0s;
+    will-change: auto;
+  }
+  :root:not([data-motion="full"]) .lg-scroll-edge > * {
+    transition-duration: 1ms;
+  }
+  :root:not([data-motion="full"]) .lg-morphing { will-change: auto; }
+  /* js/glass-morph.js does not call startViewTransition at all here; this is
+     the belt to that braces, for a transition started elsewhere. */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
+
+:root[data-motion="reduce"] {
+  --lg-enter-dy: 0px;
+  --lg-enter-scale: 1;
+  --lg-press-scale: 1;
+  --edge-p: 1;
+}
+:root[data-motion="reduce"] .lg-stagger > * { animation-delay: 0s; will-change: auto; }
+:root[data-motion="reduce"] .lg-scroll-edge > * { transition-duration: 1ms; }
+:root[data-motion="reduce"] .lg-morphing { will-change: auto; }
+:root[data-motion="reduce"]::view-transition-group(*),
+:root[data-motion="reduce"]::view-transition-old(*),
+:root[data-motion="reduce"]::view-transition-new(*) { animation: none !important; }
+
+
+/* ==========================================================================
+   10  OPAQUE MODES -- reduced transparency, increased contrast, low quality,
+       forced colours.
+
+   In every one of these the chrome is opaque, so there is no translucency for
+   the scroll edge to rescue and the four backdrop roots are pure cost. The
+   layers are removed outright rather than left at blur(0px).
+
+   The DIM survives on its own in none of these either: an opaque toolbar over
+   dimmed content would read as a shadow the design does not have. The whole
+   component goes.
+   ========================================================================== */
+
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-transparency="allow"]) .lg-scroll-edge { display: none; }
+}
+:root[data-transparency="reduce"] .lg-scroll-edge { display: none; }
+
+@media (prefers-contrast: more) {
+  :root:not([data-contrast="normal"]) .lg-scroll-edge { display: none; }
+}
+:root[data-contrast="more"] .lg-scroll-edge { display: none; }
+
+:root[data-glass-quality="low"] .lg-scroll-edge { display: none; }
+
+@media (forced-colors: active) {
+  .lg-scroll-edge { display: none; }
+  /* Colour is the system's in this mode; motion is still ours, but a stagger
+     over a high-contrast list is noise. */
+  .lg-stagger > * { animation-delay: 0s; }
+}
