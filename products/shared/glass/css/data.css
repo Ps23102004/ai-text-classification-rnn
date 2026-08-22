@@ -56,21 +56,33 @@
    Positions are <percentage> because every geometry in this file is expressed
    as a fraction of its own plot box -- that is what makes the components
    resolution-independent and reflow-proof.                                   */
-@property --lg-t   { syntax: "<percentage>"; inherits: false; initial-value: 50%; }
-@property --lg-v   { syntax: "<percentage>"; inherits: false; initial-value: 50%; }
-@property --lg-a   { syntax: "<percentage>"; inherits: false; initial-value: 0%;  }
-@property --lg-b   { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
-@property --lg-lo  { syntax: "<percentage>"; inherits: false; initial-value: 25%; }
-@property --lg-hi  { syntax: "<percentage>"; inherits: false; initial-value: 75%; }
-@property --lg-pt  { syntax: "<percentage>"; inherits: false; initial-value: 50%; }
-@property --lg-zero{ syntax: "<percentage>"; inherits: false; initial-value: 50%; }
-/* inherits: TRUE, and this one is not a style preference. A registered custom
-   property declared inherits:false is NOT visible to the element's own
-   pseudo-elements or children -- they see the initial value. The timeline's
-   lane is read by a child stem, so a non-inheriting --lg-lane silently pinned
-   every stem to lane 0. Measured, not guessed: that is exactly what happened. */
-@property --lg-lane{ syntax: "<integer>";    inherits: true;  initial-value: 0;   }
-@property --lg-x   { syntax: "<length>";     inherits: false; initial-value: 0px; }
+/* EVERY ONE OF THESE INHERITS, and that is not a style preference -- it is the
+   one thing about @property that will silently destroy a chart.
+
+   A registered custom property declared `inherits: false` is invisible to the
+   element's own children and pseudo-elements: they resolve it to the INITIAL
+   VALUE, not to the value on the parent. Both of the geometries in this file
+   are set on a container and read by its parts -- .lg-ci sets the interval and
+   its band, whiskers, caps and point read it; a timeline cluster sets its lane
+   and its stem reads it. With inherits:false both failed silently and, worse,
+   PLAUSIBLY: every confidence interval in the system painted the initial
+   25%-75% band with its point dead centre, while the numeric label beside it
+   printed the correct interval. The picture and the number disagreed, and the
+   picture is the half most readers trust.
+
+   Caught by measuring the painted geometry against the declared geometry, not
+   by reading the CSS -- which is why the harness now asserts that every
+   interval's drawn caps land where its numbers say they should. */
+@property --lg-t   { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --lg-v   { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --lg-a   { syntax: "<percentage>"; inherits: true; initial-value: 0%;  }
+@property --lg-b   { syntax: "<percentage>"; inherits: true; initial-value: 100%; }
+@property --lg-lo  { syntax: "<percentage>"; inherits: true; initial-value: 25%; }
+@property --lg-hi  { syntax: "<percentage>"; inherits: true; initial-value: 75%; }
+@property --lg-pt  { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --lg-zero{ syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --lg-lane{ syntax: "<integer>";    inherits: true; initial-value: 0;   }
+@property --lg-x   { syntax: "<length>";     inherits: true; initial-value: 0px; }
 
 :root {
   /* The CSS half of --dash-ci (3 3). The SVG half uses the token directly as a
