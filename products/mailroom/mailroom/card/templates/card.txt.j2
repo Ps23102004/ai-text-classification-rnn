@@ -1,0 +1,85 @@
+{{ banner_text }}
+{{ "=" * (banner_text | length) }}
+
+FROM
+{% if card.sender %}
+  {{ card.sender.sender.display_name }} ({{ card.sender.sender.agency_kind.value }})
+  Identification confidence: {{ (card.sender.confidence * 100) | round | int }} percent
+{% for ev in card.sender.evidence %}
+  - {{ ev | wordwrap(64) | indent(4) }}
+{% endfor %}
+{% else %}
+  We could not match this letter to a known sender in our registry.
+{% endif %}
+
+SUMMARY
+{% for s in card.summary %}
+  {{ s | wordwrap(66) | indent(4) }}
+{% endfor %}
+{% if card.summary_is_fallback %}
+  (automatic plain-language summary; the letter itself is the final word)
+{% endif %}
+
+{% if card.deadline %}
+DEADLINE
+{% if banner_kind == "scam" %}
+  This letter demands an answer by: {{ format_long_date(card.deadline.due_date) }}
+  A very short deadline is a pressure tactic. See DO NEXT below.
+{% else %}
+  Reply or act by: {{ format_long_date(card.deadline.due_date) }}
+{% endif %}
+{% if card.deadline.days_from_now is not none %}
+{% if card.deadline.days_from_now >= 0 %}
+  That is {{ card.deadline.days_from_now }} day(s) from today.
+{% else %}
+  That date has already passed ({{ -card.deadline.days_from_now }} day(s) ago).
+{% endif %}
+{% endif %}
+  How we got this date: {{ card.deadline.computation | wordwrap(62) | indent(4) }}
+{% if card.secondary_deadlines %}
+  Other deadlines mentioned in this letter:
+{% for d in card.secondary_deadlines %}
+  - {{ format_long_date(d.due_date) }}: {{ d.computation | wordwrap(58) | indent(6) }}
+{% endfor %}
+{% endif %}
+
+{% elif banner_kind != "scam" %}
+DEADLINE
+  WE DID NOT FIND A DEADLINE IN THIS LETTER.
+  {{ "Read the letter yourself and check for one. Mailroom only reports a deadline it can compute from a date printed on the letter, so a missing deadline here does not mean this letter has none." | wordwrap(64) | indent(2) }}
+
+{% endif %}
+{% if card.amount_due %}
+AMOUNT DUE
+  {{ format_amount(card.amount_due.normalized) }}
+  As stated in the letter: "{{ card.amount_due.raw_text }}"
+
+{% endif %}
+DO NEXT
+{% for step in card.next_steps %}
+  {{ loop.index }}. {{ step | wordwrap(63) | indent(5) }}
+{% endfor %}
+
+{% if card.evidence_checklist %}
+DOCUMENTS TO GATHER
+{% for item in card.evidence_checklist %}
+  - {{ item | wordwrap(64) | indent(4) }}
+{% endfor %}
+
+{% endif %}
+{% if card.scam.signals %}
+WHY WE THINK SO
+  Verdict: {{ card.scam.verdict.value }} (risk score {{ card.scam.score }})
+{% for sig in card.scam.signals %}
+  - {{ sig.explanation | wordwrap(64) | indent(4) }}
+{% if sig.evidence %}
+{{ ('Evidence: "' ~ sig.evidence[0] ~ '"') | wordwrap(62) | indent(6) }}
+{% endif %}
+{% endfor %}
+
+{% endif %}
+FACTS
+  {{ card.facts | length }} facts extracted from this letter, each with a
+  page and character location back into the original text.
+
+{{ disclaimer | wordwrap(78) }}

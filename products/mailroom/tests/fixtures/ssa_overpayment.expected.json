@@ -1,0 +1,28 @@
+{
+  "fixture_id": "ssa_overpayment",
+  "description": "SSA overpayment notice: two relative deadlines (30-day refund, 60-day reconsideration with the stated 5-day receipt assumption). Primary deadline is the earliest. Claim number is SSN-shaped but has an invalid area (987), so the SSN extractor must NOT fire.",
+  "expected": {
+    "sender_id": "us-ssa",
+    "scam_verdict": "LIKELY_LEGITIMATE",
+    "scam_signals": [],
+    "notice_date": "2026-08-03",
+    "deadline": { "due_date": "2026-09-02", "basis": "COMPUTED_FROM_NOTICE_DATE" },
+    "other_deadlines": [
+      { "due_date": "2026-10-07", "basis": "COMPUTED_FROM_NOTICE_DATE" }
+    ],
+    "amount_due": "3180.00",
+    "identifiers": [
+      { "kind": "CASE_NUMBER", "raw_text": "987-65-4321A" }
+    ],
+    "phones": ["+18007721213", "+18003250778"],
+    "urls": [],
+    "evidence_items_min": 0,
+    "must_contain": [
+      "We paid you $3,180.00 more than you were due",
+      "within 30 days of the date of this notice",
+      "within 60 days of the date you receive this notice",
+      "We assume you received this notice 5 days after the date on it",
+      "Claim number: 987-65-4321A"
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "fixture_id": "utility_shutoff",
+  "description": "Utility final disconnection notice with explicit shutoff date and past due amount. 'disconnection' language must NOT fire the threat-language scam rule.",
+  "expected": {
+    "sender_id": "us-comed",
+    "scam_verdict": "LIKELY_LEGITIMATE",
+    "scam_signals": [],
+    "notice_date": "2026-08-18",
+    "deadline": { "due_date": "2026-09-02", "basis": "EXPLICIT_DATE" },
+    "other_deadlines": [],
+    "amount_due": "412.87",
+    "identifiers": [
+      { "kind": "ACCOUNT_NUMBER", "raw_text": "0771034522" }
+    ],
+    "phones": ["+18003347661"],
+    "urls": ["comed.com"],
+    "evidence_items_min": 0,
+    "must_contain": [
+      "FINAL DISCONNECTION NOTICE",
+      "on or after September 2, 2026",
+      "past due balance of $412.87",
+      "Account number: 0771034522",
+      "1-800-334-7661"
+    ]
+  }
+}

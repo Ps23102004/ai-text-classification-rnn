@@ -1,0 +1,26 @@
+{
+  "fixture_id": "collections_midland",
+  "description": "Debt collection validation notice: bare top-of-page date is the notice date; 30-day dispute window anchored to receipt is computed from the notice date (earliest safe start).",
+  "expected": {
+    "sender_id": "us-midland-credit",
+    "scam_verdict": "LIKELY_LEGITIMATE",
+    "scam_signals": [],
+    "notice_date": "2026-08-08",
+    "deadline": { "due_date": "2026-09-07", "basis": "COMPUTED_FROM_NOTICE_DATE" },
+    "other_deadlines": [],
+    "amount_due": "1247.63",
+    "identifiers": [
+      { "kind": "ACCOUNT_NUMBER", "raw_text": "8552013377" }
+    ],
+    "phones": ["+18002962657"],
+    "urls": ["midlandcredit.com"],
+    "evidence_items_min": 0,
+    "must_contain": [
+      "August 8, 2026",
+      "within 30 days after receiving this notice",
+      "Current balance: $1,247.63",
+      "Reference number: 8552013377",
+      "This communication is from a debt collector."
+    ]
+  }
+}

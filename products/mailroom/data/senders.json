@@ -1,0 +1,1428 @@
+{
+  "schema_version": 1,
+  "comment": "Bundled sender registry. Seeded by the architect with the six senders the test fixtures reference; module M2 extends this file to 30-60 real US senders using the exact same schema (see SPEC.md section M2). Entries here may gain values but existing ids and values must not be removed or renamed.",
+  "senders": [
+    {
+      "id": "us-irs",
+      "display_name": "Internal Revenue Service",
+      "agency_kind": "FEDERAL",
+      "aliases": [
+        "IRS",
+        "Internal Revenue Service",
+        "Department of the Treasury"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\binternal revenue service\\b",
+        "(?i)\\bdepartment of the treasury\\b"
+      ],
+      "official_domains": [
+        "irs.gov",
+        "treasury.gov"
+      ],
+      "official_return_zips": [
+        "45280",
+        "45999",
+        "64999",
+        "73301",
+        "84201",
+        "19255",
+        "93888",
+        "39901"
+      ],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD"
+      ],
+      "known_notice_codes": [
+        "CP2000",
+        "CP2501",
+        "CP14",
+        "CP501",
+        "CP503",
+        "CP504",
+        "CP90",
+        "CP12",
+        "CP49",
+        "LT11",
+        "LTR 3219"
+      ],
+      "phone_numbers": [
+        "+18008291040",
+        "+18008298310",
+        "+18008290922",
+        "+18008291954"
+      ]
+    },
+    {
+      "id": "us-ssa",
+      "display_name": "Social Security Administration",
+      "agency_kind": "FEDERAL",
+      "aliases": [
+        "SSA",
+        "Social Security Administration",
+        "Social Security"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bsocial security administration\\b"
+      ],
+      "official_domains": [
+        "ssa.gov",
+        "socialsecurity.gov"
+      ],
+      "official_return_zips": [
+        "21241",
+        "21235",
+        "18767",
+        "21290"
+      ],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18007721213",
+        "+18003250778"
+      ]
+    },
+    {
+      "id": "us-uscis",
+      "display_name": "U.S. Citizenship and Immigration Services",
+      "agency_kind": "FEDERAL",
+      "aliases": [
+        "USCIS",
+        "Citizenship and Immigration Services",
+        "Department of Homeland Security"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bcitizenship and immigration services\\b",
+        "(?i)\\bdepartment of homeland security\\b"
+      ],
+      "official_domains": [
+        "uscis.gov",
+        "dhs.gov",
+        "uscis.dhs.gov"
+      ],
+      "official_return_zips": [
+        "64064",
+        "64002",
+        "20529",
+        "60680",
+        "75185",
+        "68501"
+      ],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "CREDIT_CARD"
+      ],
+      "known_notice_codes": [
+        "I-797",
+        "I-797C",
+        "I-797E"
+      ],
+      "phone_numbers": [
+        "+18003755283",
+        "+18007671833"
+      ]
+    },
+    {
+      "id": "us-oh-medicaid",
+      "display_name": "Ohio Department of Medicaid",
+      "agency_kind": "STATE",
+      "aliases": [
+        "Ohio Medicaid",
+        "Ohio Department of Medicaid",
+        "ODM"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bohio department of medicaid\\b"
+      ],
+      "official_domains": [
+        "medicaid.ohio.gov",
+        "benefits.ohio.gov",
+        "ohio.gov"
+      ],
+      "official_return_zips": [
+        "43218",
+        "43216",
+        "43215"
+      ],
+      "accepted_payment_methods": [],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18003248680",
+        "+18666353748"
+      ]
+    },
+    {
+      "id": "us-midland-credit",
+      "display_name": "Midland Credit Management, Inc.",
+      "agency_kind": "COLLECTIONS",
+      "aliases": [
+        "Midland Credit Management",
+        "Midland Credit",
+        "MCM"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bmidland credit management\\b"
+      ],
+      "official_domains": [
+        "midlandcredit.com",
+        "midlandcreditonline.com"
+      ],
+      "official_return_zips": [
+        "90030",
+        "92123",
+        "48090"
+      ],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18002962657"
+      ]
+    },
+    {
+      "id": "us-comed",
+      "display_name": "Commonwealth Edison Company",
+      "agency_kind": "UTILITY",
+      "aliases": [
+        "ComEd",
+        "Commonwealth Edison"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bcommonwealth edison\\b",
+        "(?i)\\bcomed\\b"
+      ],
+      "official_domains": [
+        "comed.com",
+        "exeloncorp.com"
+      ],
+      "official_return_zips": [
+        "60197",
+        "60668",
+        "60141"
+      ],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD",
+        "CASH"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18003347661"
+      ]
+    },
+    {
+      "id": "us-cms",
+      "display_name": "Centers for Medicare & Medicaid Services",
+      "agency_kind": "FEDERAL",
+      "aliases": [
+        "CMS",
+        "Centers for Medicare & Medicaid Services",
+        "Centers for Medicare and Medicaid Services",
+        "Medicare"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bcenters for medicare\\b",
+        "(?i)\\bmedicare program\\b",
+        "(?i)\\bmedicare premium bill\\b"
+      ],
+      "official_domains": [
+        "cms.gov",
+        "medicare.gov",
+        "medicaid.gov",
+        "healthcare.gov",
+        "mymedicare.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18006334227",
+        "+18774862048"
+      ]
+    },
+    {
+      "id": "us-va",
+      "display_name": "U.S. Department of Veterans Affairs",
+      "agency_kind": "FEDERAL",
+      "aliases": [
+        "Department of Veterans Affairs",
+        "Veterans Affairs",
+        "Veterans Benefits Administration",
+        "Veterans Health Administration"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bdepartment of veterans affairs\\b",
+        "(?i)\\bveterans benefits administration\\b",
+        "(?i)\\bveterans health administration\\b"
+      ],
+      "official_domains": [
+        "va.gov",
+        "benefits.va.gov",
+        "ebenefits.va.gov",
+        "pay.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18008271000",
+        "+18772228387"
+      ]
+    },
+    {
+      "id": "us-usps",
+      "display_name": "United States Postal Service",
+      "agency_kind": "FEDERAL",
+      "aliases": [
+        "USPS",
+        "United States Postal Service",
+        "Postal Service",
+        "Postal Inspection Service"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bunited states postal service\\b",
+        "(?i)\\bpostal inspection service\\b"
+      ],
+      "official_domains": [
+        "usps.com",
+        "uspis.gov",
+        "usps.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD",
+        "CASH"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18002758777",
+        "+18778768455"
+      ]
+    },
+    {
+      "id": "us-ed-fsa",
+      "display_name": "U.S. Department of Education (Federal Student Aid)",
+      "agency_kind": "FEDERAL",
+      "aliases": [
+        "Federal Student Aid",
+        "U.S. Department of Education",
+        "FSA",
+        "Default Resolution Group"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bu\\.?s\\.? department of education\\b",
+        "(?i)\\bunited states department of education\\b",
+        "(?i)\\bfederal student aid\\b",
+        "(?i)\\bdefault resolution group\\b"
+      ],
+      "official_domains": [
+        "ed.gov",
+        "studentaid.gov",
+        "fsapartners.ed.gov",
+        "myeddebt.ed.gov",
+        "nslds.ed.gov",
+        "studentloans.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18004333243",
+        "+18006213115"
+      ]
+    },
+    {
+      "id": "us-ftc",
+      "display_name": "Federal Trade Commission",
+      "agency_kind": "FEDERAL",
+      "aliases": [
+        "FTC",
+        "Federal Trade Commission"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bfederal trade commission\\b"
+      ],
+      "official_domains": [
+        "ftc.gov",
+        "reportfraud.ftc.gov",
+        "consumer.ftc.gov",
+        "identitytheft.gov",
+        "donotcall.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18773824357"
+      ]
+    },
+    {
+      "id": "us-cbp",
+      "display_name": "U.S. Customs and Border Protection",
+      "agency_kind": "FEDERAL",
+      "aliases": [
+        "Customs and Border Protection",
+        "CBP"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bcustoms and border protection\\b"
+      ],
+      "official_domains": [
+        "cbp.gov",
+        "help.cbp.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "CREDIT_CARD"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18772275511"
+      ]
+    },
+    {
+      "id": "us-eoir",
+      "display_name": "Executive Office for Immigration Review",
+      "agency_kind": "COURT",
+      "aliases": [
+        "EOIR",
+        "Executive Office for Immigration Review",
+        "Immigration Court"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bexecutive office for immigration review\\b",
+        "(?i)\\bimmigration court\\b"
+      ],
+      "official_domains": [
+        "justice.gov",
+        "eoir.justice.gov",
+        "acis.eoir.justice.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18008987180"
+      ]
+    },
+    {
+      "id": "us-ca-dhcs",
+      "display_name": "California Department of Health Care Services",
+      "agency_kind": "STATE",
+      "aliases": [
+        "DHCS",
+        "Department of Health Care Services",
+        "Medi-Cal"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bdepartment of health care services\\b",
+        "(?i)\\bmedi-cal\\b"
+      ],
+      "official_domains": [
+        "dhcs.ca.gov",
+        "medi-cal.ca.gov",
+        "benefitscal.com",
+        "coveredca.com",
+        "ca.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18005415555"
+      ]
+    },
+    {
+      "id": "us-tx-hhsc",
+      "display_name": "Texas Health and Human Services Commission",
+      "agency_kind": "STATE",
+      "aliases": [
+        "HHSC",
+        "Texas Health and Human Services",
+        "Your Texas Benefits"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\btexas health and human services\\b",
+        "(?i)\\byour texas benefits\\b"
+      ],
+      "official_domains": [
+        "hhs.texas.gov",
+        "yourtexasbenefits.com",
+        "texas.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18775417905"
+      ]
+    },
+    {
+      "id": "us-ny-doh",
+      "display_name": "New York State Department of Health",
+      "agency_kind": "STATE",
+      "aliases": [
+        "NYS Department of Health",
+        "New York State Department of Health",
+        "NY State of Health"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bnew york state department of health\\b",
+        "(?i)\\bny state of health\\b"
+      ],
+      "official_domains": [
+        "health.ny.gov",
+        "nystateofhealth.ny.gov",
+        "otda.ny.gov",
+        "ny.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-fl-dcf",
+      "display_name": "Florida Department of Children and Families",
+      "agency_kind": "STATE",
+      "aliases": [
+        "Department of Children and Families",
+        "ACCESS Florida",
+        "DCF"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bflorida department of children and families\\b",
+        "(?i)\\baccess florida\\b"
+      ],
+      "official_domains": [
+        "myflfamilies.com",
+        "myflorida.com",
+        "ahca.myflorida.com",
+        "dcf.state.fl.us"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-il-hfs",
+      "display_name": "Illinois Department of Healthcare and Family Services",
+      "agency_kind": "STATE",
+      "aliases": [
+        "HFS",
+        "Healthcare and Family Services",
+        "Illinois Medicaid"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\billinois department of healthcare and family services\\b",
+        "(?i)\\bhealthcare and family services\\b"
+      ],
+      "official_domains": [
+        "hfs.illinois.gov",
+        "abe.illinois.gov",
+        "dhs.state.il.us",
+        "illinois.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-pa-dhs",
+      "display_name": "Pennsylvania Department of Human Services",
+      "agency_kind": "STATE",
+      "aliases": [
+        "Pennsylvania Department of Human Services",
+        "COMPASS"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bpennsylvania department of human services\\b"
+      ],
+      "official_domains": [
+        "dhs.pa.gov",
+        "compass.state.pa.us",
+        "pa.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-ga-dch",
+      "display_name": "Georgia Department of Community Health",
+      "agency_kind": "STATE",
+      "aliases": [
+        "Georgia Department of Community Health",
+        "Georgia Medicaid"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bgeorgia department of community health\\b",
+        "(?i)\\bgeorgia medicaid\\b"
+      ],
+      "official_domains": [
+        "dch.georgia.gov",
+        "medicaid.georgia.gov",
+        "gateway.ga.gov",
+        "georgia.gov",
+        "ga.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-nc-dhhs",
+      "display_name": "North Carolina Department of Health and Human Services",
+      "agency_kind": "STATE",
+      "aliases": [
+        "NC DHHS",
+        "North Carolina Medicaid",
+        "NC Medicaid"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bnorth carolina department of health and human services\\b",
+        "(?i)\\bnc medicaid\\b"
+      ],
+      "official_domains": [
+        "ncdhhs.gov",
+        "medicaid.ncdhhs.gov",
+        "epass.nc.gov",
+        "nc.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-mi-mdhhs",
+      "display_name": "Michigan Department of Health and Human Services",
+      "agency_kind": "STATE",
+      "aliases": [
+        "MDHHS",
+        "Michigan Department of Health and Human Services",
+        "MI Bridges"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bmichigan department of health and human services\\b",
+        "(?i)\\bmi bridges\\b"
+      ],
+      "official_domains": [
+        "michigan.gov",
+        "newmibridges.michigan.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-ca-dmv",
+      "display_name": "California Department of Motor Vehicles",
+      "agency_kind": "STATE",
+      "aliases": [
+        "California DMV",
+        "Department of Motor Vehicles"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bcalifornia department of motor vehicles\\b",
+        "(?i)\\bcalifornia dmv\\b"
+      ],
+      "official_domains": [
+        "dmv.ca.gov",
+        "ca.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD",
+        "CASH"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18007770133"
+      ]
+    },
+    {
+      "id": "us-ny-dmv",
+      "display_name": "New York State Department of Motor Vehicles",
+      "agency_kind": "STATE",
+      "aliases": [
+        "NYS DMV",
+        "New York State DMV"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bnew york state department of motor vehicles\\b",
+        "(?i)\\bnys dmv\\b"
+      ],
+      "official_domains": [
+        "dmv.ny.gov",
+        "ny.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD",
+        "CASH"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-oh-bmv",
+      "display_name": "Ohio Bureau of Motor Vehicles",
+      "agency_kind": "STATE",
+      "aliases": [
+        "Ohio BMV",
+        "Bureau of Motor Vehicles"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bohio bureau of motor vehicles\\b",
+        "(?i)\\bohio bmv\\b"
+      ],
+      "official_domains": [
+        "bmv.ohio.gov",
+        "ohio.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD",
+        "CASH"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-cook-county-court",
+      "display_name": "Clerk of the Circuit Court of Cook County",
+      "agency_kind": "COURT",
+      "aliases": [
+        "Clerk of the Circuit Court of Cook County",
+        "Cook County Circuit Court"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bcircuit court of cook county\\b"
+      ],
+      "official_domains": [
+        "cookcountyclerkofcourt.org",
+        "cookcountycourt.org",
+        "cookcountyil.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "CREDIT_CARD"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-ny-courts",
+      "display_name": "New York State Unified Court System",
+      "agency_kind": "COURT",
+      "aliases": [
+        "New York State Unified Court System",
+        "NYS Unified Court System"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bunified court system\\b",
+        "(?i)\\bnew york state courts\\b"
+      ],
+      "official_domains": [
+        "nycourts.gov",
+        "ny.gov"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "CREDIT_CARD"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-portfolio-recovery",
+      "display_name": "Portfolio Recovery Associates, LLC",
+      "agency_kind": "COLLECTIONS",
+      "aliases": [
+        "Portfolio Recovery Associates",
+        "Portfolio Recovery",
+        "PRA Group"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bportfolio recovery associates\\b",
+        "(?i)\\bpra group\\b"
+      ],
+      "official_domains": [
+        "portfoliorecovery.com",
+        "pragroup.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-lvnv-resurgent",
+      "display_name": "Resurgent Capital Services, L.P. (LVNV Funding)",
+      "agency_kind": "COLLECTIONS",
+      "aliases": [
+        "Resurgent Capital Services",
+        "LVNV Funding",
+        "Resurgent"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bresurgent capital services\\b",
+        "(?i)\\blvnv funding\\b"
+      ],
+      "official_domains": [
+        "resurgent.com",
+        "lvnvfunding.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-transworld",
+      "display_name": "Transworld Systems Inc.",
+      "agency_kind": "COLLECTIONS",
+      "aliases": [
+        "Transworld Systems",
+        "TSI"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\btransworld systems\\b"
+      ],
+      "official_domains": [
+        "tsico.com",
+        "transworldsystems.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-ic-system",
+      "display_name": "IC System, Inc.",
+      "agency_kind": "COLLECTIONS",
+      "aliases": [
+        "IC System"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bic system\\b"
+      ],
+      "official_domains": [
+        "icsystem.com",
+        "payicsystem.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-convergent",
+      "display_name": "Convergent Outsourcing, Inc.",
+      "agency_kind": "COLLECTIONS",
+      "aliases": [
+        "Convergent Outsourcing",
+        "Convergent"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bconvergent outsourcing\\b"
+      ],
+      "official_domains": [
+        "convergentusa.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-radius-global",
+      "display_name": "Radius Global Solutions LLC",
+      "agency_kind": "COLLECTIONS",
+      "aliases": [
+        "Radius Global Solutions",
+        "Radius Global"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bradius global solutions\\b"
+      ],
+      "official_domains": [
+        "radiusglobal.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-cbe-group",
+      "display_name": "The CBE Group, Inc.",
+      "agency_kind": "COLLECTIONS",
+      "aliases": [
+        "CBE Group",
+        "CBE"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bcbe group\\b"
+      ],
+      "official_domains": [
+        "cbecompanies.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-pge",
+      "display_name": "Pacific Gas and Electric Company",
+      "agency_kind": "UTILITY",
+      "aliases": [
+        "PG&E",
+        "Pacific Gas and Electric"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bpacific gas and electric\\b",
+        "(?i)\\bpg&e\\b"
+      ],
+      "official_domains": [
+        "pge.com",
+        "pgecorp.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD",
+        "CASH"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18007435000"
+      ]
+    },
+    {
+      "id": "us-coned",
+      "display_name": "Consolidated Edison Company of New York, Inc.",
+      "agency_kind": "UTILITY",
+      "aliases": [
+        "Con Edison",
+        "ConEd",
+        "Consolidated Edison"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bconsolidated edison\\b",
+        "(?i)\\bcon edison\\b"
+      ],
+      "official_domains": [
+        "coned.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD",
+        "CASH"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18007526633"
+      ]
+    },
+    {
+      "id": "us-duke-energy",
+      "display_name": "Duke Energy Corporation",
+      "agency_kind": "UTILITY",
+      "aliases": [
+        "Duke Energy"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bduke energy\\b"
+      ],
+      "official_domains": [
+        "duke-energy.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD",
+        "CASH"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18007779898",
+        "+18005212232"
+      ]
+    },
+    {
+      "id": "us-national-grid",
+      "display_name": "National Grid USA",
+      "agency_kind": "UTILITY",
+      "aliases": [
+        "National Grid"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bnational grid\\b"
+      ],
+      "official_domains": [
+        "nationalgridus.com",
+        "nationalgrid.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD",
+        "CASH"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    },
+    {
+      "id": "us-georgia-power",
+      "display_name": "Georgia Power Company",
+      "agency_kind": "UTILITY",
+      "aliases": [
+        "Georgia Power"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bgeorgia power\\b"
+      ],
+      "official_domains": [
+        "georgiapower.com",
+        "southerncompany.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD",
+        "CASH"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18886605890"
+      ]
+    },
+    {
+      "id": "us-dte",
+      "display_name": "DTE Energy Company",
+      "agency_kind": "UTILITY",
+      "aliases": [
+        "DTE Energy",
+        "DTE"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bdte energy\\b"
+      ],
+      "official_domains": [
+        "dteenergy.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD",
+        "CASH"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18004774747"
+      ]
+    },
+    {
+      "id": "us-xcel",
+      "display_name": "Xcel Energy Inc.",
+      "agency_kind": "UTILITY",
+      "aliases": [
+        "Xcel Energy",
+        "Xcel"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bxcel energy\\b"
+      ],
+      "official_domains": [
+        "xcelenergy.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD",
+        "CASH"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18008954999"
+      ]
+    },
+    {
+      "id": "us-sce",
+      "display_name": "Southern California Edison Company",
+      "agency_kind": "UTILITY",
+      "aliases": [
+        "Southern California Edison",
+        "SCE"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bsouthern california edison\\b"
+      ],
+      "official_domains": [
+        "sce.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD",
+        "CASH"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18006554555"
+      ]
+    },
+    {
+      "id": "us-socalgas",
+      "display_name": "Southern California Gas Company",
+      "agency_kind": "UTILITY",
+      "aliases": [
+        "SoCalGas",
+        "Southern California Gas"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bsouthern california gas\\b",
+        "(?i)\\bsocalgas\\b"
+      ],
+      "official_domains": [
+        "socalgas.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD",
+        "CASH"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18772380092"
+      ]
+    },
+    {
+      "id": "us-fpl",
+      "display_name": "Florida Power & Light Company",
+      "agency_kind": "UTILITY",
+      "aliases": [
+        "Florida Power & Light",
+        "FPL"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bflorida power\\b",
+        "(?i)\\bfpl\\b"
+      ],
+      "official_domains": [
+        "fpl.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD",
+        "CASH"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18002263545"
+      ]
+    },
+    {
+      "id": "us-consumers-energy",
+      "display_name": "Consumers Energy Company",
+      "agency_kind": "UTILITY",
+      "aliases": [
+        "Consumers Energy"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bconsumers energy\\b"
+      ],
+      "official_domains": [
+        "consumersenergy.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT",
+        "CREDIT_CARD",
+        "DEBIT_CARD",
+        "CASH"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18004775050"
+      ]
+    },
+    {
+      "id": "us-nelnet",
+      "display_name": "Nelnet, Inc.",
+      "agency_kind": "OTHER",
+      "aliases": [
+        "Nelnet"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bnelnet\\b"
+      ],
+      "official_domains": [
+        "nelnet.com",
+        "nelnetloanservicing.com",
+        "mynelnet.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18884864722"
+      ]
+    },
+    {
+      "id": "us-mohela",
+      "display_name": "MOHELA (Higher Education Loan Authority of the State of Missouri)",
+      "agency_kind": "OTHER",
+      "aliases": [
+        "MOHELA"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bmohela\\b"
+      ],
+      "official_domains": [
+        "mohela.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18888664352"
+      ]
+    },
+    {
+      "id": "us-aidvantage",
+      "display_name": "Aidvantage",
+      "agency_kind": "OTHER",
+      "aliases": [
+        "Aidvantage"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\baidvantage\\b"
+      ],
+      "official_domains": [
+        "aidvantage.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": [
+        "+18007221300"
+      ]
+    },
+    {
+      "id": "us-edfinancial",
+      "display_name": "Edfinancial Services, LLC",
+      "agency_kind": "OTHER",
+      "aliases": [
+        "Edfinancial Services",
+        "Edfinancial"
+      ],
+      "letterhead_patterns": [
+        "(?i)\\bedfinancial\\b"
+      ],
+      "official_domains": [
+        "edfinancial.com"
+      ],
+      "official_return_zips": [],
+      "accepted_payment_methods": [
+        "CHECK",
+        "MONEY_ORDER",
+        "ONLINE_PORTAL",
+        "BANK_ACCOUNT"
+      ],
+      "known_notice_codes": [],
+      "phone_numbers": []
+    }
+  ],
+  "data_policy": "Field policy: every value here is a real, published fact or an empty list. Unknown facts are left empty on purpose. official_return_zips is the most dangerous field to guess: a wrong ZIP makes a genuine letter fire RETURN_ZIP_MISMATCH. An empty phone_numbers or official_return_zips list simply disables the matching scam rule for that sender. An INCOMPLETE list is the real hazard, and the engine, not this file, is what makes it safe: PHONE_MISMATCH, RETURN_ZIP_MISMATCH and NON_OFFICIAL_DOMAIN are registry-coverage rules, and mailroom.sender.scam caps them at UNVERIFIED -- a LIKELY_SCAM verdict always requires at least one content signal read off the letter itself (a gift-card or wire demand, a look-alike domain, a request for an SSN with bank details, a threat, or a payment channel the sender does not accept). An earlier version of this note claimed a registry gap could never produce LIKELY_SCAM; before that change, two gaps could and did."
+}
