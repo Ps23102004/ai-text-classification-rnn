@@ -1,0 +1,782 @@
+15 THINGS LEFT TO BUILD
+==============================================================================
+
+From 30 local-first AI product ideas, web-checked against what already exists
+and scored by three judges. 18 survived. Three are built (Mailroom, Exhibit A,
+Thousand Readers). These are the other 15, best first.
+
+Every one runs offline on a laptop with a small model (Gemma / Qwen / Llama
+2B-12B via Ollama). Scores are need / feasibility / portfolio / novelty, out
+of 10.
+
+QUICK LIST
+------------------------------------------------------------------------------
+ 1. Readpace             few-days    Rewrites only the subtitles that scroll past faster than you can read.
+ 2. Dosebook             1-2 weeks   Eleven pharmacy label photos in; one large-print chart and a duplicate-ingredient warning out.
+ 3. BillHound            1-2 weeks   Matches your itemized hospital bill against your EOB and finds what nobody adjudicated.
+ 4. Strata               1-2 weeks   why src/billing.py:210-224 — the real story of why those exact lines exist.
+ 5. Plainsight           1-2 weeks   Simplifies only the hard sentences, and proves it changed no numbers or negations.
+ 6. Redaction QA         weekend     Proves whether a redacted PDF is actually redacted, or still copy-pasteable.
+ 7. BlastRadius          1-2 weeks   Finding the leaked key is easy; this tells you how far it already spread.
+ 8. Listing Mill         1-2 weeks   Sorts 137 unsorted product photos into 41 listings and a valid upload CSV.
+ 9. Dossier              3+ weeks    Builds your residence and travel timeline, then audits it for the gaps forms reject.
+10. Cairn                few-days    Turns three hours of messy shell history into a runbook, including what failed.
+11. Price Memory         few-days    Walks into the retention call knowing the exact month they raised your price.
+12. Screenshot Harvest   few-days    Dissolves the screenshot pile into lists: wifi passwords, wishlists, confirmation numbers.
+13. Settled              few-days    Chases unpaid invoices only when your bank statement says they really have not paid.
+14. Restock              1-2 weeks   Decodes GV SHRD MZZ 8Z off your receipt and learns when you run out.
+15. Drift                1-2 weeks   The lab tracker that refuses to invent a trend your assay change actually caused.
+
+
+==============================================================================
+1. READPACE
+==============================================================================
+Rewrites only the subtitles that scroll past faster than you can read.
+
+Effort: few-days    Scores: need 5 / feasibility 9 / portfolio 7 / novelty 8
+
+THE PROBLEM
+Auto-generated and many official subtitle tracks run at 20-25 characters per
+second against a professional standard of 15-17, and split mid-clause across
+shot cuts. Language learners, slow readers and older viewers physically cannot
+finish a line before it vanishes, so they rewind constantly or give up.
+Professional subtitlers fix this by condensing text to a reading-speed budget
+— a taught, billable, slow manual craft that no consumer tool automates.
+
+WHAT YOU BUILD
+Point it at a file or a folder. A classical engine does the structural work
+first: per-cue chars-per-second against your target, cue merging and splitting
+at clause boundaries, minimum display duration, line-break balancing, and re-
+timing so no cue straddles a shot change. Only cues still over budget reach
+the model, with a hard character budget.
+
+MODEL
+Gemma 3 4B or Qwen3 4B. Each call is one cue under ~120 characters rewritten
+shorter under an explicit budget — the shortest, most constrained generation
+task there is, and the place small models match frontier models.
+
+WHY IT IS NOT ALREADY TAKEN
+The field splits cleanly and the gap between the halves is real. Subtitle Edit
+(the dominant free editor) has a sortable CPS column that flags cues over 17
+CPS but will not rewrite them, and a swarm of CPS calculators only measure.
+The entire LLM-subtitle open-source ecosystem — llm-subtrans,
+rockbenben/subtitle-translator, ai-subtitle-translator — is translation, not
+condensation.
+
+THE DEMO
+Split screen: the original caption still half-unread when it disappears, next
+to the fitted one that lands comfortably. Then the before/after CPS histogram
+for an entire film sliding under the threshold line, with the model rejection
+rate printed underneath.
+
+BIGGEST RISK
+Small models are genuinely bad at obeying exact character budgets and will
+overshoot repeatedly, pushing a large fraction of cues onto the dumb fallback
+compressor. This degrades rather than breaks the product, and the honest
+handling is the differentiator: budget-aware retry at a tighter target, a hard
+token cap on the decode, and publishing the rejection rate and mean...
+
+==============================================================================
+2. DOSEBOOK
+==============================================================================
+Eleven pharmacy label photos in; one large-print chart and a duplicate-
+ingredient warning out.
+
+Effort: 1-2 weeks    Scores: need 8 / feasibility 6 / portfolio 6 / novelty 6
+
+THE PROBLEM
+An adult child ends up managing a parent on eleven prescriptions from four
+prescribers and two pharmacies. The complete list exists only as eleven
+sticker labels, so nobody has one, and the hospital asks for it at every visit
+and gets a guess. The dangerous part is boring: brand and generic names hide
+the same active ingredient, so a Norco plus over-the-counter Tylenol plus a
+cold medicine can stack acetaminophen with nobody noticing.
+
+WHAT YOU BUILD
+Photograph each label; OCR plus constrained extraction produces one record per
+drug, and the sig string ("1 tab PO BID PRN pain") is parsed into a machine
+schedule. Every extracted field is shown beside the cropped label region for
+one-tap human confirmation, so the caregiver is the verification layer by
+design. Drug strings resolve against a bundled RxNorm extract to canonical
+active ingredients, and duplicate-ingredient detection plus daily-maximum...
+
+MODEL
+Gemma 3 4B, two ≤200-token structured extractions per label with grammar
+constraints. The model's known weakness — confidently wrong medical knowledge
+— is engineered out: it only reads text off a photo and never asserts a
+clinical fact.
+
+WHY IT IS NOT ALREADY TAKEN
+The reminder and tracker layer is saturated (Medisafe with its caregiver
+Medfriend, MyTherapy, CareMinder), and single-label reading exists
+commercially (Veryfi's prescription label OCR API, consumer med-scanner apps).
+Reconciliation and normalization are well covered in research and OSS (MedXN,
+jherskovic/MedRec, pillchecker-api). Printable charts exist only as blank
+static templates — the FDA ships a "What I'm Using" form precisely because the
+problem persists.
+
+THE DEMO
+Eleven photos in, one page out, wifi off, and a red flag reading: "Norco and
+Tylenol Extra Strength both contain acetaminophen. Combined scheduled daily
+total exceeds the label maximum.
+
+BIGGEST RISK
+Curved amber-bottle photos give drug-name OCR errors on exactly the field
+where hydroxyzine versus hydralazine matters, and RxNorm matching amplifies a
+one-character slip into a confidently wrong ingredient. Mitigation is
+structural, not statistical: never auto-accept a drug string, restrict
+matching to the RxNorm vocabulary with an edit-distance ceiling and always
+show the...
+
+==============================================================================
+3. BILLHOUND
+==============================================================================
+Matches your itemized hospital bill against your EOB and finds what nobody
+adjudicated.
+
+Effort: 1-2 weeks    Scores: need 8 / feasibility 6 / portfolio 8 / novelty 4
+
+THE PROBLEM
+An ER visit for a broken wrist produces a $6,200 itemized bill and an EOB
+saying you owe $1,900. Buried in it: an X-ray billed with 3 units against an
+NCCI unit cap of 2, a surgical tray billed separately from the procedure it
+bundles into, and a $340 line the insurer never adjudicated at all. Your
+options today are a billing office that stonewalls, or a cloud negotiation
+SaaS that takes 20-35% of savings and requires uploading documents full of
+diagnosis...
+
+WHAT YOU BUILD
+Ingest bill and EOB PDFs or phone photos; word boxes are column-clustered into
+candidate line-item tables classically, then the model normalizes one row at a
+time into typed JSON. A deterministic rules engine runs against bundled public
+CMS data — NCCI procedure-to-procedure bundling pairs, Medically Unlikely Edit
+unit caps, and PFS/OPPS benchmark rates — flagging unbundling, unit-cap
+violations, duplicates and charges far above the Medicare benchmark....
+
+MODEL
+3-4B with constrained decoding, ~200 tokens of context per call for a single
+table row. The model never reasons about medicine or billing law — every
+dollar claim comes from a CSV lookup and every citation from an NCCI/MUE row.
+
+WHY IT IS NOT ALREADY TAKEN
+The CMS-rules-engine half is table stakes now and claiming it as novel is
+simply false: BillAudit AI, OrbDoc Bill Analyzer, MediHelp, NilesAI, Bill
+Bodyguard and SolidAITech all ship CPT decode plus NCCI bundling plus MUE caps
+plus fee-schedule benchmarking plus a dispute-letter generator, and Goodbill,
+Resolve and CoPatient monetize a percentage of savings. Two things survive.
+First, true local-first: every named competitor is a web upload and several
+are lead-gen for...
+
+THE DEMO
+Airplane mode on stage, two PDFs dragged in, forty seconds later: "6 flagged
+lines, $1,840 in likely overcharges," each with a plain-English reason and a
+rule citation ("73110 billed 3 units; NCCI MUE cap is 2"), plus a ready-to-
+send appeal letter.
+
+BIGGEST RISK
+Two real hazards. Extraction accuracy on scanned itemized bills is nowhere
+near the "high 90s" the original pitch assumed, and one misread unit count
+produces a confidently wrong overcharge claim — mitigate by showing every
+flagged line next to its cropped source region and requiring confirmation
+before it enters the letter.
+
+==============================================================================
+4. STRATA
+==============================================================================
+why src/billing.py:210-224 — the real story of why those exact lines exist.
+
+Effort: 1-2 weeks    Scores: need 5 / feasibility 7 / portfolio 8 / novelty 7
+
+THE PROBLEM
+You find a six-line block that makes no sense: a hardcoded sleep(0.25), a
+retry count of 3 with no comment, an if user.id == 4173 special case. git
+blame gives you one commit, "fix bug", 2021, by someone who left. Getting the
+real story means hand-walking git log -L through two file renames and a repo-
+wide Prettier run.
+
+WHAT YOU BUILD
+strata index warms a per-commit cache overnight. Then why file:start-end walks
+true line provenance through renames, skips whitespace-only and format-only
+commits so a repo-wide reformat cannot hijack the blame chain, folds in PR
+bodies and review comments imported once via gh, and prints a narrative
+timeline. Classical detectors run alongside with no model involved: revert-
+then-restore cycles, commits reverted within N days, and churn hotspots.
+
+MODEL
+2-4B. One diff hunk plus one commit message in, one sentence out; the compose
+step sees sentences, never diffs.
+
+WHY IT IS NOT ALREADY TAKEN
+Nothing does this job. gitwhy is 100% local but reads Claude Code and Codex
+session transcripts off disk, so it only works for AI-written code going
+forward and never touches git history. gitlore summarizes commits repo-wide,
+not per line.
+
+THE DEMO
+Point it at the ugliest line in a famous open-source repo — publicly
+verifiable, no private data needed — and get back the revert, the incident,
+and the reviewer's comment saying the vendor never fixed it.
+
+BIGGEST RISK
+Output quality is hostage to commit-message quality, and most repos are full
+of "fix bug." The fix is to refuse to narrate: when a commit's message and
+diff carry no intent signal, print the raw facts and say so explicitly rather
+than generating confident mush. Score each repository up front on archaeology
+quality (PR-comment coverage, message length distribution, revert...
+
+==============================================================================
+5. PLAINSIGHT
+==============================================================================
+Simplifies only the hard sentences, and proves it changed no numbers or
+negations.
+
+Effort: 1-2 weeks    Scores: need 6 / feasibility 7 / portfolio 7 / novelty 6
+
+THE PROBLEM
+A community-college student with dyslexia has to read a 4,000-word insurance
+policy, a syllabus, and a dense chapter every week. Existing "simplify this
+page" tools rewrite the entire page in one shot, which is exactly when a small
+model quietly drops a "not", changes $1,200 to $1,000, or invents a clause —
+catastrophic on a document about money or medication. Meanwhile the genuinely
+useful accessibility features live in unrelated extensions that know...
+
+WHAT YOU BUILD
+On an explicit trigger, it scores every sentence classically and rewrites only
+the 10-25% above your chosen grade threshold. Then the load-bearing part: a
+verification gate extracts every number, unit, date, currency amount, proper
+noun and negation token from the original and requires each to survive; a
+failure gets one retry, then the original sentence stays, marked with a dotted
+underline meaning "too risky to simplify." Around it sits a pure-classical...
+
+MODEL
+3-4B. One sentence in, one shorter sentence out with an explicit length and
+grade budget — the easiest possible generation task and the one where a 4B
+matches a frontier model.
+
+WHY IT IS NOT ALREADY TAKEN
+Adjacent tools exist and should be named: Helperbird ships "Simplify Text" at
+a reading level you choose, Dyslexia Reader ships select-text AI
+simplification, and DistiLlama already pairs Readability.js extraction with a
+local LLM. The verification machinery exists only as research (HalluEntity,
+RefChecker, entity-preservation metrics) and is wired into nothing that ships.
+Two things are unoccupied: selective sentence-level triage, which is what
+makes a 4B viable both...
+
+THE DEMO
+Drag the grade slider from 14 to 6 on a wall of insurance legalese and watch
+it reflow live, with a green badge reading "0 facts changed — 37 numbers
+preserved" and two sentences left deliberately untouched and underlined
+because the gate could not prove them safe.
+
+BIGGEST RISK
+Latency. The original pitch's "score and rewrite every paragraph you scroll
+past, continuously" does not survive CPU-only inference — text mutating under
+the reader's eyes seconds after they have read it gets the extension
+uninstalled the same day.
+
+==============================================================================
+6. REDACTION QA
+==============================================================================
+Proves whether a redacted PDF is actually redacted, or still copy-pasteable.
+
+Effort: weekend    Scores: need 6 / feasibility 9 / portfolio 6 / novelty 5
+
+THE PROBLEM
+Law firms, federal courts and major newspapers have all published "redacted"
+PDFs where the black rectangles are drawn over live text — anyone can select
+all, copy, and read what was hidden. People draw boxes in Preview and believe
+they are finished. Every tool in this space produces redactions; nothing
+audits them, which is why the same failure keeps making news.
+
+WHAT YOU BUILD
+Point it at any redacted PDF — from Acrobat, from Presidio, from a court
+docket, from your own pipeline. It re-extracts the text layer beneath every
+black region, re-OCRs the rendered page, and checks for incremental-update
+history, embedded page thumbnails, XMP and document metadata, and attached
+original files, then emits a pass/fail report naming exactly what is
+recoverable and by which route. A second mode performs the burn itself:
+rasterize at...
+
+MODEL
+2-4B for line-granularity span tagging, which keeps it fast on CPU-only
+laptops. Deterministic detectors own the high-precision categories: Luhn-
+validated cards, ABA routing checksums, IBAN mod-97, contextually gated SSN
+patterns.
+
+WHY IT IS NOT ALREADY TAKEN
+The detect-and-burn pipeline is crowded and the original pitch's novelty claim
+was wrong on both halves. PII Blackout markets burn-in redaction with human
+review and verification; Local PDF Redactor is fully offline true redaction
+with built-in PII detection; Philterd Phileas is an open-source on-device PII
+engine with a shipping desktop app; Presidio is the standard. The clipboard-
+guard half is equally taken — PasteSecure, Privacy Guardrail (from DFKI), LLM
+Guard, Prompt...
+
+THE DEMO
+Open a real published court filing on screen, select all, copy, paste — the
+redacted name appears. Then the report: "3 of 14 redactions recoverable via
+text layer, 1 via embedded page thumbnail, 2 via a prior incremental save."
+
+BIGGEST RISK
+The verifier can only prove you destroyed what you decided to redact — it
+cannot prove the detector did not silently miss a name, which is exactly the
+recall the small model is weakest at. The mitigation is scoping the claim
+precisely: the report says "these 14 spans are unrecoverable by these five
+routes," never "this document is safe." Keep the model as a labelled recall...
+
+==============================================================================
+7. BLASTRADIUS
+==============================================================================
+Finding the leaked key is easy; this tells you how far it already spread.
+
+Effort: 1-2 weeks    Scores: need 4 / feasibility 8 / portfolio 8 / novelty 4
+
+THE PROBLEM
+"There is a secret in this file" is the easy half. The hard half is blast
+radius: is that blob still reachable from any ref, which tags and release
+branches contain it, was it ever pushed, does deleting it from main help at
+all, and what is the rotation order. And the one thing you absolutely cannot
+do to answer that is paste the candidate secret into a chatbot — that is the
+exfiltration event you were trying to prevent.
+
+WHAT YOU BUILD
+Detects candidates over the working tree and the full object graph, then
+computes reachability with pure git plumbing: every commit containing that
+blob, every branch and tag whose history reaches those commits, whether it is
+live or only dangling, whether it exists on a remote-tracking ref (meaning it
+is already public), first-introduced and last-seen dates, and the author. It
+ends with a rotation runbook — the provider-specific revoke command, the
+exact...
+
+MODEL
+2-4B, short-context classification with a strong structural prior — filename
+plus twenty lines distinguishes AKIAIOSFODNN7EXAMPLE in a docs snippet from a
+live key in config/prod.py. Output is a constrained enum so a tiny model
+cannot ramble.
+
+WHY IT IS NOT ALREADY TAKEN
+Be blunt about what does not survive. gitleaks and detect-secrets are already
+local-only, so "the only scanner that never sends your secrets anywhere" is
+not a claim. trufflehog's live credential verification solves false positives
+better than any classifier can — an LLM guessing whether a key is real is
+strictly worse than asking the provider — so LLM triage must be a supporting
+feature, not the headline.
+
+THE DEMO
+blastradius scan . prints "AWS key introduced 2023-04-11 by @jdoe, still
+reachable from main, tag v2.1, and 6 unmerged branches — removing it from main
+will not help," with npm audit reporting zero issues in the pane beside it.
+
+BIGGEST RISK
+It sits on top of gitleaks rather than replacing it, so the reachability half
+must carry the entire pitch — and the GitHub Action story is weak, since
+pulling a multi-gigabyte model into a runner on every PR is minutes of cold
+start and cache thrash. Ship it as a local CLI and pre-push hook, make the
+model strictly optional, and make sure the reachability report and rotation...
+
+==============================================================================
+8. LISTING MILL
+==============================================================================
+Sorts 137 unsorted product photos into 41 listings and a valid upload CSV.
+
+Effort: 1-2 weeks    Scores: need 7 / feasibility 5 / portfolio 6 / novelty 6
+
+THE PROBLEM
+A reseller photographs 40 items in an afternoon and loses the entire evening
+to the listing treadmill: a title under 140 characters that front-loads
+keywords, exactly 13 tags of at most 20 characters, a category, item
+specifics, and a description — forty times, in a browser form, after a full
+day of work. Generic AI writing tools make it worse, because they produce
+prose that violates the platform's field limits and has to be hand-trimmed
+anyway.
+
+WHAT YOU BUILD
+The magic trick has no model in it: photos of the same item are clustered
+before anything else runs, by perceptual hash plus EXIF timestamp proximity
+plus a CLIP embedding, with a drag-to-fix grid so mistakes cost two seconds.
+Then a per-item vision pass extracts concrete attributes including visible
+flaws — accurate condition disclosure is what prevents returns. Keyword
+vocabulary is mined from the seller's own sold-listings export by sold-rate
+lift, not...
+
+MODEL
+3-4B VLM for concrete visual attributes only — what colour, what material,
+what does the tag say — never for judgment; a 4B text model for the formulaic
+short-form composition where small models are indistinguishable from frontier
+ones.
+
+WHY IT IS NOT ALREADY TAKEN
+The claim that this combination is unavailable at any price is overstated:
+FlowLister does batch AI photo-to-listing at 24 photos per upload, and eBay's
+own Magical Bulk Listing generates drafts from uploaded photos. Vendoo, List
+Perfectly and Crosslist own crosslisting at $29-249/month. Two of the four
+pillars are genuinely unserved and they are the two that matter.
+
+THE DEMO
+137 photos dragged in, airplane mode visible in the menu bar, and the app
+sorts them into 41 item cards by itself. Minutes later: 41 complete listings
+with green character-count meters on every field, and a CSV that imports into
+the bulk uploader with zero validation errors.
+
+BIGGEST RISK
+This has the weakest local-first claim in the set: CPU image prefill on a 3B
+VLM is seconds to tens of seconds per shot, so a naive 200-photo batch is an
+all-day grind, and a hallucinated "wool" or a wrong brand becomes a return, a
+refund and a policy strike. Mitigations that actually change the numbers:
+cluster first and send only two shots per item, so it is 41 vision calls...
+
+==============================================================================
+9. DOSSIER
+==============================================================================
+Builds your residence and travel timeline, then audits it for the gaps forms
+reject.
+
+Effort: 3+ weeks    Scores: need 6 / feasibility 5 / portfolio 6 / novelty 7
+
+THE PROBLEM
+N-400 wants five years of continuous residence and every trip outside the
+country with exact dates; I-485 wants every address and employer since age 16
+with no gaps. The source material is a folder of phone photos, I-797 approval
+notices, old leases and W-2s. Six free physical-presence calculators exist and
+every single one makes you hand-transcribe your own trips first.
+
+WHAT YOU BUILD
+It skips the hardest input entirely: rather than OCR passport stamps, it
+imports the structured travel history you can download from CBP's own I-94
+site, then extracts the rest from your scans. Every fact carries provenance —
+source file, page, bounding box, confidence. An interval-algebra engine merges
+address and employment spans, detects gaps and overlaps, reconciles trips,
+counts physical-presence days and evaluates the continuous-residence tests
+as...
+
+MODEL
+4B for one-document classification and a handful of fields per page, all
+grammar-constrained and validated. Every eligibility test, date computation
+and gap detection is deterministic code — the model never decides anything
+legally consequential, and the app says so on screen.
+
+WHY IT IS NOT ALREADY TAKEN
+Three directions cover parts of this and none meet in the middle. Boundless,
+SimpleCitizen and Fillvisa make you retype into their web forms and upload
+your file. Docketwise, INSZoom and Imagility do OCR extraction, document
+linking and even gap review, but are firm-priced cloud tools not sold to
+individuals.
+
+THE DEMO
+A red banner: "Gap detected — 2017-06-14 to 2017-09-02 has no address on file.
+N-400 Part 4 requires an unbroken five-year residence history," with lease
+thumbnails on either side of the hole, then the filled PDF where clicking any
+field pops the cropped source.
+
+BIGGEST RISK
+The original design staked everything on passport-stamp OCR, which is the
+single hardest input in this entire set and which Tesseract and PaddleOCR will
+not read at usable accuracy — the fix is to not do it at all and import CBP's
+own downloadable travel record instead. The remaining risk is stakes: nobody
+should file a naturalization application from a GitHub tool, so...
+
+==============================================================================
+10. CAIRN
+==============================================================================
+Turns three hours of messy shell history into a runbook, including what
+failed.
+
+Effort: few-days    Scores: need 4 / feasibility 8 / portfolio 6 / novelty 5
+
+THE PROBLEM
+You just spent three hours SSH'd into a broken staging server. It works now,
+and your history holds 380 entries: 40 typos, three abandoned approaches, a
+dozen ls, and the four commands that actually mattered. The runbook never gets
+written, so the next person — often you, in four months — starts from zero.
+
+WHAT YOU BUILD
+It reads the shell history Atuin already captures rather than rebuilding the
+capture layer, sessionizes it by idle gaps and cwd/ssh boundaries, then does
+the part everyone skips: aggressive classical pruning. Retry chains where a
+command failed and then succeeded with a small edit collapse to the success,
+with the failure retained as a gotcha; runs of failures followed by an
+unrelated approach are marked as dead-end branches; pure navigation is
+dropped;...
+
+MODEL
+2-4B. By the time the model runs, the input is a short structured list with
+exit codes — it labels and groups, it does not reason about systems.
+
+WHY IT IS NOT ALREADY TAKEN
+arsyadal/runbook-ai is a Rust MVP with this exact thesis including the failed-
+attempts section — but at one star, zero forks and unpublished to crates.io,
+it is corroboration that a developer reached the same idea and did not finish,
+not competition. Atuin is the real threat and should be treated as
+infrastructure rather than a rival: it already owns the SQLite history schema
+with exit codes and cwd, already ships Atuin Desktop runbooks with an AI
+assistant, and could add...
+
+THE DEMO
+A real debugging session distilled to a publishable runbook whose best line
+is: "Things that did not work: restarting the service alone — the unit file
+was stale and required systemctl daemon-reload first."
+
+BIGGEST RISK
+The deliverable drifts toward executable code, which is the punished category
+— deciding which literals become variables and writing a set -euo pipefail
+script that actually re-runs correctly is where a 4B produces plausible-but-
+broken output, and a bad replay is a second outage. Mitigation: default the
+output to documentation, make the executable script opt-in and always...
+
+==============================================================================
+11. PRICE MEMORY
+==============================================================================
+Walks into the retention call knowing the exact month they raised your price.
+
+Effort: few-days    Scores: need 6 / feasibility 8 / portfolio 5 / novelty 4
+
+THE PROBLEM
+Two of your subscriptions went from $9.99 to $16.99 behind a "we're updating
+our terms" email nobody opened. When you finally call to cancel, the retention
+agent offers you a discount and you have no idea what you used to pay or when
+it changed, so you accept whatever they say. Auditing this properly means
+scrolling five years of email, which is why nobody ever does it, which is why
+the leak keeps running.
+
+WHAT YOU BUILD
+It runs over a local mail archive, extracts merchant/date/amount triples from
+receipt-shaped mail, and does multi-year changepoint detection on each
+merchant's amount series — real time-series archaeology across a decade of
+receipts, not heuristics over recent mail. The output is deliberately not a
+subscription list. It is a per-service negotiating dossier: your full price
+timeline charted, the exact month each increase landed, the cumulative extra
+you...
+
+MODEL
+2-4B for short string classification and merchant normalization only. It never
+sees arithmetic — every claim about a price change comes from statistics on
+structured data, so it cannot fabricate a number.
+
+WHY IT IS NOT ALREADY TAKEN
+Be blunt: subscription discovery is a dead category and three of the four
+originally claimed differentiators are already shipped as free products. Gmail
+Subscription Price Watcher scans billing mail locally in the browser for price
+changes; CentryAI assigns each subscription a Zombie Score from usage
+patterns; Track-Subs, CostLoop, SubScan and SubTracker all do email-receipt
+scanning with no bank connection, marketed on exactly these privacy grounds.
+What is not built...
+
+THE DEMO
+A per-service price chart with a labeled step in March 2023 and the line: "You
+have paid $312 more than your original rate. Quote these dates when they offer
+you a discount."
+
+BIGGEST RISK
+The blocker is ingestion friction, not AI. Rocket Money is one bank login and
+a tap; asking a non-technical person to point a tool at a Thunderbird store or
+configure an app password is a wall they will not climb for a privacy argument
+they only half feel.
+
+==============================================================================
+12. SCREENSHOT HARVEST
+==============================================================================
+Dissolves the screenshot pile into lists: wifi passwords, wishlists,
+confirmation numbers.
+
+Effort: few-days    Scores: need 4 / feasibility 8 / portfolio 5 / novelty 3
+
+THE PROBLEM
+A phone holds thousands of screenshots and every one was taken as a to-do: buy
+this jacket, the wifi is Bramble2024, level 3 row 42, my confirmation number,
+the error to show IT. In the grid they all look identical, none are searchable
+unless you already remember the exact words, and about 85% went dead within a
+day. So a person keeps 11 GB of garbage AND loses the six things that
+mattered.
+
+WHAT YOU BUILD
+Reframed away from "organizer," which is a saturated free-app category. This
+one dissolves screenshots into typed destination lists: wifi credentials to a
+file, purchase intents to a shopping list, receipts to CSV, parking spots and
+addresses to map pins, confirmation numbers to a searchable table. A
+deterministic liveness engine — never the model — decides what is dead: the
+flight date passed, the promo expired, an OTP is inherently single-use, a
+later...
+
+MODEL
+2B text model over ≤300 tokens of OCR output, mapping to one of 15 labels plus
+three or four slots, with 8-10 few-shot examples per bucket cached in the
+prompt prefix. No vision model involved at all.
+
+WHY IT IS NOT ALREADY TAKEN
+This is the weakest novelty in the whole set and should be treated as such.
+Screenshot Cleanup AI already classifies into 60+ subcategories including
+receipts, orders and travel bookings; AI Screenshot Organizer buckets into
+bills, tickets and shopping on-device; Mirowl and PixelShot do local OCR
+search; Tidy, Swipe2Wipe and Mark handle deletion; cpbotha/ai-screenshot-namer
+and pneelamr/ai-file-organizer cover the OSS side. Two slivers survive: the
+deterministic liveness...
+
+THE DEMO
+You run it, go to bed, and wake up to: "3,412 screenshots → 2,847 dead (11.3
+GB recoverable) → 565 alive: 38 things you meant to buy ($2,190 of wishlist),
+12 wifi passwords, 9 parking spots, 7 confirmation numbers." Then it hands you
+a shopping list you never knew you had written.
+
+BIGGEST RISK
+The hoard is on the phone and this is a desktop app, so step zero is a camera-
+roll sync for a problem nobody was losing sleep over — and competitor copy
+shows people would rather buy more cloud storage than triage. Mitigations: the
+LAN upload page with QR pairing so the phone is just a scanner, and leading
+the pitch with harvesting (things you gain) rather than cleanup (a...
+
+==============================================================================
+13. SETTLED
+==============================================================================
+Chases unpaid invoices only when your bank statement says they really have not
+paid.
+
+Effort: few-days    Scores: need 6 / feasibility 7 / portfolio 5 / novelty 4
+
+THE PROBLEM
+Freelancers carry thousands in receivables they have stopped chasing, because
+chasing requires knowing which invoices are actually unpaid, remembering how
+long each has been outstanding, and writing an uncomfortable email at 11pm.
+Invoicing tools nag on a fixed cadence because they genuinely do not know
+whether the deposit landed — so they nag people who already paid, which is
+worse than not nagging.
+
+WHAT YOU BUILD
+Import your sent invoices and a bank or card CSV. Deposits are matched to
+invoices by a scored assignment matcher over amount tolerance, date window and
+client-name similarity, producing a real aging report in SQL. Dunning tone
+then escalates strictly by verified-unpaid status and aging bucket: a gentle
+nudge at 31 days, a firm one citing the contract's late-fee clause at 61, a
+final notice at 90 — always in the user's voice, always in a review queue,...
+
+MODEL
+3-4B for one-document extraction and short templated email prose — the place
+small models are strongest. All matching, aging, tolerance and money math is
+classical code, so the model never touches a number that matters.
+
+WHY IT IS NOT ALREADY TAKEN
+The bookkeeping half of the original pitch is dead and should be cut entirely:
+SparkReceipt, Keeper, Dext, Hurdlr and Receiptor AI already do receipt
+extraction and Schedule C export, Keeper already smart-matches receipt images
+to bank transactions, and beancount plus smart_importer already ships the
+learned-lookup-then-model categorization cascade with write-back. The one
+genuinely novel idea in the pitch was buried at the bottom: dunning tone
+driven by bank-verified...
+
+THE DEMO
+One card: "7 invoices totalling $8,940 unpaid, verified against your deposits
+— 3 are 90+ days overdue. Drafts ready." The $8,940 the user had forgotten
+they were owed is the entire pitch.
+
+BIGGEST RISK
+Bank and card CSV format chaos plus client-name mismatch between an invoice
+and a deposit descriptor leave a long unmatched tail the user has to clear by
+hand every month. Mitigation: make the unmatched queue a first-class keyboard-
+driven screen rather than an error state, and learn every correction into a
+per-client alias table so the tail shrinks month over month.
+
+==============================================================================
+14. RESTOCK
+==============================================================================
+Decodes GV SHRD MZZ 8Z off your receipt and learns when you run out.
+
+Effort: 1-2 weeks    Scores: need 4 / feasibility 6 / portfolio 5 / novelty 6
+
+THE PROBLEM
+Every pantry and meal-planning app dies the same death: it demands a human
+inventory the kitchen and then keep it updated forever, which lasts about nine
+days. Meanwhile the household already produces a perfect record of everything
+it consumes — the grocery receipt — and it is unreadable ("HNZ TOM KTC 32Z",
+"BNLS SKNLS CHKN BRST"), so it goes in the trash.
+
+WHAT YOU BUILD
+Scan receipts through a LAN phone-camera page, an emailed e-receipt, or a
+loyalty CSV. Abbreviated line items are decoded by a cascade: exact match
+against a learned per-store alias cache, then character n-gram fuzzy match
+against a bundled canonical grocery vocabulary, then the model only for the
+leftovers, asked to pick from eight nearest candidates. Every resolution
+writes back to the store-specific alias cache, so the second Kroger receipt
+needs half...
+
+MODEL
+2B, selecting one of eight supplied candidates for a 12-character abbreviation
+— a ranking task, not open generation, so it is accurate and hallucination-
+resistant under constrained output. Model usage decays toward zero as the
+alias cache fills, which is a genuinely nice engineering story: the...
+
+WHY IT IS NOT ALREADY TAKEN
+Receipt scanning is thoroughly commoditized (Groceries Tracker, SpendScan,
+Fetch, Ibotta) and Grocyy already markets restock prediction from receipts,
+though thinly. Grocy — the dominant open-source option — requires manual
+inventory entry and a hand-set minimum-stock threshold per item. The genuinely
+underserved move is inverting purchase history into a depletion model instead
+of asking for inventory, and there is direct evidence of the gap: Grocy issue
+#2559 is an open...
+
+THE DEMO
+Hold a crumpled Costco receipt up to a webcam. Thirty seconds later every line
+is decoded into plain English with prices, and the app says: "You buy ketchup
+every 7 weeks.
+
+BIGGEST RISK
+Two real ones. Embeddings are useless on consonant-stripped store
+abbreviations — no embedding model has a meaningful representation for GV SHRD
+MZZ 8Z — so candidate generation must come from character n-gram fuzzy
+matching against the vocabulary, not semantic similarity, or the model gets a
+wrong candidate list before it ever runs.
+
+==============================================================================
+15. DRIFT
+==============================================================================
+The lab tracker that refuses to invent a trend your assay change actually
+caused.
+
+Effort: 1-2 weeks    Scores: need 6 / feasibility 7 / portfolio 5 / novelty 3
+
+THE PROBLEM
+Your labs sit across three patient portals that use different analyte names
+and units and quietly delete history when you change insurers. Nobody has ever
+shown you your own ferritin or TSH as a line over eight years. Worse: when a
+lab changes its assay method or reference range between draws, every existing
+tracker plots the step as a real trend and its AI-insights layer confidently
+explains it to you.
+
+WHAT YOU BUILD
+Parse lab PDFs from multiple vendors into a canonical time series, then do the
+two things the incumbents do not. First, flag when the printed reference
+interval or method string changed between draws for the same analyte, so a
+method artifact is never presented as a biological trend. Second, compute
+every trend claim as a statistic — Theil-Sen slope and Mann-Kendall on four or
+more points — rather than an LLM opinion.
+
+MODEL
+3-4B for row-to-JSON extraction and for phrasing questions. Structurally
+barred from clinical reasoning — a design principle worth putting in the
+README, and itself a hiring signal.
+
+WHY IT IS NOT ALREADY TAKEN
+This category is solved seven ways and the unified longitudinal chart must not
+be claimed as novel: Hemo (Mac, handles MyChart/Epic exports and Quest/LabCorp
+panels), Meridian (iOS, on-device, fully offline), LabTracker, Health3,
+BloodId, OpenVitals, and the open-source elkimek/get-based all ship multi-
+vendor PDF import, unit normalization, LOINC mapping and reference bands. Two
+uncommon pieces survive: the assay and reference-range drift detector, which I
+could find no...
+
+THE DEMO
+A TSH chart across three labs from 2018 to 2026 with one 2022 point greyed out
+and labeled: "Reference interval changed here. This step is a method artifact,
+not a trend."
+
+BIGGEST RISK
+The analyte synonym and unit-conversion table is the actual product and it is
+a hand-built long tail — the model can extract VITD25 perfectly and you still
+have nothing until a human maps it, and every new lab vendor restarts the
+work. Mitigation, which is also the honest reason to ship it as a library
+rather than an app: make the mapping table a community-maintained data repo...
+
+==============================================================================
+NOTES
+==============================================================================
+Full detail for every idea, including complete architecture and the named
+competing products found in the audit, is in the repo at docs/IDEAS.md.
+Feature ideas for the three built products are in docs/FEATURES.md.

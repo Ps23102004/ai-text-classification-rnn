@@ -1,0 +1,25 @@
+{
+  "fixture_id": "medicaid_redetermination",
+  "description": "Ohio Medicaid redetermination: 30-day computed deadline, three-item evidence checklist, no amount owed. The bullet 'pay stubs for the last 30 days' must NOT produce a relative deadline.",
+  "expected": {
+    "sender_id": "us-oh-medicaid",
+    "scam_verdict": "LIKELY_LEGITIMATE",
+    "scam_signals": [],
+    "notice_date": "2026-08-15",
+    "deadline": { "due_date": "2026-09-14", "basis": "COMPUTED_FROM_NOTICE_DATE" },
+    "other_deadlines": [],
+    "amount_due": null,
+    "identifiers": [
+      { "kind": "CASE_NUMBER", "raw_text": "7204819352" }
+    ],
+    "phones": ["+18003248680", "+18666353748"],
+    "urls": ["ssp.benefits.ohio.gov"],
+    "evidence_items_min": 3,
+    "must_contain": [
+      "within 30 days of the date of this notice",
+      "your Medicaid coverage will end on October 31, 2026",
+      "Case number: 7204819352",
+      "1-800-324-8680"
+    ]
+  }
+}

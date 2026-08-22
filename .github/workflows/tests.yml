@@ -1,0 +1,57 @@
+name: tests
+
+# A branch with an open PR would otherwise be checked twice per commit: once
+# for `push` and once for `pull_request`. Those two events carry different
+# github.ref values, so the concurrency group below cannot collapse them --
+# the fix has to be at the trigger. Branch work is covered by `pull_request`,
+# and `push` is left to guard the default branch only.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A push that lands while an older run is still going makes that run irrelevant.
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.product }}
+    runs-on: ubuntu-latest
+    strategy:
+      # One red product should not hide the state of the others.
+      fail-fast: false
+      matrix:
+        # Products are listed here only once their suite is green. Adding a
+        # product before it passes would make this badge meaningless, which is
+        # the one thing a CI badge must never be.
+        product:
+          - mailroom
+          - exhibit-a
+          - thousand-readers
+
+    defaults:
+      run:
+        working-directory: products/${{ matrix.product }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: products/${{ matrix.product }}/pyproject.toml
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Test
+        # These suites are offline by design: no network, no model weights, no
+        # OCR engine, no Ollama. If a test ever needs any of those, it is the
+        # test that is wrong -- every model seam has a deterministic backend.
+        run: python -m pytest -q

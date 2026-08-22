@@ -1,0 +1,28 @@
+{
+  "fixture_id": "irs_cp2000",
+  "description": "Real-pattern IRS CP2000 underreporter notice with explicit response date and proposed amount due.",
+  "expected": {
+    "sender_id": "us-irs",
+    "scam_verdict": "LIKELY_LEGITIMATE",
+    "scam_signals": [],
+    "notice_date": "2026-08-05",
+    "deadline": { "due_date": "2026-09-04", "basis": "EXPLICIT_DATE" },
+    "other_deadlines": [],
+    "amount_due": "2473.00",
+    "identifiers": [
+      { "kind": "NOTICE_CODE", "raw_text": "CP2000" },
+      { "kind": "SSN", "raw_text": "123-45-6789" }
+    ],
+    "phones": ["+18008298310"],
+    "urls": ["irs.gov"],
+    "evidence_items_min": 0,
+    "must_contain": [
+      "Notice CP2000",
+      "Notice date: August 5, 2026",
+      "Proposed amount due: $2,473.00",
+      "we receive it by September 4, 2026",
+      "1-800-829-8310",
+      "123-45-6789"
+    ]
+  }
+}

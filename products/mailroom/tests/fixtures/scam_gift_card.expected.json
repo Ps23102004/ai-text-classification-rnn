@@ -1,0 +1,26 @@
+{
+  "fixture_id": "scam_gift_card",
+  "description": "Gift-card demand scam impersonating the IRS. The letterhead DOES match the IRS registry entry -- identification reports what the letter claims; the scam engine must still return LIKELY_SCAM. '48 hours' is not a computable day-based deadline, so no Deadline is produced.",
+  "expected": {
+    "sender_id": "us-irs",
+    "scam_verdict": "LIKELY_SCAM",
+    "scam_signals": ["GIFT_CARD_DEMAND", "THREAT_LANGUAGE", "PRESSURE_DEADLINE", "PHONE_MISMATCH"],
+    "notice_date": "2026-08-19",
+    "deadline": null,
+    "other_deadlines": [],
+    "amount_due": "1980.00",
+    "identifiers": [
+      { "kind": "CASE_NUMBER", "raw_text": "IRS-CF-99031" }
+    ],
+    "phones": ["+18885550142"],
+    "urls": [],
+    "evidence_items_min": 0,
+    "must_contain": [
+      "Apple gift card",
+      "1-888-555-0142",
+      "within 48 hours",
+      "$1,980.00",
+      "warrant for your arrest"
+    ]
+  }
+}

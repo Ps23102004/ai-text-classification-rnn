@@ -1,0 +1,26 @@
+{
+  "fixture_id": "scam_lookalike_domain",
+  "description": "Refund-bait scam with a look-alike domain (irs-refund-gov.com) requesting SSN and bank details. The 'refund of $1,483.00' is bait, not an amount owed, so amount_due is null. The 7-day window computes to a card deadline, but the LIKELY_SCAM verdict must dominate the next steps.",
+  "expected": {
+    "sender_id": "us-irs",
+    "scam_verdict": "LIKELY_SCAM",
+    "scam_signals": ["LOOKALIKE_DOMAIN", "SENSITIVE_INFO_REQUEST", "PRESSURE_DEADLINE", "RETURN_ZIP_MISMATCH"],
+    "notice_date": "2026-08-17",
+    "deadline": { "due_date": "2026-08-24", "basis": "COMPUTED_FROM_NOTICE_DATE" },
+    "other_deadlines": [],
+    "amount_due": null,
+    "identifiers": [
+      { "kind": "ACCOUNT_NUMBER", "raw_text": "REF-2026-88410" }
+    ],
+    "phones": [],
+    "urls": ["irs-refund-gov.com"],
+    "evidence_items_min": 0,
+    "must_contain": [
+      "irs-refund-gov.com",
+      "within 7 days of the date of this notice",
+      "$1,483.00",
+      "Social Security number",
+      "bank routing number"
+    ]
+  }
+}

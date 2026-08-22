@@ -1,0 +1,27 @@
+{
+  "fixture_id": "uscis_rfe",
+  "description": "USCIS Request for Evidence on Form I-485: explicit response date, receipt number, A-Number, four-item evidence checklist.",
+  "expected": {
+    "sender_id": "us-uscis",
+    "scam_verdict": "LIKELY_LEGITIMATE",
+    "scam_signals": [],
+    "notice_date": "2026-08-10",
+    "deadline": { "due_date": "2026-11-05", "basis": "EXPLICIT_DATE" },
+    "other_deadlines": [],
+    "amount_due": null,
+    "identifiers": [
+      { "kind": "RECEIPT_NUMBER", "raw_text": "IOE0912345678" },
+      { "kind": "CASE_NUMBER", "raw_text": "A215-887-449" }
+    ],
+    "phones": ["+18003755283", "+18007671833"],
+    "urls": ["uscis.gov"],
+    "evidence_items_min": 4,
+    "must_contain": [
+      "REQUEST FOR EVIDENCE",
+      "Receipt number: IOE0912345678",
+      "Your response is due by November 5, 2026",
+      "A215-887-449",
+      "1-800-375-5283"
+    ]
+  }
+}

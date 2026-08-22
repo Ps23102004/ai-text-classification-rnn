@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mailroom"
+version = "0.1.0"
+description = "Offline reader for official mail: per-letter action cards, computed deadlines, scam screening, ICS export, and a local full-text archive. Runs entirely on the local machine."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+# Exact versions verified installed and importable by the architect phase on 2026-08-21.
+# Do not add dependencies in later phases; optional heavy backends (tesseract binary,
+# argostranslate, poppler) are optional imports that degrade cleanly when absent.
+dependencies = [
+    "dateparser==1.4.2",
+    "python-dateutil==2.9.0.post0",
+    "rapidfuzz==3.14.5",
+    "regex==2026.7.19",
+    "icalendar==7.3.0",
+    "pdfplumber==0.11.10",
+    "pillow==12.3.0",
+    "jinja2==3.1.6",
+    "fastapi==0.141.1",
+    "uvicorn==0.52.4",
+    "httpx==0.28.1",
+    "python-multipart==0.0.32",
+    "pytesseract==0.3.13",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.1.1",
+    "pytest-cov==7.1.0",
+]
+
+[project.scripts]
+# mailroom.cli is delivered by module M7. The entry point is declared now so the
+# console script exists after `pip install -e .`; it will import-error until M7 lands.
+mailroom = "mailroom.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["mailroom*"]
+
+[tool.setuptools.package-data]
+mailroom = ["py.typed", "card/templates/*.j2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

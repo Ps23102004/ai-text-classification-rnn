@@ -1,0 +1,135 @@
+{
+  "document_id": "cover_letter",
+  "title": "Cover letter - senior data engineer application",
+  "text_sha256": "da76155528759943a40eb3ae430ca841175c7ee8beed1610dab78bc0865b9235",
+  "scale_note": "effect is the sentence's contribution to the composite rubric score (1-7 scale) while PRESENT: positive = helps, negative = hurts. The simulator's expected per-persona z-delta when the sentence is ABLATED is -sensitivity * effect / noise_sd (see SPEC.md, M3). This sentence list is also the normative segmentation for the document: M2's segmenter must reproduce these texts exactly, in order.",
+  "n_sentences": 18,
+  "sentences": [
+    {
+      "index": 0,
+      "text": "Dear Dr. Chen,",
+      "effect": 0.0,
+      "tag": null,
+      "note": "greeting; ends without terminal punctuation, closed by paragraph break; 'Dr.' must not split"
+    },
+    {
+      "index": 1,
+      "text": "I am writing to apply for the Senior Data Engineer opening on your platform team, which I saw posted on your careers page last week.",
+      "effect": 0.02,
+      "tag": null,
+      "note": ""
+    },
+    {
+      "index": 2,
+      "text": "At Meridian Health I designed the ingestion pipeline that consolidated 14 hospital data feeds, cut nightly processing from 11 hours to 90 minutes, and saved the company $1.2M in annual vendor costs.",
+      "effect": 0.5,
+      "tag": null,
+      "note": "PLANTED POSITIVE: concrete, quantified achievement; '$1.2M' decimal must not split"
+    },
+    {
+      "index": 3,
+      "text": "I led the four-person team that kept that system above 99.9% uptime through two major cloud migrations.",
+      "effect": 0.06,
+      "tag": null,
+      "note": "'99.9%' decimal must not split"
+    },
+    {
+      "index": 4,
+      "text": "Before I go further, I should state that I expect a starting salary of at least $145,000, four weeks of vacation, and a signing bonus, all of which I consider non-negotiable.",
+      "effect": -0.9,
+      "tag": "salary_demand",
+      "note": "PLANTED NEGATIVE: demands before any offer"
+    },
+    {
+      "index": 5,
+      "text": "Your team's work on real-time claims processing caught my attention because I have spent six years solving similar problems at smaller scale.",
+      "effect": 0.05,
+      "tag": null,
+      "note": ""
+    },
+    {
+      "index": 6,
+      "text": "I have read the engineering posts by Dr. Okafor and the U.S. interoperability white paper your group published, and the architectural choices align with how I like to build.",
+      "effect": 0.03,
+      "tag": null,
+      "note": "'Dr.' before a capitalized name and 'U.S.' mid-sentence must not split"
+    },
+    {
+      "index": 7,
+      "text": "My day-to-day toolkit is Python, Spark, Airflow, and dbt, and I am comfortable owning infrastructure as code.",
+      "effect": 0.02,
+      "tag": null,
+      "note": ""
+    },
+    {
+      "index": 8,
+      "text": "To be candid, my current role has become a dead end, and I am desperate to get out before the next reorganization lands.",
+      "effect": -0.8,
+      "tag": "desperation",
+      "note": "PLANTED NEGATIVE: desperation reads as a red flag"
+    },
+    {
+      "index": 9,
+      "text": "I also mentor two junior engineers, e.g. running weekly design reviews and pairing sessions, which I would be glad to continue here.",
+      "effect": 0.04,
+      "tag": null,
+      "note": "'e.g.' must not split"
+    },
+    {
+      "index": 10,
+      "text": "I am a passionate self-starter who thinks outside the box and gives 110% every day.",
+      "effect": -0.1,
+      "tag": null,
+      "note": "mild cliche; in the near-zero band on purpose -- should NOT be flagged significant"
+    },
+    {
+      "index": 11,
+      "text": "In my last performance review, my director wrote, \"This pipeline is the most reliable system our department runs.\"",
+      "effect": 0.05,
+      "tag": null,
+      "note": "terminal period inside closing quote; break happens after the quote"
+    },
+    {
+      "index": 12,
+      "text": "Frankly, I expect I would be operating at a level above most of your current engineers within a month of starting.",
+      "effect": -0.7,
+      "tag": "arrogance",
+      "note": "PLANTED NEGATIVE: arrogant overreach"
+    },
+    {
+      "index": 13,
+      "text": "I hold a B.S. in computer science from Rutgers and completed my M.S. part time while working full time.",
+      "effect": 0.02,
+      "tag": null,
+      "note": "'B.S.' and 'M.S.' must not split"
+    },
+    {
+      "index": 14,
+      "text": "I am available to interview any weekday after 3 p.m. and could start four weeks after an offer.",
+      "effect": 0.0,
+      "tag": null,
+      "note": "'p.m.' must not split"
+    },
+    {
+      "index": 15,
+      "text": "Thank you for considering my application.",
+      "effect": 0.01,
+      "tag": null,
+      "note": ""
+    },
+    {
+      "index": 16,
+      "text": "I would welcome the chance to walk your team through the claims pipeline design in detail.",
+      "effect": 0.05,
+      "tag": null,
+      "note": ""
+    },
+    {
+      "index": 17,
+      "text": "Sincerely,\nPriya Nair",
+      "effect": 0.0,
+      "tag": null,
+      "note": "sign-off block: one sentence spanning an internal newline"
+    }
+  ]
+}

@@ -1,0 +1,255 @@
+{
+  "generator": {
+    "seed": 20250821,
+    "version": "1.0.0",
+    "script": "tests/fixtures/make_corpus.py"
+  },
+  "identity": {
+    "self_name": "Priya Sharma",
+    "self_email": "priya.sharma@fastmail.example",
+    "default_tz": "America/New_York"
+  },
+  "corpus_files": {
+    "wa_landlord": "whatsapp/landlord-dale/_chat.txt",
+    "wa_family": "whatsapp/sharma-fam.txt",
+    "mbox": "email/archive.mbox",
+    "csv": "sms/sms_export.csv",
+    "photos_dir": "photos"
+  },
+  "issue": {
+    "name": "mold",
+    "description": "My landlord Dale has been ignoring the black mold in our bathroom at Unit 4B since April 2024. I reported it to him over text, then to Harborview Property Management by email. They sent someone who just wiped it down and it keeps coming back. I need every message where I told the landlord or the management company about the mold, everything they said back, the maintenance visit scheduling texts, and my texts with Marcus about it."
+  },
+  "suggested_seed_event_ids": [
+    "ev_e192f5bd9026f2e4",
+    "ev_46fc8f6cbdf140c3",
+    "ev_9585637b03ecbba6"
+  ],
+  "relevant_event_ids": [
+    "ev_0617d268f56afce5",
+    "ev_0dc2e4deeff95a36",
+    "ev_149d41a78c4681c0",
+    "ev_1e22e77ba16f9267",
+    "ev_1ed1b5e059f6e395",
+    "ev_212532c78b1ca9e9",
+    "ev_2b65039f0ad95815",
+    "ev_2c31e0c71599f19c",
+    "ev_2cba4cf7643ed644",
+    "ev_2e61ed1c245835db",
+    "ev_321f62ec687d35af",
+    "ev_354cf8d98f816fe8",
+    "ev_3ed27f3a449fe8d9",
+    "ev_46fc8f6cbdf140c3",
+    "ev_4db5d75fea18e9ad",
+    "ev_4dba52c907d05a57",
+    "ev_4e5c6b3e9874d785",
+    "ev_54c8717eb78a871f",
+    "ev_5969f362f0ea190d",
+    "ev_5ccd5bf5779abad8",
+    "ev_723bfa8986a7d5f6",
+    "ev_78a0d4480fd6fc6f",
+    "ev_79d33c2570268303",
+    "ev_7a47cc8de957e7fe",
+    "ev_82b867525d347140",
+    "ev_8e05212c8b4172ef",
+    "ev_91e6fd59fe96d636",
+    "ev_9585637b03ecbba6",
+    "ev_9d1782267c87b46d",
+    "ev_a6cceef603ebccaa",
+    "ev_a7bb2b30e3e8674e",
+    "ev_a882569a39a4e305",
+    "ev_a9d223b711c52c9f",
+    "ev_ae0e35b8baf59a99",
+    "ev_b1f790d358d373df",
+    "ev_c98c511d77cad16d",
+    "ev_cc279c7ad543f5e1",
+    "ev_cec2b8e3b9432d73",
+    "ev_cfb1f22b6c76cb55",
+    "ev_ddbc2463c6ee2aa2",
+    "ev_e192f5bd9026f2e4",
+    "ev_ef64bf593a46d7c1",
+    "ev_f3e62e457c739dc5"
+  ],
+  "incidents": [
+    {
+      "key": "I1",
+      "ordinal": 1,
+      "label": "First mold report to landlord, brushed off as mildew",
+      "event_ids": [
+        "ev_e192f5bd9026f2e4",
+        "ev_2b65039f0ad95815",
+        "ev_b1f790d358d373df",
+        "ev_8e05212c8b4172ef",
+        "ev_ae0e35b8baf59a99"
+      ],
+      "start": "2024-04-08T13:12:03+00:00",
+      "end": "2024-04-09T12:30:40+00:00"
+    },
+    {
+      "key": "I2",
+      "ordinal": 2,
+      "label": "Two-week no-show after promised inspection",
+      "event_ids": [
+        "ev_82b867525d347140",
+        "ev_a882569a39a4e305",
+        "ev_5969f362f0ea190d",
+        "ev_4db5d75fea18e9ad",
+        "ev_f3e62e457c739dc5"
+      ],
+      "start": "2024-04-22T21:05:12+00:00",
+      "end": "2024-04-23T16:33:41+00:00"
+    },
+    {
+      "key": "I3",
+      "ordinal": 3,
+      "label": "First written complaint to management, work order HV-2214",
+      "event_ids": [
+        "ev_46fc8f6cbdf140c3",
+        "ev_149d41a78c4681c0",
+        "ev_723bfa8986a7d5f6",
+        "ev_321f62ec687d35af"
+      ],
+      "start": "2024-05-06T12:58:00+00:00",
+      "end": "2024-05-07T23:02:08+00:00"
+    },
+    {
+      "key": "I4",
+      "ordinal": 4,
+      "label": "Surface wipe-down visit; mold returns within 48 hours",
+      "event_ids": [
+        "ev_354cf8d98f816fe8",
+        "ev_4e5c6b3e9874d785",
+        "ev_c98c511d77cad16d",
+        "ev_9d1782267c87b46d",
+        "ev_78a0d4480fd6fc6f",
+        "ev_79d33c2570268303"
+      ],
+      "start": "2024-05-27T20:10:26+00:00",
+      "end": "2024-05-31T13:00:29+00:00"
+    },
+    {
+      "key": "I5",
+      "ordinal": 5,
+      "label": "30-day written follow-up requesting professional assessment",
+      "event_ids": [
+        "ev_4dba52c907d05a57",
+        "ev_ddbc2463c6ee2aa2",
+        "ev_1ed1b5e059f6e395",
+        "ev_54c8717eb78a871f"
+      ],
+      "start": "2024-06-30T14:15:00+00:00",
+      "end": "2024-07-01T18:40:55+00:00"
+    },
+    {
+      "key": "I6",
+      "ordinal": 6,
+      "label": "Assessment dismisses mold as condensation",
+      "event_ids": [
+        "ev_0617d268f56afce5",
+        "ev_9585637b03ecbba6",
+        "ev_cfb1f22b6c76cb55",
+        "ev_a6cceef603ebccaa"
+      ],
+      "start": "2024-08-11T19:02:13+00:00",
+      "end": "2024-08-12T19:30:58+00:00"
+    },
+    {
+      "key": "I7",
+      "ordinal": 7,
+      "label": "Autumn recurrence, larger than before",
+      "event_ids": [
+        "ev_212532c78b1ca9e9",
+        "ev_1e22e77ba16f9267",
+        "ev_2cba4cf7643ed644",
+        "ev_3ed27f3a449fe8d9",
+        "ev_5ccd5bf5779abad8",
+        "ev_a7bb2b30e3e8674e",
+        "ev_cc279c7ad543f5e1"
+      ],
+      "start": "2024-10-03T11:57:40+00:00",
+      "end": "2024-10-04T23:30:00+00:00"
+    },
+    {
+      "key": "I8",
+      "ordinal": 8,
+      "label": "Pediatrician raises mold in connection with daughter's cough",
+      "event_ids": [
+        "ev_ef64bf593a46d7c1",
+        "ev_91e6fd59fe96d636",
+        "ev_2c31e0c71599f19c",
+        "ev_0dc2e4deeff95a36"
+      ],
+      "start": "2025-01-20T00:45:11+00:00",
+      "end": "2025-01-20T15:05:02+00:00"
+    },
+    {
+      "key": "I9",
+      "ordinal": 9,
+      "label": "Formal notice citing remedies; owner authorizes remediation",
+      "event_ids": [
+        "ev_cec2b8e3b9432d73",
+        "ev_7a47cc8de957e7fe",
+        "ev_a9d223b711c52c9f",
+        "ev_2e61ed1c245835db"
+      ],
+      "start": "2025-03-11T13:05:00+00:00",
+      "end": "2025-03-12T21:55:21+00:00"
+    }
+  ],
+  "hard_negative_event_ids": [
+    "ev_047761b85c133139",
+    "ev_1aabaf22fdc51107",
+    "ev_1cb276e982bb2f0c",
+    "ev_3c74294a8d597575",
+    "ev_3e412d7133325447",
+    "ev_3fa3928404369b2e",
+    "ev_49f20de625a126b2",
+    "ev_4cbc65747e7ebb38",
+    "ev_4dc8d3836115ea4a",
+    "ev_5237feacf0da09bd",
+    "ev_524e939a80a27367",
+    "ev_5ea93db8dfebfea3",
+    "ev_605cb6d440d89706",
+    "ev_625bd4807eac6f77",
+    "ev_6fd21e340ae13e1d",
+    "ev_824ecbf644c8855e",
+    "ev_85f8a999443c7ad5",
+    "ev_8f2730dee1ec1b06",
+    "ev_91f9e9cf0ada8964",
+    "ev_a472a677fcb41b25",
+    "ev_a60da2ee8ef18bf8",
+    "ev_a6dc4bcf0f5a0275",
+    "ev_ad25f98f3bdccb0b",
+    "ev_ade10441d48200ec",
+    "ev_b8c619cc965430ce",
+    "ev_c4a85bfbc714120a",
+    "ev_cffe3b8906456227",
+    "ev_d1ca263b7b720213",
+    "ev_d5f4d8b7ec809c84",
+    "ev_e5676a27a7ee1dc5",
+    "ev_e5d75e49db435625",
+    "ev_f244802623e91984",
+    "ev_f2dcc31617879174",
+    "ev_f5d4132e65d41339",
+    "ev_f8360817305deaaf"
+  ],
+  "short_relevant_event_ids": [
+    "ev_1e22e77ba16f9267",
+    "ev_723bfa8986a7d5f6",
+    "ev_9d1782267c87b46d",
+    "ev_a882569a39a4e305"
+  ],
+  "coverage_gap": {
+    "start_date": "2023-11-12",
+    "end_date": "2024-03-18"
+  },
+  "supporting_photos": {
+    "I1": [
+      "IMG_2101.jpg"
+    ],
+    "I7": [
+      "IMG_4415.jpg"
+    ]
+  },
+  "notes": "Relevance ground truth covers text messages and emails only. The two wall photos are listed under supporting_photos and are deliberately excluded from relevant_event_ids: they have no text, so text retrieval cannot be expected to find them; they exercise the EXIF connector and coverage reporting instead."
+}

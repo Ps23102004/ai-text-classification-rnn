@@ -1,0 +1,829 @@
+/* ============================================================================
+   LIQUID GLASS -- MATERIAL LAYER
+   products/shared/glass/css/material.css
+
+   The three depth layers of DESIGN.md 1, the refraction chain of 2, the
+   specular highlight of 3, and the text scrim of 1.5. Everything here is
+   composed out of tokens.css. Every literal that remains carries either the
+   DESIGN.md section it is quoted from or the derivation that produced it.
+
+   Load order:  tokens.css -> base.css -> material.css -> components.css
+
+   WHAT THIS FILE OWNS
+     .lg-l1  base surface     cards, list groups, sidebars, inspector panels
+     .lg-l2  floating chrome  toolbars, tab bars, sticky headers, popovers
+     .lg-l3  modal glass      sheets, dialogs, the command palette
+     ::before  the specular rim        (DESIGN.md 3.2)
+     ::after   the broad sheen         (DESIGN.md 3.3)
+     .lg-text-scrim   the adaptive contrast scrim   (DESIGN.md 1.5)
+     .lg-page-scrim   the dimmer under L3           (DESIGN.md 1.2)
+     .lg-tracks-light the pointer hot spot          (DESIGN.md 3.4)
+
+   WHAT IT DOES NOT OWN
+     the scroll edge effect (DESIGN.md 9.1), components, base type and the
+     global focus rule. It does supply --elev-shadow so base.css's focus rule
+     composes correctly over glass, and it guarantees the ring is not clipped.
+
+   THE FALLBACK CHAIN, top to bottom. Each rung is a designed state.
+     1  blur + saturate + contrast + brightness + url(#lg-refract-*)   full glass
+     2  the same chain without url(): layered blur, a widened rim band, and a
+        soft inset depth ring so the edge still reads as thick     (section 9)
+     3  no backdrop-filter at all, or the user asked for less: an opaque
+        surface with a real border and a simplified shadow        (section 10)
+   Rung 3 is what reduced-transparency and increased-contrast users get, and it
+   is the one that has to look deliberate rather than broken.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   0  ONE REGISTRATION, FOR A REAL BROWSER BUG
+
+   `overflow-clip-margin` is what keeps a focus ring on a child at the surface's
+   edge from being sliced off (DESIGN.md 8.5.2), and a clipped focus ring is the
+   same accessibility failure as an invisible one. Measured in the target
+   Chromium 141: `overflow-clip-margin` accepts a plain length and REJECTS a
+   calc(). `overflow-clip-margin: 0.5rem` gives 8px; `calc(0.5 * 1rem)` gives
+   0px. Silently. No console warning.
+
+   tokens.css builds --focus-clip-margin out of --sp-2, which is
+   calc(0.5 * calc(1rem * 1)) -- correct, and required, because the whole
+   spacing scale has to scale with the type ramp (DESIGN.md 6.3, 7.4). So the
+   token is right and the property cannot read it.
+
+   Registering a typed alias fixes it without touching tokens.css and without
+   changing a single value: a registered <length> custom property computes to a
+   RESOLVED length, so what lands in overflow-clip-margin is `8px`, which the
+   property does accept. Verified: 8px computed, ring intact.
+
+   initial-value must be computationally independent, so it cannot be a rem;
+   it is 0px, and the guarantee comes from the :root line under it, whose var()
+   fallback covers the case where tokens.css has not loaded.
+   ========================================================================== */
+
+@property --lg-clip-margin {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+:root { --lg-clip-margin: var(--focus-clip-margin, 0.5rem); }
+
+
+/* ==========================================================================
+   1  THE SHARED MATERIAL BASE
+   ========================================================================== */
+
+.lg-l1,
+.lg-l2,
+.lg-l3 {
+
+  /* --- 1.1  Local geometry ---------------------------------------------- */
+  position: relative;
+  box-sizing: border-box;
+  border-radius: var(--r-3);
+  corner-shape: var(--corner);
+
+  /* Concentricity, made live. tokens.css declares --r-inner at :root, which
+     means its var()s are substituted against :ROOT's --r-outer and --pad, not
+     against this element's. Restating the identical formula (DESIGN.md 7.3) at
+     the surface is what makes a child's --r-inner track this surface's own
+     radius and padding. Same formula, same floor, no new number.            */
+  --r-outer: var(--r-3);
+  --r-inner: max(var(--r-1), calc(var(--r-outer) - var(--pad)));
+
+  /* --- 1.2  Compositing and containment ---------------------------------
+     isolation: isolate is REQUIRED, not optional: the sheen blends with
+     plus-lighter and without an isolated group it escapes upward and lifts
+     the whole page (DESIGN.md 3.3).
+
+     DESIGN.md 9.3 asks for `contain: paint`; DESIGN.md 8.5.2 asks for
+     `overflow: clip` + `overflow-clip-margin` so that a focus ring on a child
+     at the surface's edge is not sliced off. Those look like they conflict,
+     since paint containment is usually described as clipping to the padding
+     box. Both halves were measured in the target Chromium instead of argued
+     about.
+
+     Focus ring on a child button flush to the pane's edge, pixels 1..7px
+     OUTSIDE the pane's left edge:
+       contain: layout style              #FFF #FFF #071125 #071125 page page
+       contain: paint, overflow: visible  #FFF #FFF #071125 #071125 page page
+       contain: paint, overflow: clip     #FFF #FFF #071125 #071125 page page
+       contain: content                   #FFF #FFF #071125 #071125 page page
+     Identical. Chromium honours overflow-clip-margin against the paint
+     containment clip, so the ring survives paint containment. What does kill
+     it is overflow-clip-margin silently computing to 0, which is the real bug
+     and is handled in section 0.
+
+     And the sheen, which is a viewport-space field and would break if paint
+     containment made the pane a containing block for it. Four identical panes
+     across a 1120px viewport, light at x=6%, sampled left edge and centre:
+       contain: layout style   188/183   153/137
+       contain: paint          103/ 87    64/ 64
+     One continuous falloff across all four panes, not four copies of the same
+     ramp. The viewport-space field is intact.
+
+     So DESIGN.md 9.3 stands exactly as written, and we take it.             */
+  isolation: isolate;
+  contain: paint;
+  overflow: clip;
+  overflow-clip-margin: var(--lg-clip-margin);
+
+  /* --- 1.3  Ink ----------------------------------------------------------
+     DESIGN.md 1.4: --ink-2 measures 2.80:1 over the worst L2-light composite
+     and using it on glass is a bug. Rather than trusting review to catch it,
+     L2 and L3 remap the token itself further down, so every component that
+     reads --ink-2 gets the compressed ramp automatically.                   */
+  color: var(--ink-1);
+
+  /* --- 1.4  Depth --------------------------------------------------------
+     Four edge treatments, not a 1px white border (DESIGN.md 1.6):
+       1 the specular rim          -> ::before, section 3
+       2 inner top highlight       -> the top edge catching sky light
+       3 inner bottom shade        -> the THICKNESS of the glass seen from
+                                      below; without it the pane is a decal
+       4 outer hairline            -> dark theme only, where a drop shadow has
+                                      almost no luminance range to work with
+     --elev-shadow is the contract with base.css: DESIGN.md 8.5 writes the
+     focus ring as `var(--focus-ring), var(--elev-shadow, 0 0 #0000)`, so a
+     focused glass surface keeps its material instead of losing it.          */
+  box-shadow: var(--elev-shadow);
+
+  /* Rung 3 of the fallback chain: transparent and zero-width by default
+     (tokens.css --glass-border), a real 1px line once transparency is
+     reduced, contrast is raised, or the quality governor gives up.          */
+  border: var(--glass-border);
+
+  /* --- 1.5  Motion -------------------------------------------------------
+     Springs only, and only on properties that composite. DESIGN.md 9.3
+     forbids transitioning backdrop-filter, filter, box-shadow,
+     background-image, border-radius or any blur radius: a blur-radius
+     animation re-runs the filter every frame at a new kernel size and is the
+     single fastest way to drop this system to 20fps.
+     Under reduced motion tokens.css makes these 1ms/linear -- not 0 and not
+     `none`, so transitionend still fires (DESIGN.md 4.4).                   */
+  transition:
+    transform var(--dur-snappy) var(--spring-snappy),
+    opacity   var(--dur-snappy) var(--spring-snappy);
+
+  /* --- 1.6  Rim constants (DESIGN.md 1.6, 3.2) ---------------------------
+     --lg-rim-peak is the alpha at the specular peak; every other stop in the
+     conic is this times the Phong falloff --spec-i* from tokens.css, so the
+     measured falloff table is the single source of truth for the shape of the
+     highlight and this is the only amplitude in the system.                 */
+  --lg-rim-peak: 0.72;
+  --lg-rim-shade-c: oklch(0.15 0.02 265);   /* DESIGN.md 1.6.3, the blue-black
+                                               under-edge; a neutral one reads
+                                               as dirt on a hue-265 neutral   */
+  --lg-rim-band: 3px;      /* rung 2 only: the widened rim (DESIGN.md 2.5)   */
+  --lg-edge-depth: 0 0 #0000;   /* rung 2 only: see section 9. A no-op shadow,
+                                   because it lives inside a box-shadow LIST
+                                   and an empty value there would invalidate
+                                   the whole stack.                          */
+}
+
+
+/* ==========================================================================
+   2  THE THREE LAYERS
+   Three jobs, three recipes. Not one blur value smeared everywhere.
+   The backdrop chain order is blur -> saturate -> contrast -> brightness ->
+   url(#lens): blur first because it is the cheapest way to remove the high
+   frequency detail that would otherwise tear under displacement; contrast
+   before brightness because contrast pivots around 0.5 and brightness is a
+   pure scale, so the pair is a range compression followed by a re-centring;
+   refraction last so it bends an already clean field. (DESIGN.md 1.1)
+
+   Each layer reads --gN-backdrop WHOLE rather than re-composing it, because
+   that is the single switch every accessibility and quality mode in
+   tokens.css flips to `none`. Re-composing the chain here would silently
+   leave a live backdrop-filter running under `prefers-contrast: more`.
+   ========================================================================== */
+
+/* --- 2.1  L1, base surface (elevation 3) ---------------------------------
+   Sits over the app background ONLY, so its band is narrow, every alpha meets
+   the floor, and 0.55 was chosen for look. Measured worst case 13.92:1.
+   sigma 6 is about half the cap height of 17px body text: counters fill in and
+   glyph identity dies while the page's colour field survives, which is what
+   makes it read as glass over a page rather than as an opaque card.
+
+   "ONLY" IS LOAD-BEARING, AND IT IS THE ONE WAY TO BREAK THIS FILE.
+   L1's alpha was solved against --bg-app and nothing else, so it has no
+   headroom for arbitrary content. Put an L1 over a photo, a dark hero, or a
+   scanned letter and it fails, silently and immediately. Measured, rendered
+   pixels, this surface over a pure backdrop at each extreme:
+
+       L1 light over #000    primary 6.41:1     secondary 2.37:1   FAIL
+       L1 dark  over #FFF    primary 4.05:1     secondary 1.88:1   FAIL
+       L2 light over #000    primary 9.31:1     secondary 7.09:1   ok
+       L2 dark  over #FFF    primary 7.74:1     secondary 5.28:1   ok
+
+   There is no CSS that can detect this: a stylesheet cannot read the pixels
+   behind an element. The remedy is not a fix here, it is using the right
+   layer. A surface over arbitrary content is L2 by definition -- that is what
+   L2's derived alpha is FOR. DESIGN.md 11.2's glass-verify.js is the automated
+   catch; this note is the manual one.
+   (The text scrim recovers primary ink -- 6.41 becomes 8.86, 4.05 becomes 7.74
+   -- but not secondary, because L1 correctly keeps the uncompressed ramp.)  */
+.lg-l1 {
+  border-radius: var(--r-3);
+  --r-outer: var(--r-3);
+  background-color: var(--g1-tint);
+  -webkit-backdrop-filter: var(--g1-backdrop);
+          backdrop-filter: var(--g1-backdrop);
+  --lg-rim-top: var(--g1-rim-top);
+  --lg-rim-bot: var(--g1-rim-bot);
+  --sheen-a:    var(--g1-sheen-a);
+  --lg-scrim-tint: color-mix(in oklab,
+                     var(--g1-opaque) calc(var(--glass-scrim-a) * 100%),
+                     transparent);
+  --elev-shadow:
+      inset 0  1px 0 -0.5px oklch(1 0 0 / var(--lg-rim-top)),
+      inset 0 -1px 0 -0.5px
+        oklch(from var(--lg-rim-shade-c) l c h /
+              calc(var(--lg-rim-bot) * var(--rim-bot-boost))),
+      var(--lg-edge-depth),
+      var(--glass-outer-ring),
+      var(--g1-shadow);
+}
+
+/* --- 2.2  L2, floating chrome (elevation 10) -----------------------------
+   Sits over ARBITRARY content including images, so its band is [0,1] and its
+   alpha is DERIVED, not chosen: 4.5:1 needs 0.504, 7:1 needs 0.658, shipped
+   0.68 -> measured 7.42:1 over pure black. That clears Mailroom's 7:1 body
+   floor bare, with no scrim and nothing turned opaque.
+   sigma 14 is what keeps the mean luminance under a toolbar stable frame to
+   frame as content scrolls; a small sigma makes a toolbar shimmer.         */
+.lg-l2 {
+  border-radius: var(--r-4);
+  --r-outer: var(--r-4);
+  background-color: var(--g2-tint);
+  -webkit-backdrop-filter: var(--g2-backdrop);
+          backdrop-filter: var(--g2-backdrop);
+  --lg-rim-top: var(--g2-rim-top);
+  --lg-rim-bot: var(--g2-rim-bot);
+  --sheen-a:    var(--g2-sheen-a);
+  --lg-scrim-tint: color-mix(in oklab,
+                     var(--g2-opaque) calc(var(--glass-scrim-a) * 100%),
+                     transparent);
+  --elev-shadow:
+      inset 0  1px 0 -0.5px oklch(1 0 0 / var(--lg-rim-top)),
+      inset 0 -1px 0 -0.5px
+        oklch(from var(--lg-rim-shade-c) l c h /
+              calc(var(--lg-rim-bot) * var(--rim-bot-boost))),
+      var(--lg-edge-depth),
+      var(--glass-outer-ring),
+      var(--g2-shadow);
+}
+
+/* --- 2.3  L3, modal glass (elevation 28) ---------------------------------
+   sigma 26 with the L3 tint drops backdrop contrast below about 1.3:1 -- not
+   merely illegible but non-distracting, which is the actual job of a modal.
+   saturate is deliberately UNDER-compensated (1.55 where full compensation at
+   this sigma would be about 2.0) so a sheet feels cooler and further away
+   than the chrome under the user's hand.                                    */
+.lg-l3 {
+  border-radius: var(--r-5);
+  --r-outer: var(--r-5);
+  background-color: var(--g3-tint);
+  -webkit-backdrop-filter: var(--g3-backdrop);
+          backdrop-filter: var(--g3-backdrop);
+  --lg-rim-top: var(--g3-rim-top);
+  --lg-rim-bot: var(--g3-rim-bot);
+  --sheen-a:    var(--g3-sheen-a);
+  --lg-scrim-tint: color-mix(in oklab,
+                     var(--g3-opaque) calc(var(--glass-scrim-a) * 100%),
+                     transparent);
+  --elev-shadow:
+      inset 0  1px 0 -0.5px oklch(1 0 0 / var(--lg-rim-top)),
+      inset 0 -1px 0 -0.5px
+        oklch(from var(--lg-rim-shade-c) l c h /
+              calc(var(--lg-rim-bot) * var(--rim-bot-boost))),
+      var(--lg-edge-depth),
+      var(--glass-outer-ring),
+      var(--g3-shadow);
+}
+
+/* The compressed ink ramp of DESIGN.md 1.4, enforced structurally.
+   Over the worst L2-light composite (#B0B1B4) the normal secondary ink
+   measures 2.80:1 and fails; n-700 measures 5.70:1. Remapping the TOKEN on
+   the surface means every component that reads --ink-2 inside chrome or a
+   sheet gets the right ramp without knowing it is on glass. In reduced
+   transparency tokens.css sets --ink-2-glass back to --ink-2, so this line
+   becomes an identity and the secondary tier returns to n-500 / n-300.      */
+.lg-l2,
+.lg-l3 { --ink-2: var(--ink-2-glass); }
+
+
+/* ==========================================================================
+   3  THE SPECULAR RIM   (DESIGN.md 3.2)
+   A hairline ring whose brightness follows a Phong lobe around the perimeter,
+   NOT a border. Around a rounded rect the outward normal at perimeter angle
+   theta is approximately theta, so I(theta) = max(0, cos(theta - phi))^p with
+   phi the light angle and p = 14. p = 8 spreads the lobe over a third of the
+   perimeter and reads as a glow; p = 22 shrinks it to a glint that vanishes on
+   small controls. 14 keeps a readable lobe about 40 degrees wide.
+
+   Two details are what make it read as glass instead of as a lit ring:
+   --spec-shade is a DARK rim on the flanks, because real glass is darkest
+   where the normal is perpendicular to the light and it is the dark flank that
+   makes the bright lobe read as curvature; --spec-far is a weak counter-lobe
+   opposite the light, because glass edges pick up light from behind by total
+   internal reflection and without it the far rim goes dead.
+
+   The ring is cut with a mask exclusion rather than a border because a mask
+   follows corner-shape: squircle and a border on a pseudo-element would need
+   its own radius maths. A conic gradient's 0% sits at its `from` angle, so the
+   peak is at 0% and the falloff runs out both ways; 1 turn = 360deg, so
+   10deg = 2.78%.
+
+   KNOWN LIMIT, INHERITED FROM THE MODEL AND MEASURED
+   "the outward normal at perimeter angle theta is approximately theta" holds
+   for a squarish box and degrades with aspect ratio. On a 1270x56 toolbar the
+   conic puts the whole lobe where the ray at the light's angle crosses the
+   perimeter -- one bright patch partway along the top edge -- rather than
+   lighting the whole top edge, whose normal points at the light everywhere.
+   Measured on a full-width bar with the light at (0.14, 0.05): peak at x=635
+   of 1270, and the ends at Δ>50deg where I(theta) is 0. It reads as a light
+   sweeping the bar, which is not wrong, but it is not what the model claims.
+   Fixing it properly needs a per-element normal field, i.e. per-element
+   geometry in JS every frame, which is the exact cost DESIGN.md 3.3 designed
+   the viewport-space field to avoid. Left as specified, recorded here so the
+   next person does not think it is a bug in the stop list.
+   ========================================================================== */
+
+.lg-l1::before,
+.lg-l2::before,
+.lg-l3::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;                 /* the lit edge sits above everything on the pane */
+  pointer-events: none;
+  box-sizing: border-box;
+  border-radius: inherit;
+  corner-shape: inherit;
+  padding: var(--rim-w);
+
+  background: conic-gradient(from var(--light-angle),
+      oklch(1 0 0 / calc(var(--lg-rim-peak) * var(--spec-i0) * var(--spec-gain)))   0%,
+      oklch(1 0 0 / calc(var(--lg-rim-peak) * var(--spec-i1) * var(--spec-gain)))   2.78%,
+      oklch(1 0 0 / calc(var(--lg-rim-peak) * var(--spec-i2) * var(--spec-gain)))   5.56%,
+      oklch(1 0 0 / calc(var(--lg-rim-peak) * var(--spec-i3) * var(--spec-gain)))   8.33%,
+      oklch(1 0 0 / calc(var(--lg-rim-peak) * var(--spec-i4) * var(--spec-gain)))  12.50%,
+      var(--spec-shade)                                                            34%,
+      var(--spec-far)                                                              50%,
+      var(--spec-shade)                                                            66%,
+      oklch(1 0 0 / calc(var(--lg-rim-peak) * var(--spec-i4) * var(--spec-gain)))  87.50%,
+      oklch(1 0 0 / calc(var(--lg-rim-peak) * var(--spec-i3) * var(--spec-gain)))  91.67%,
+      oklch(1 0 0 / calc(var(--lg-rim-peak) * var(--spec-i2) * var(--spec-gain)))  94.44%,
+      oklch(1 0 0 / calc(var(--lg-rim-peak) * var(--spec-i1) * var(--spec-gain)))  97.22%,
+      oklch(1 0 0 / calc(var(--lg-rim-peak) * var(--spec-i0) * var(--spec-gain))) 100%);
+
+  -webkit-mask: linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+          mask-composite: exclude;
+}
+
+
+/* ==========================================================================
+   4  THE BROAD SHEEN   (DESIGN.md 3.3)
+   One light, in VIEWPORT space, at :root. The direction from an element to the
+   light is needed per element, and measuring every element's position in JS
+   would be a per-element style write every frame. Instead the sheen uses
+   background-attachment: fixed, which resolves the gradient against the
+   VIEWPORT, so a single viewport-space light field automatically gives every
+   pane the correct slice of it for free. That is the whole trick.
+
+   plus-lighter is the physically correct operator for adding light and, unlike
+   screen, does not lift blacks toward grey.
+
+   z-index: -1 is load-bearing for contrast, not for looks. Inside a stacking
+   context the paint order is: the element's own background, then negative
+   z-index children, then in-flow content. So the sheen lands ON the tint and
+   UNDER the text, and every contrast ratio in DESIGN.md 1.3 survives. With the
+   sheen painted over the text instead, white is added to the glyphs as well as
+   to the surface and the measured ratio falls.
+
+   Known degradation, accepted (DESIGN.md 3.3): inside an ancestor with a
+   transform, filter or will-change of either, `fixed` resolves against that
+   ancestor and the light field becomes panel-local. Panels do not move during
+   normal use, so it only shows during a view transition, where the sheen is
+   suppressed anyway.
+   ========================================================================== */
+
+.lg-l1::after,
+.lg-l2::after,
+.lg-l3::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background-image: radial-gradient(120vmax 120vmax at
+      calc(var(--light-x) * 100%) calc(var(--light-y) * 100%),
+      oklch(1 0 0 / var(--sheen-a)) 0%,
+      oklch(1 0 0 / 0) 55%);
+  background-attachment: fixed;
+  mix-blend-mode: plus-lighter;
+}
+
+
+/* ==========================================================================
+   5  THE POINTER HOT SPOT   (DESIGN.md 3.4)
+   The one element under the pointer gets a tighter, element-local highlight on
+   top of the shared field. js/material.js writes --lx/--ly as percentages on
+   that element and on no other, so this is one style write per frame for the
+   whole document.
+
+   Under reduced motion --lx/--ly are never written, so section 9 collapses
+   this back to the static field rather than leaving a blob stuck at the
+   element's centre.
+   ========================================================================== */
+
+.lg-tracks-light:hover::after,
+.lg-tracks-light:focus-within::after {
+  background-image:
+    radial-gradient(38% 60% at var(--lx) var(--ly),
+        oklch(1 0 0 / calc(var(--sheen-a) * 1.9)) 0%,
+        oklch(1 0 0 / 0) 72%),
+    radial-gradient(120vmax 120vmax at
+        calc(var(--light-x) * 100%) calc(var(--light-y) * 100%),
+        oklch(1 0 0 / var(--sheen-a)) 0%,
+        oklch(1 0 0 / 0) 55%);
+  background-attachment: scroll, fixed;
+}
+
+
+/* ==========================================================================
+   6  THE ADAPTIVE CONTRAST SCRIM   (DESIGN.md 1.5)
+
+   What "adaptive" honestly means here. A stylesheet cannot read the pixels
+   behind an element, so nothing in CSS can literally sample the backdrop. What
+   it CAN do is narrow the range the backdrop is allowed to occupy before the
+   tint is applied, and that is exactly what the contrast() and brightness()
+   stages in each layer's chain do. Worked example, L2 light: contrast(0.86)
+   maps a black backdrop to (0 - 0.5) * 0.86 + 0.5 = 0.070, then
+   brightness(1.10) lifts it to 0.077, so the band the tint has to survive
+   shrinks from [0,1] to [0.077,1] before a single drop of tint is spent. That
+   shrinkage is worth about 0.05 of tint alpha (DESIGN.md 1.1). The tint alpha
+   itself is then solved backwards from the contrast floor at the WORST point
+   of the declared band -- a uniform black or white backdrop -- because a
+   Gaussian blur can only pull values toward the local mean and can never push
+   a pixel further from it (DESIGN.md, rule 2). That is the adaptive mechanism:
+   measured, bounded, and honest about what it cannot do.
+
+   This scrim is the last resort for the cases the compressed ink ramp cannot
+   cover -- small text over a media viewer's chrome, a caption over a photo.
+   Effective alpha is 1 - (1 - a)(1 - 0.42):
+       L2 light 0.68 -> 0.814    worst-case primary ink  7.42:1 -> 10.32:1
+       L3 light 0.80 -> 0.884                            9.70:1 -> 11.79:1
+       L2 dark  0.70 -> 0.826                            7.61:1 -> 10.49:1
+       L3 dark  0.82 -> 0.896                           11.05:1 -> 13.17:1
+   Use it deliberately, not by default: it is visible, and glass that is 88%
+   opaque is barely glass.
+
+   The tint is derived from the surface's own --gN-opaque token rather than
+   restated, so it follows the theme with no second copy of any colour. The
+   opaque token and the tint colour are the same hue and within 0.02 L of each
+   other by construction (DESIGN.md 1.2 vs 8.3), so painting the opaque colour
+   at --glass-scrim-a is the same pass the derivation assumes. When
+   transparency is reduced, tokens.css sets --glass-scrim-a to 0 and this
+   disappears completely -- there is no composite left to fight.
+   ========================================================================== */
+
+.lg-text-scrim {
+  position: relative;
+  isolation: isolate;
+}
+
+.lg-text-scrim::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-3));
+  border-radius: var(--r-inner);
+  corner-shape: var(--corner);
+  background: var(--lg-scrim-tint, transparent);
+  pointer-events: none;
+}
+
+
+/* ==========================================================================
+   7  THE PAGE SCRIM UNDER L3   (DESIGN.md 1.2)
+   Modal glass is the only layer whose backdrop is dimmed before it is
+   filtered. The scrim is raised, not lowered, when transparency is reduced
+   (light 0.28 -> 0.42, dark 0.44 -> 0.62), because with an opaque sheet the
+   scrim is the only depth cue left. tokens.css carries both values.
+   ========================================================================== */
+
+.lg-page-scrim {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+  pointer-events: auto;
+  transition: opacity var(--dur-smooth) var(--spring-smooth);
+}
+
+
+/* ==========================================================================
+   8  FOCUS ON GLASS   (DESIGN.md 8.5)
+   A single-colour focus ring is guaranteed to fail somewhere, and glass makes
+   it worse because the surface colour is not knowable at author time. The
+   dual-tone concentric ring solves it by contrast with ITSELF: the two tones
+   are 18.85:1 apart, so at least one of them contrasts with any possible
+   backdrop. Measured worst case across every material in this system is
+   5.14:1 against a required 3:1.
+
+   base.css owns the global rule. Two things have to happen HERE or the ring
+   fails on glass specifically:
+     a) a focusable glass surface must keep its material while focused, which
+        is what --elev-shadow in section 1.4 is for;
+     b) the ring on a CHILD at the surface's edge must not be clipped, which is
+        what overflow-clip-margin in sections 0 and 1.2 is for.
+   Verified by pixel sampling on all three layers, in light, dark and reduced
+   transparency, and on the accent, caution and critical fills: 2px of
+   --focus-inner then 2.5px of --focus-outer, unclipped, every time.
+   box-shadow, never outline: box-shadow follows corner-shape: squircle, and a
+   circular ring around a squircle is visibly wrong.
+   ========================================================================== */
+
+.lg-l1:focus-visible,
+.lg-l2:focus-visible,
+.lg-l3:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring), var(--elev-shadow);
+}
+
+/* The rim is a bright hairline at the exact perimeter, and a focus ring sits
+   just outside it. Nothing to do for the surface itself, but a focused CHILD
+   must not have the rim painted over its ring, so the rim yields while a
+   descendant holds focus. It is 1.5px; the ring is 4.5px. */
+.lg-l1:has(:focus-visible)::before,
+.lg-l2:has(:focus-visible)::before,
+.lg-l3:has(:focus-visible)::before { z-index: 0; }
+
+
+/* ==========================================================================
+   9  FALLBACK CHAIN, RUNG 2 -- REFRACTION UNAVAILABLE   (DESIGN.md 2.5)
+
+   backdrop-filter: url() is the least portable thing in this system, and
+   @supports can report true from parsing alone without the filter ever being
+   applied. tokens.css empties --lens-* here. This file supplies the other
+   half: the edge has to keep reading as THICK when it can no longer bend.
+
+   WHAT DESIGN.md 2.5 ASKS FOR, AND WHY IT IS NOT WHAT SHIPS HERE
+   The spec says "the rim gets a second, tighter blur pass on a 3px inset ring
+   (backdrop-filter: blur(2.5px) masked to the rim band)". That was built, and
+   measured, and it is wrong in this engine: Chromium clips backdrop-filter by
+   border-radius but NOT by mask or clip-path. The mask correctly cuts the
+   ring's own PAINT to 3px, and the filter still runs across the element's
+   whole box -- and because the rim sits above the content, the thing it blurs
+   is the surface's own text.
+
+     L2 headline, mean absolute horizontal gradient (glyph edge energy):
+       refraction on, no rim pass          7.60
+       masked rim pass, blur(2.5px)        2.59      34% of sharp
+
+   A fallback that blurs the copy is not a fallback. So the second blur pass is
+   not shipped, and the same optical statement is made a different way.
+
+   WHAT SHIPS INSTEAD
+   A soft inset ring, --lg-edge-depth: no GPU, no filter, no side effects on
+   anything painted above it. Its colour is the same blue-black as the inner
+   bottom shade and its alpha is that shade's alpha; the difference is that it
+   runs all the way round instead of only along the bottom, softened across the
+   same 3px band the blur pass would have occupied.
+
+   That is not a substitution of convenience, it is the right optical
+   statement. DESIGN.md 1.6.3 calls the bottom shade "the thickness of the
+   glass seen from below". When the lens is gone, thickness is no longer
+   conveyed by the bend, so the surface states it directly: the thickness seen
+   from every side. Real thick glass is darker at every edge, because that is
+   where the path length through the material is longest.
+
+   Plus the widened rim band, which does work exactly as specified -- the conic
+   paint IS clipped by the mask -- at a proportionally lower peak. A 3px ring at
+   the full 0.72 peak is the hard white ring DESIGN.md calls the failure mode;
+   0.36 spreads the same light over twice the band.
+
+   Budget note: unlike the blur pass this costs nothing, so it goes on all
+   three layers. DESIGN.md 9.3's cap of 6 composited backdrop-filters is
+   untouched by this rung.
+   ========================================================================== */
+
+@supports not (backdrop-filter: url("#lg-refract-md")) {
+  .lg-l1, .lg-l2, .lg-l3 {
+    --lg-edge-depth:
+      inset 0 0 var(--lg-rim-band) calc(-0.5 * var(--lg-rim-band))
+        oklch(from var(--lg-rim-shade-c) l c h /
+              calc(var(--lg-rim-bot) * var(--rim-bot-boost)));
+  }
+  .lg-l2::before,
+  .lg-l3::before {
+    padding: var(--lg-rim-band);
+    --lg-rim-peak: 0.36;
+  }
+}
+
+/* The same rung, reached by the kill switch instead of by @supports: dev and
+   the product Settings pane both set it. */
+:root[data-glass-refraction="off"] .lg-l1,
+:root[data-glass-refraction="off"] .lg-l2,
+:root[data-glass-refraction="off"] .lg-l3 {
+  --lg-edge-depth:
+    inset 0 0 var(--lg-rim-band) calc(-0.5 * var(--lg-rim-band))
+      oklch(from var(--lg-rim-shade-c) l c h /
+            calc(var(--lg-rim-bot) * var(--rim-bot-boost)));
+}
+:root[data-glass-refraction="off"] .lg-l2::before,
+:root[data-glass-refraction="off"] .lg-l3::before {
+  padding: var(--lg-rim-band);
+  --lg-rim-peak: 0.36;
+}
+
+/* The other half of DESIGN.md 2.5's fallback: a stronger inner bottom shade, so
+   the edge still reads as THICK when it can no longer bend. tokens.css raises
+   --rim-bot-boost to 1.35 inside its `@supports not (backdrop-filter: url())`
+   block, which covers a browser that cannot do it -- but NOT the two runtime
+   paths that reach the same visual state: the kill switch, and the quality
+   governor's medium tier, which empties --lens-* without touching the boost.
+   Restated here for those two, on the surfaces only, so no token is redefined
+   globally.
+
+   The scroll governor's `data-scrolling` is deliberately NOT in this list. It
+   comes and goes on a 120ms timer, and a bottom shade that changed weight
+   every time the user flicked a list would be a flicker, not a depth cue.   */
+:root[data-glass-refraction="off"] .lg-l1,
+:root[data-glass-refraction="off"] .lg-l2,
+:root[data-glass-refraction="off"] .lg-l3,
+:root[data-glass-quality="medium"] .lg-l1,
+:root[data-glass-quality="medium"] .lg-l2,
+:root[data-glass-quality="medium"] .lg-l3 { --rim-bot-boost: 1.35; }
+
+
+/* ==========================================================================
+   10  FALLBACK CHAIN, RUNG 3 -- THE OPAQUE SURFACE
+   Reached five ways: prefers-reduced-transparency, the manual Reduce
+   Transparency switch, prefers-contrast: more, the quality governor's `low`,
+   and a browser with no backdrop-filter at all. tokens.css already collapses
+   the chain to `none`, swaps the tint for --gN-opaque, zeroes --sheen-a and
+   --spec-gain, makes --spec-shade and --spec-far transparent, gives
+   --glass-border a real 1px line and simplifies the shadow to two layers.
+
+   Everything below is what tokens.css cannot express: retiring rung 2's inset
+   depth ring, which on an opaque surface would read as a bevel rather than as
+   thickness, and stopping the rim from consuming a mask and a conic gradient
+   it can no longer show.
+
+   This rung is a first-class theme. For some users it is the only one they
+   will ever see, so it has to be verified, not spot-checked (DESIGN.md 8.3):
+   an opaque surface, a measured hairline, a bottom shade and a two-layer
+   shadow is a legitimate, older, perfectly good way to carry depth.
+   Measured: light L1 15.92:1, L2 15.38:1, L3 15.92:1; dark L1 15.95:1,
+   L2 14.59:1, L3 12.95:1.
+   ========================================================================== */
+
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-transparency="allow"]) .lg-l1,
+  :root:not([data-transparency="allow"]) .lg-l2,
+  :root:not([data-transparency="allow"]) .lg-l3 { --lg-edge-depth: 0 0 #0000; }
+  :root:not([data-transparency="allow"]) .lg-l1::before,
+  :root:not([data-transparency="allow"]) .lg-l2::before,
+  :root:not([data-transparency="allow"]) .lg-l3::before {
+    padding: var(--rim-w);
+    background: none;
+    -webkit-mask: none;
+            mask: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root:not([data-contrast="normal"]) .lg-l1,
+  :root:not([data-contrast="normal"]) .lg-l2,
+  :root:not([data-contrast="normal"]) .lg-l3 { --lg-edge-depth: 0 0 #0000; }
+  :root:not([data-contrast="normal"]) .lg-l1::before,
+  :root:not([data-contrast="normal"]) .lg-l2::before,
+  :root:not([data-contrast="normal"]) .lg-l3::before {
+    padding: var(--rim-w);
+    background: none;
+    -webkit-mask: none;
+            mask: none;
+  }
+}
+
+:root[data-transparency="reduce"] .lg-l1,
+:root[data-transparency="reduce"] .lg-l2,
+:root[data-transparency="reduce"] .lg-l3,
+:root[data-contrast="more"] .lg-l1,
+:root[data-contrast="more"] .lg-l2,
+:root[data-contrast="more"] .lg-l3,
+:root[data-glass-quality="low"] .lg-l1,
+:root[data-glass-quality="low"] .lg-l2,
+:root[data-glass-quality="low"] .lg-l3 { --lg-edge-depth: 0 0 #0000; }
+
+:root[data-transparency="reduce"] .lg-l1::before,
+:root[data-transparency="reduce"] .lg-l2::before,
+:root[data-transparency="reduce"] .lg-l3::before,
+:root[data-contrast="more"] .lg-l1::before,
+:root[data-contrast="more"] .lg-l2::before,
+:root[data-contrast="more"] .lg-l3::before,
+:root[data-glass-quality="low"] .lg-l1::before,
+:root[data-glass-quality="low"] .lg-l2::before,
+:root[data-glass-quality="low"] .lg-l3::before {
+  padding: var(--rim-w);
+  background: none;
+  -webkit-mask: none;
+          mask: none;
+}
+
+/* No backdrop-filter in this engine at all. tokens.css has already made the
+   surfaces opaque; drop the rim pass and the sheen so nothing is computed for
+   an effect that cannot be seen. */
+@supports not (backdrop-filter: blur(1px)) {
+  .lg-l1, .lg-l2, .lg-l3 { --lg-edge-depth: 0 0 #0000; }
+  .lg-l1::after, .lg-l2::after, .lg-l3::after { display: none; }
+}
+
+/* The quality governor's medium tier keeps the material and drops refraction
+   and light tracking (tokens.css pins --light-x/--light-y, and material.js
+   reads the tier and attaches no pointer listener so an inline style cannot
+   beat that pin). It gets the rim-bot boost from section 9 and nothing else:
+   the static field is still a correct light field, just a still one. */
+
+
+/* ==========================================================================
+   11  REDUCED MOTION   (DESIGN.md 8.2)
+   What STAYS: the specular rim, frozen at the default light angle -- it is
+   depth information, not animation. The sheen stays too, as a static field.
+   What GOES: the element-local hot spot, which is pointer tracking by
+   definition. js/material.js attaches no listener at all in this mode, so
+   --lx/--ly are never written; without the rule below the hot spot would
+   render as a blob stuck at 50% 50% on every hover, which is worse than
+   nothing. Collapsing to the shared field is the composed result.
+   Nothing here disappears and nothing loses its material. Only the movement
+   stops.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .lg-tracks-light:hover::after,
+  :root:not([data-motion="full"]) .lg-tracks-light:focus-within::after {
+    background-image: radial-gradient(120vmax 120vmax at
+        calc(var(--light-x) * 100%) calc(var(--light-y) * 100%),
+        oklch(1 0 0 / var(--sheen-a)) 0%,
+        oklch(1 0 0 / 0) 55%);
+    background-attachment: fixed;
+  }
+}
+
+:root[data-motion="reduce"] .lg-tracks-light:hover::after,
+:root[data-motion="reduce"] .lg-tracks-light:focus-within::after {
+  background-image: radial-gradient(120vmax 120vmax at
+      calc(var(--light-x) * 100%) calc(var(--light-y) * 100%),
+      oklch(1 0 0 / var(--sheen-a)) 0%,
+      oklch(1 0 0 / 0) 55%);
+  background-attachment: fixed;
+}
+
+
+/* ==========================================================================
+   12  FORCED COLORS AND PRINT
+   In Windows High Contrast the system owns every colour. tokens.css maps the
+   glass tints to Canvas and the borders to CanvasText; all that is left is to
+   stop painting a rim and a sheen the user did not ask for.
+   In print, glass becomes paper: Mailroom cards get printed and taped to
+   refrigerators (DESIGN.md 10.1).
+   ========================================================================== */
+
+@media (forced-colors: active) {
+  .lg-l1, .lg-l2, .lg-l3 { --lg-edge-depth: 0 0 #0000; }
+  .lg-l1::before, .lg-l2::before, .lg-l3::before,
+  .lg-l1::after,  .lg-l2::after,  .lg-l3::after { display: none; }
+  .lg-text-scrim::before { display: none; }
+}
+
+@media print {
+  /* Tier 0 primitives, not Tier 1 roles, and deliberately so: paper has no
+     theme. If the reader had dark mode on when they hit Cmd-P, --ink-1 is a
+     near-white and --border-strong is n-300, and both vanish on a sheet of
+     paper. n-000 / n-1000 / n-600 are theme-independent by construction
+     (tokens.css section 2), which is exactly the property print needs.
+     DESIGN.md 8.6: glass becomes white, shadows vanish, ink becomes n-1000. */
+  .lg-l1, .lg-l2, .lg-l3 {
+    background: var(--n-000);
+    color: var(--n-1000);
+    border: 1px solid var(--n-600);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+    contain: none;
+    overflow: visible;
+  }
+  .lg-l1::before, .lg-l2::before, .lg-l3::before,
+  .lg-l1::after,  .lg-l2::after,  .lg-l3::after,
+  .lg-text-scrim::before,
+  .lg-page-scrim { display: none; }
+}

@@ -1,0 +1,14 @@
+Dear Dr. Chen,
+
+I am writing to apply for the Senior Data Engineer opening on your platform team, which I saw posted on your careers page last week. At Meridian Health I designed the ingestion pipeline that consolidated 14 hospital data feeds, cut nightly processing from 11 hours to 90 minutes, and saved the company $1.2M in annual vendor costs. I led the four-person team that kept that system above 99.9% uptime through two major cloud migrations.
+
+Before I go further, I should state that I expect a starting salary of at least $145,000, four weeks of vacation, and a signing bonus, all of which I consider non-negotiable. Your team's work on real-time claims processing caught my attention because I have spent six years solving similar problems at smaller scale. I have read the engineering posts by Dr. Okafor and the U.S. interoperability white paper your group published, and the architectural choices align with how I like to build.
+
+My day-to-day toolkit is Python, Spark, Airflow, and dbt, and I am comfortable owning infrastructure as code. To be candid, my current role has become a dead end, and I am desperate to get out before the next reorganization lands. I also mentor two junior engineers, e.g. running weekly design reviews and pairing sessions, which I would be glad to continue here. I am a passionate self-starter who thinks outside the box and gives 110% every day.
+
+In my last performance review, my director wrote, "This pipeline is the most reliable system our department runs." Frankly, I expect I would be operating at a level above most of your current engineers within a month of starting. I hold a B.S. in computer science from Rutgers and completed my M.S. part time while working full time. I am available to interview any weekday after 3 p.m. and could start four weeks after an offer.
+
+Thank you for considering my application. I would welcome the chance to walk your team through the claims pipeline design in detail.
+
+Sincerely,
+Priya Nair

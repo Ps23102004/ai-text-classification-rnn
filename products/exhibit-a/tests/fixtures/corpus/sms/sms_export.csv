@@ -1,0 +1,549 @@
+timestamp,thread_id,sender,is_me,body
+2022-09-05T20:46:48-04:00,sms:marcus-webb,Priya Sharma,1,We need milk and coffee
+2022-09-07T07:07:36-04:00,sms:marcus-webb,Marcus Webb,0,Can you grab Maya at 5 today? Meeting ran over
+2022-09-07T19:56:46-04:00,sms:marcus-webb,Marcus Webb,0,Do not forget trash night
+2022-09-09T08:00:09-04:00,sms:marcus-webb,Marcus Webb,0,Can you grab Maya at 5 today? Meeting ran over
+2022-09-12T11:43:08-04:00,sms:marcus-webb,Priya Sharma,1,"Got her, we are at the park"
+2022-09-12T11:52:36-04:00,sms:marcus-webb,Marcus Webb,0,"Maya wants the blue cup, apparently this is a crisis"
+2022-09-16T09:55:05-04:00,sms:marcus-webb,Marcus Webb,0,"Car is making the noise again, taking it in Saturday"
+2022-09-16T13:17:11-04:00,sms:marcus-webb,Marcus Webb,0,Your mom called the landline again. The LANDLINE.
+2022-09-17T21:26:15-04:00,sms:dee-alvarez,Priya Sharma,1,yes!!
+2022-09-22T14:29:37-04:00,sms:dee-alvarez,Priya Sharma,1,yes!!
+2022-09-23T19:05:25-04:00,sms:dee-alvarez,Priya Sharma,1,you are trouble
+2022-09-26T14:51:29-04:00,sms:marcus-webb,Priya Sharma,1,yes
+2022-09-28T21:04:46-04:00,sms:marcus-webb,Priya Sharma,1,Do not forget trash night
+2022-10-04T16:00:10-04:00,sms:marcus-webb,Priya Sharma,1,Pasta or stir fry tonight?
+2022-10-05T15:20:39-04:00,sms:marcus-webb,Priya Sharma,1,"Maya wants the blue cup, apparently this is a crisis"
+2022-10-05T15:23:02-04:00,sms:marcus-webb,Marcus Webb,0,"Maya wants the blue cup, apparently this is a crisis"
+2022-10-08T17:58:54-04:00,sms:dee-alvarez,Priya Sharma,1,you are trouble
+2022-10-08T21:27:48-04:00,sms:marcus-webb,Marcus Webb,0,Did you pay the water bill or should I
+2022-10-09T14:12:13-04:00,sms:marcus-webb,Priya Sharma,1,ok
+2022-10-09T19:45:01-04:00,sms:marcus-webb,Marcus Webb,0,We need milk and coffee
+2022-10-10T09:48:20-04:00,sms:dee-alvarez,Dee Alvarez,0,"Sending you the dress link, tell me it is too much"
+2022-10-16T17:42:08-04:00,sms:marcus-webb,Marcus Webb,0,Movie after she is down?
+2022-10-17T18:52:11-04:00,sms:dee-alvarez,Dee Alvarez,0,"Book club is at mine this month, bring nothing"
+2022-10-18T18:17:35-04:00,sms:marcus-webb,Marcus Webb,0,We are out of dishwasher pods
+2022-10-20T12:52:10-04:00,sms:marcus-webb,Priya Sharma,1,We need milk and coffee
+2022-10-24T21:25:58-04:00,sms:marcus-webb,Marcus Webb,0,We are out of dishwasher pods
+2022-10-27T17:41:09-04:00,sms:marcus-webb,Priya Sharma,1,Lunch downtown? I am near your office
+2022-10-27T18:32:42-04:00,sms:dee-alvarez,Dee Alvarez,0,"My sister is in town next weekend, dinner?"
+2022-10-28T13:38:22-04:00,sms:dee-alvarez,Dee Alvarez,0,"Sending you the dress link, tell me it is too much"
+2022-10-30T11:52:23-04:00,sms:marcus-webb,Priya Sharma,1,Leaving work now
+2022-10-31T13:29:41-04:00,sms:dee-alvarez,Dee Alvarez,0,That yoga class nearly ended me
+2022-11-03T16:58:41-04:00,sms:dee-alvarez,Dee Alvarez,0,"My sister is in town next weekend, dinner?"
+2022-11-05T07:43:40-04:00,sms:marcus-webb,Marcus Webb,0,Picking up the dry cleaning on my way
+2022-11-06T16:20:37-05:00,sms:dee-alvarez,Priya Sharma,1,yes!!
+2022-11-06T17:14:20-05:00,sms:marcus-webb,Marcus Webb,0,We are out of dishwasher pods
+2022-11-07T20:59:07-05:00,sms:marcus-webb,Marcus Webb,0,We need milk and coffee
+2022-11-08T13:51:21-05:00,sms:marcus-webb,Marcus Webb,0,"Maya wants the blue cup, apparently this is a crisis"
+2022-11-08T14:42:47-05:00,sms:marcus-webb,Priya Sharma,1,"Maya wants the blue cup, apparently this is a crisis"
+2022-11-12T07:50:22-05:00,sms:marcus-webb,Marcus Webb,0,Pasta or stir fry tonight?
+2022-11-12T09:50:04-05:00,sms:mediquick-pharmacy,MediQuick Pharmacy,0,MediQuick: refill reminder for prescription ending 2767.
+2022-11-12T22:02:02-05:00,sms:dee-alvarez,Priya Sharma,1,send details
+2022-11-13T09:54:09-05:00,sms:marcus-webb,Priya Sharma,1,Leaving work now
+2022-11-14T10:36:28-05:00,sms:marcus-webb,Priya Sharma,1,We are out of dishwasher pods
+2022-11-14T20:04:52-05:00,sms:marcus-webb,Priya Sharma,1,"Maya wants the blue cup, apparently this is a crisis"
+2022-11-17T09:50:13-05:00,sms:marcus-webb,Priya Sharma,1,Parent teacher conf moved to Thursday 4pm
+2022-11-26T09:20:45-05:00,sms:mediquick-pharmacy,MediQuick Pharmacy,0,MediQuick: refill reminder for prescription ending 7490.
+2022-11-27T11:49:56-05:00,sms:dee-alvarez,Dee Alvarez,0,Guess who I ran into at the market
+2022-12-01T07:24:40-05:00,sms:marcus-webb,Priya Sharma,1,"Maya wants the blue cup, apparently this is a crisis"
+2022-12-01T20:26:13-05:00,sms:marcus-webb,Marcus Webb,0,Parent teacher conf moved to Thursday 4pm
+2022-12-02T12:06:37-05:00,sms:marcus-webb,Marcus Webb,0,"Got her, we are at the park"
+2022-12-02T15:32:38-05:00,sms:marcus-webb,Marcus Webb,0,Did you pay the water bill or should I
+2022-12-03T13:39:33-05:00,sms:dee-alvarez,Dee Alvarez,0,"Sending you the dress link, tell me it is too much"
+2022-12-05T10:01:38-05:00,sms:marcus-webb,Priya Sharma,1,Picking up the dry cleaning on my way
+2022-12-05T18:53:04-05:00,sms:marcus-webb,Marcus Webb,0,Movie after she is down?
+2022-12-12T20:49:25-05:00,sms:marcus-webb,Priya Sharma,1,Do not forget trash night
+2022-12-17T21:29:04-05:00,sms:marcus-webb,Priya Sharma,1,on it
+2022-12-25T09:32:32-05:00,sms:marcus-webb,Marcus Webb,0,Movie after she is down?
+2022-12-25T19:35:16-05:00,sms:marcus-webb,Marcus Webb,0,Pasta or stir fry tonight?
+2023-01-03T19:55:22-05:00,sms:marcus-webb,Priya Sharma,1,home by 6
+2023-01-06T17:46:05-05:00,sms:marcus-webb,Priya Sharma,1,"Got her, we are at the park"
+2023-01-07T13:54:53-05:00,sms:dee-alvarez,Priya Sharma,1,ok twist my arm
+2023-01-08T12:44:09-05:00,sms:marcus-webb,Priya Sharma,1,"Car is making the noise again, taking it in Saturday"
+2023-01-11T08:18:34-05:00,sms:marcus-webb,Priya Sharma,1,on it
+2023-01-11T11:14:16-05:00,sms:marcus-webb,Marcus Webb,0,We need milk and coffee
+2023-01-12T17:19:00-05:00,sms:marcus-webb,Marcus Webb,0,Can you grab Maya at 5 today? Meeting ran over
+2023-01-13T08:35:39-05:00,sms:marcus-webb,Marcus Webb,0,"Car is making the noise again, taking it in Saturday"
+2023-01-13T10:44:48-05:00,sms:marcus-webb,Marcus Webb,0,Can you grab Maya at 5 today? Meeting ran over
+2023-01-16T12:57:59-05:00,sms:dee-alvarez,Priya Sharma,1,"cannot, family thing"
+2023-01-17T16:33:02-05:00,sms:marcus-webb,Priya Sharma,1,ok
+2023-01-20T09:20:58-05:00,sms:marcus-webb,Priya Sharma,1,home by 6
+2023-01-21T10:39:33-05:00,sms:marcus-webb,Marcus Webb,0,We are out of dishwasher pods
+2023-01-21T10:58:56-05:00,sms:marcus-webb,Marcus Webb,0,Can you grab Maya at 5 today? Meeting ran over
+2023-01-23T11:44:32-05:00,sms:marcus-webb,Priya Sharma,1,Parent teacher conf moved to Thursday 4pm
+2023-01-23T18:49:42-05:00,sms:marcus-webb,Priya Sharma,1,5 min
+2023-01-26T10:56:51-05:00,sms:marcus-webb,Priya Sharma,1,Picking up the dry cleaning on my way
+2023-01-26T16:41:02-05:00,sms:marcus-webb,Priya Sharma,1,Lunch downtown? I am near your office
+2023-01-27T15:40:05-05:00,sms:marcus-webb,Priya Sharma,1,5 min
+2023-01-28T10:37:39-05:00,sms:dee-alvarez,Priya Sharma,1,ok twist my arm
+2023-02-05T09:09:59-05:00,sms:dee-alvarez,Priya Sharma,1,yes!!
+2023-02-06T22:42:11-05:00,sms:dee-alvarez,Dee Alvarez,0,You HAVE to see this show
+2023-02-10T09:00:07-05:00,sms:mediquick-pharmacy,MediQuick Pharmacy,0,MediQuick: refill reminder for prescription ending 1895.
+2023-02-10T16:53:32-05:00,sms:dee-alvarez,Priya Sharma,1,send details
+2023-02-12T13:43:28-05:00,sms:marcus-webb,Priya Sharma,1,"Maya wants the blue cup, apparently this is a crisis"
+2023-02-12T20:15:32-05:00,sms:marcus-webb,Priya Sharma,1,ok
+2023-02-13T19:35:50-05:00,sms:marcus-webb,Priya Sharma,1,Can you grab Maya at 5 today? Meeting ran over
+2023-02-13T21:09:03-05:00,sms:marcus-webb,Priya Sharma,1,on it
+2023-02-15T10:20:33-05:00,sms:dee-alvarez,Dee Alvarez,0,Brunch saturday? New place on Elm
+2023-02-16T14:22:34-05:00,sms:marcus-webb,Priya Sharma,1,5 min
+2023-02-20T09:22:58-05:00,sms:dee-alvarez,Dee Alvarez,0,"Book club is at mine this month, bring nothing"
+2023-02-21T07:03:41-05:00,sms:marcus-webb,Priya Sharma,1,"Maya wants the blue cup, apparently this is a crisis"
+2023-02-21T13:48:25-05:00,sms:marcus-webb,Marcus Webb,0,Pasta or stir fry tonight?
+2023-02-21T21:00:59-05:00,sms:dee-alvarez,Priya Sharma,1,send details
+2023-03-03T08:06:18-05:00,sms:marcus-webb,Priya Sharma,1,Did you pay the water bill or should I
+2023-03-03T19:57:56-05:00,sms:marcus-webb,Priya Sharma,1,We are out of dishwasher pods
+2023-03-04T18:58:01-05:00,sms:marcus-webb,Marcus Webb,0,Pasta or stir fry tonight?
+2023-03-05T08:37:43-05:00,sms:marcus-webb,Marcus Webb,0,"Got her, we are at the park"
+2023-03-06T10:00:52-05:00,sms:marcus-webb,Priya Sharma,1,We are out of dishwasher pods
+2023-03-07T11:17:01-05:00,sms:marcus-webb,Priya Sharma,1,Leaving work now
+2023-03-07T12:19:39-05:00,sms:dee-alvarez,Dee Alvarez,0,Brunch saturday? New place on Elm
+2023-03-08T13:24:57-05:00,sms:dee-alvarez,Priya Sharma,1,send details
+2023-03-09T15:08:40-05:00,sms:marcus-webb,Priya Sharma,1,"Car is making the noise again, taking it in Saturday"
+2023-03-13T12:11:24-04:00,sms:dee-alvarez,Dee Alvarez,0,"Sending you the dress link, tell me it is too much"
+2023-03-15T14:35:24-04:00,sms:dee-alvarez,Dee Alvarez,0,That yoga class nearly ended me
+2023-03-16T15:47:19-04:00,sms:dee-alvarez,Priya Sharma,1,yes!!
+2023-03-18T20:39:51-04:00,sms:marcus-webb,Marcus Webb,0,Pasta or stir fry tonight?
+2023-03-20T09:56:36-04:00,sms:marcus-webb,Marcus Webb,0,Leaving work now
+2023-03-23T08:01:00-04:00,sms:marcus-webb,Priya Sharma,1,ok
+2023-03-23T14:26:02-04:00,sms:dee-alvarez,Dee Alvarez,0,"My sister is in town next weekend, dinner?"
+2023-03-23T20:44:57-04:00,sms:marcus-webb,Priya Sharma,1,Do not forget trash night
+2023-03-24T14:58:58-04:00,sms:marcus-webb,Priya Sharma,1,Do not forget trash night
+2023-03-25T12:00:05-04:00,sms:marcus-webb,Priya Sharma,1,Movie after she is down?
+2023-04-02T10:19:06-04:00,sms:dee-alvarez,Priya Sharma,1,you are trouble
+2023-04-04T16:30:17-04:00,sms:marcus-webb,Marcus Webb,0,Can you grab Maya at 5 today? Meeting ran over
+2023-04-05T14:41:24-04:00,sms:marcus-webb,Priya Sharma,1,Picking up the dry cleaning on my way
+2023-04-08T20:04:39-04:00,sms:marcus-webb,Priya Sharma,1,Parent teacher conf moved to Thursday 4pm
+2023-04-11T12:54:53-04:00,sms:dee-alvarez,Dee Alvarez,0,Guess who I ran into at the market
+2023-04-16T12:28:09-04:00,sms:marcus-webb,Priya Sharma,1,5 min
+2023-04-18T10:46:13-04:00,sms:marcus-webb,Priya Sharma,1,We need milk and coffee
+2023-04-21T09:26:00-04:00,sms:mediquick-pharmacy,MediQuick Pharmacy,0,MediQuick: refill reminder for prescription ending 2007.
+2023-04-21T10:20:21-04:00,sms:marcus-webb,Priya Sharma,1,Picking up the dry cleaning on my way
+2023-04-21T21:18:38-04:00,sms:marcus-webb,Priya Sharma,1,love you
+2023-04-24T09:25:33-04:00,sms:marcus-webb,Marcus Webb,0,Parent teacher conf moved to Thursday 4pm
+2023-04-24T11:39:10-04:00,sms:dee-alvarez,Priya Sharma,1,yes!!
+2023-04-27T12:30:17-04:00,sms:marcus-webb,Marcus Webb,0,We need milk and coffee
+2023-04-27T19:12:11-04:00,sms:marcus-webb,Priya Sharma,1,on it
+2023-04-29T21:03:07-04:00,sms:marcus-webb,Priya Sharma,1,5 min
+2023-04-29T21:17:00-04:00,sms:marcus-webb,Priya Sharma,1,on it
+2023-05-03T13:05:45-04:00,sms:marcus-webb,Priya Sharma,1,love you
+2023-05-03T15:47:38-04:00,sms:marcus-webb,Priya Sharma,1,on it
+2023-05-04T18:06:36-04:00,sms:marcus-webb,Marcus Webb,0,Leaving work now
+2023-05-04T19:55:17-04:00,sms:dee-alvarez,Priya Sharma,1,you are trouble
+2023-05-05T09:18:09-04:00,sms:dee-alvarez,Dee Alvarez,0,"Sending you the dress link, tell me it is too much"
+2023-05-06T17:01:27-04:00,sms:dee-alvarez,Dee Alvarez,0,That yoga class nearly ended me
+2023-05-09T10:42:58-04:00,sms:marcus-webb,Marcus Webb,0,Picking up the dry cleaning on my way
+2023-05-09T11:12:09-04:00,sms:marcus-webb,Priya Sharma,1,yes
+2023-05-09T19:48:13-04:00,sms:dee-alvarez,Dee Alvarez,0,That yoga class nearly ended me
+2023-05-10T18:18:26-04:00,sms:marcus-webb,Priya Sharma,1,We are out of dishwasher pods
+2023-05-10T18:44:05-04:00,sms:dee-alvarez,Priya Sharma,1,ok twist my arm
+2023-05-12T09:29:51-04:00,sms:mediquick-pharmacy,MediQuick Pharmacy,0,MediQuick: refill reminder for prescription ending 9211.
+2023-05-13T11:03:07-04:00,sms:marcus-webb,Marcus Webb,0,Leaving work now
+2023-05-14T15:51:38-04:00,sms:dee-alvarez,Priya Sharma,1,ok twist my arm
+2023-05-16T13:40:28-04:00,sms:marcus-webb,Priya Sharma,1,Picking up the dry cleaning on my way
+2023-05-16T19:19:13-04:00,sms:marcus-webb,Marcus Webb,0,Leaving work now
+2023-05-27T07:02:52-04:00,sms:marcus-webb,Priya Sharma,1,Picking up the dry cleaning on my way
+2023-06-05T11:49:41-04:00,sms:marcus-webb,Marcus Webb,0,"Got her, we are at the park"
+2023-06-07T11:33:16-04:00,sms:marcus-webb,Marcus Webb,0,Can you grab Maya at 5 today? Meeting ran over
+2023-06-07T13:31:07-04:00,sms:marcus-webb,Marcus Webb,0,Leaving work now
+2023-06-09T14:55:22-04:00,sms:marcus-webb,Marcus Webb,0,"Got her, we are at the park"
+2023-06-19T11:26:47-04:00,sms:marcus-webb,Priya Sharma,1,Picking up the dry cleaning on my way
+2023-06-20T17:07:29-04:00,sms:marcus-webb,Marcus Webb,0,Lunch downtown? I am near your office
+2023-06-20T18:47:46-04:00,sms:marcus-webb,Priya Sharma,1,Leaving work now
+2023-06-22T14:46:23-04:00,sms:marcus-webb,Marcus Webb,0,Your mom called the landline again. The LANDLINE.
+2023-06-23T10:04:54-04:00,sms:marcus-webb,Marcus Webb,0,Do not forget trash night
+2023-06-23T12:37:36-04:00,sms:marcus-webb,Priya Sharma,1,Leaving work now
+2023-06-23T20:36:28-04:00,sms:dee-alvarez,Priya Sharma,1,yes!!
+2023-06-30T20:30:36-04:00,sms:marcus-webb,Priya Sharma,1,"Car is making the noise again, taking it in Saturday"
+2023-07-02T14:51:08-04:00,sms:marcus-webb,Marcus Webb,0,"Got her, we are at the park"
+2023-07-04T08:53:15-04:00,sms:marcus-webb,Marcus Webb,0,We are out of dishwasher pods
+2023-07-04T18:53:14-04:00,sms:dee-alvarez,Priya Sharma,1,yes!!
+2023-07-08T09:48:46-04:00,sms:marcus-webb,Priya Sharma,1,"Car is making the noise again, taking it in Saturday"
+2023-07-10T09:37:44-04:00,sms:marcus-webb,Marcus Webb,0,"Maya wants the blue cup, apparently this is a crisis"
+2023-07-10T20:35:37-04:00,sms:marcus-webb,Priya Sharma,1,home by 6
+2023-07-14T14:09:17-04:00,sms:dee-alvarez,Dee Alvarez,0,https://tickets.example/riverhawks-friday you in?
+2023-07-21T08:18:37-04:00,sms:marcus-webb,Priya Sharma,1,Leaving work now
+2023-07-21T16:59:21-04:00,sms:marcus-webb,Priya Sharma,1,We are out of dishwasher pods
+2023-07-22T16:43:02-04:00,sms:marcus-webb,Marcus Webb,0,Can you grab Maya at 5 today? Meeting ran over
+2023-07-23T07:40:20-04:00,sms:marcus-webb,Priya Sharma,1,"Maya wants the blue cup, apparently this is a crisis"
+2023-07-23T21:25:16-04:00,sms:marcus-webb,Marcus Webb,0,We are out of dishwasher pods
+2023-07-25T07:24:52-04:00,sms:marcus-webb,Marcus Webb,0,"Car is making the noise again, taking it in Saturday"
+2023-07-26T11:30:56-04:00,sms:marcus-webb,Marcus Webb,0,Picking up the dry cleaning on my way
+2023-07-26T18:51:41-04:00,sms:marcus-webb,Priya Sharma,1,Leaving work now
+2023-07-27T11:55:59-04:00,sms:marcus-webb,Marcus Webb,0,Leaving work now
+2023-07-28T11:27:58-04:00,sms:marcus-webb,Marcus Webb,0,"Maya wants the blue cup, apparently this is a crisis"
+2023-07-28T21:49:59-04:00,sms:marcus-webb,Marcus Webb,0,We need milk and coffee
+2023-07-29T20:37:03-04:00,sms:dee-alvarez,Dee Alvarez,0,That yoga class nearly ended me
+2023-07-31T17:12:00-04:00,sms:dee-alvarez,Dee Alvarez,0,You HAVE to see this show
+2023-08-03T09:38:11-04:00,sms:mediquick-pharmacy,MediQuick Pharmacy,0,MediQuick: refill reminder for prescription ending 5766.
+2023-08-04T10:20:24-04:00,sms:marcus-webb,Priya Sharma,1,love you
+2023-08-05T07:02:37-04:00,sms:marcus-webb,Marcus Webb,0,"Maya wants the blue cup, apparently this is a crisis"
+2023-08-05T08:09:38-04:00,sms:marcus-webb,Priya Sharma,1,Movie after she is down?
+2023-08-06T11:40:17-04:00,sms:marcus-webb,Priya Sharma,1,Leaving work now
+2023-08-06T13:04:55-04:00,sms:marcus-webb,Priya Sharma,1,Can you grab Maya at 5 today? Meeting ran over
+2023-08-07T07:46:02-04:00,sms:marcus-webb,Marcus Webb,0,"Got her, we are at the park"
+2023-08-07T14:04:21-04:00,sms:marcus-webb,Priya Sharma,1,Can you grab Maya at 5 today? Meeting ran over
+2023-08-09T10:59:43-04:00,sms:marcus-webb,Priya Sharma,1,Can you grab Maya at 5 today? Meeting ran over
+2023-08-15T10:15:39-04:00,sms:marcus-webb,Marcus Webb,0,Can you grab Maya at 5 today? Meeting ran over
+2023-08-15T20:27:33-04:00,sms:marcus-webb,Priya Sharma,1,Pasta or stir fry tonight?
+2023-08-17T18:31:31-04:00,sms:marcus-webb,Priya Sharma,1,home by 6
+2023-08-18T08:09:27-04:00,sms:marcus-webb,Marcus Webb,0,Your mom called the landline again. The LANDLINE.
+2023-08-23T20:50:46-04:00,sms:marcus-webb,Marcus Webb,0,We are out of dishwasher pods
+2023-08-25T08:01:45-04:00,sms:marcus-webb,Marcus Webb,0,Your mom called the landline again. The LANDLINE.
+2023-08-25T19:21:42-04:00,sms:marcus-webb,Priya Sharma,1,Pasta or stir fry tonight?
+2023-08-31T15:59:08-04:00,sms:dee-alvarez,Priya Sharma,1,yes!!
+2023-09-02T12:40:07-04:00,sms:marcus-webb,Marcus Webb,0,"Shopping list:
+milk
+coffee
+the good bread"
+2023-09-09T15:18:32-04:00,sms:marcus-webb,Priya Sharma,1,"Car is making the noise again, taking it in Saturday"
+2023-09-12T07:39:16-04:00,sms:marcus-webb,Marcus Webb,0,Picking up the dry cleaning on my way
+2023-09-12T14:25:57-04:00,sms:marcus-webb,Marcus Webb,0,Lunch downtown? I am near your office
+2023-09-13T16:35:03-04:00,sms:marcus-webb,Marcus Webb,0,We need milk and coffee
+2023-09-17T12:53:45-04:00,sms:marcus-webb,Priya Sharma,1,Lunch downtown? I am near your office
+2023-09-19T12:57:21-04:00,sms:marcus-webb,Priya Sharma,1,Picking up the dry cleaning on my way
+2023-09-19T13:37:37-04:00,sms:marcus-webb,Priya Sharma,1,call me when you can
+2023-09-21T15:56:30-04:00,sms:marcus-webb,Marcus Webb,0,Do not forget trash night
+2023-09-23T13:55:55-04:00,sms:marcus-webb,Marcus Webb,0,"Maya wants the blue cup, apparently this is a crisis"
+2023-09-27T09:37:11-04:00,sms:mediquick-pharmacy,MediQuick Pharmacy,0,MediQuick: refill reminder for prescription ending 8089.
+2023-09-29T11:11:33-04:00,sms:marcus-webb,Priya Sharma,1,Can you grab Maya at 5 today? Meeting ran over
+2023-10-03T17:03:50-04:00,sms:marcus-webb,Priya Sharma,1,Leaving work now
+2023-10-03T18:23:07-04:00,sms:marcus-webb,Marcus Webb,0,Your mom called the landline again. The LANDLINE.
+2023-10-04T21:26:38-04:00,sms:dee-alvarez,Dee Alvarez,0,https://tickets.example/riverhawks-friday you in?
+2023-10-04T21:38:00-04:00,sms:marcus-webb,Priya Sharma,1,Lunch downtown? I am near your office
+2023-10-06T08:42:42-04:00,sms:marcus-webb,Marcus Webb,0,Can you grab Maya at 5 today? Meeting ran over
+2023-10-07T15:05:08-04:00,sms:dee-alvarez,Dee Alvarez,0,https://tickets.example/riverhawks-friday you in?
+2023-10-10T15:40:40-04:00,sms:marcus-webb,Priya Sharma,1,"Maya wants the blue cup, apparently this is a crisis"
+2023-10-10T20:14:37-04:00,sms:marcus-webb,Priya Sharma,1,home by 6
+2023-10-13T20:09:00-04:00,sms:marcus-webb,Marcus Webb,0,Did you pay the water bill or should I
+2023-10-19T07:16:06-04:00,sms:marcus-webb,Priya Sharma,1,"Maya wants the blue cup, apparently this is a crisis"
+2023-10-19T15:01:26-04:00,sms:marcus-webb,Priya Sharma,1,We need milk and coffee
+2023-10-20T18:29:10-04:00,sms:dee-alvarez,Dee Alvarez,0,That yoga class nearly ended me
+2023-10-23T08:30:59-04:00,sms:marcus-webb,Marcus Webb,0,Movie after she is down?
+2023-10-25T11:42:04-04:00,sms:marcus-webb,Priya Sharma,1,ok
+2023-10-26T13:57:43-04:00,sms:marcus-webb,Marcus Webb,0,Did you pay the water bill or should I
+2023-10-27T12:02:28-04:00,sms:marcus-webb,Marcus Webb,0,Lunch downtown? I am near your office
+2023-10-27T21:32:49-04:00,sms:marcus-webb,Priya Sharma,1,"Got her, we are at the park"
+2023-11-02T12:16:42-04:00,sms:marcus-webb,Marcus Webb,0,Can you grab Maya at 5 today? Meeting ran over
+2023-11-05T07:16:12-05:00,sms:marcus-webb,Marcus Webb,0,Lunch downtown? I am near your office
+2023-11-05T11:32:56-05:00,sms:marcus-webb,Priya Sharma,1,Pasta or stir fry tonight?
+2023-11-07T13:34:31-05:00,sms:marcus-webb,Marcus Webb,0,"Car is making the noise again, taking it in Saturday"
+2023-11-07T18:33:06-05:00,sms:marcus-webb,Priya Sharma,1,Picking up the dry cleaning on my way
+2023-11-08T14:54:14-05:00,sms:marcus-webb,Marcus Webb,0,Lunch downtown? I am near your office
+2023-11-08T21:59:32-05:00,sms:dee-alvarez,Priya Sharma,1,yes!!
+2023-11-10T09:04:13-05:00,sms:mediquick-pharmacy,MediQuick Pharmacy,0,MediQuick: refill reminder for prescription ending 2562.
+2023-11-10T10:33:01-05:00,sms:marcus-webb,Marcus Webb,0,"Car is making the noise again, taking it in Saturday"
+2024-03-22T18:07:21-04:00,sms:marcus-webb,Marcus Webb,0,"Maya wants the blue cup, apparently this is a crisis"
+2024-03-23T13:34:43-04:00,sms:marcus-webb,Marcus Webb,0,Do not forget trash night
+2024-03-23T19:28:10-04:00,sms:marcus-webb,Priya Sharma,1,love you
+2024-03-28T21:20:22-04:00,sms:marcus-webb,Priya Sharma,1,Did you pay the water bill or should I
+2024-03-29T14:16:24-04:00,sms:marcus-webb,Priya Sharma,1,5 min
+2024-04-01T10:09:24-04:00,sms:marcus-webb,Priya Sharma,1,Picking up the dry cleaning on my way
+2024-04-03T07:28:25-04:00,sms:marcus-webb,Priya Sharma,1,Can you grab Maya at 5 today? Meeting ran over
+2024-04-03T17:02:20-04:00,sms:marcus-webb,Priya Sharma,1,ok
+2024-04-07T08:54:33-04:00,sms:marcus-webb,Priya Sharma,1,"Maya wants the blue cup, apparently this is a crisis"
+2024-04-07T09:20:03-04:00,sms:marcus-webb,Priya Sharma,1,5 min
+2024-04-07T09:34:52-04:00,sms:mediquick-pharmacy,MediQuick Pharmacy,0,MediQuick: refill reminder for prescription ending 3770.
+2024-04-09T09:34:36-04:00,sms:mediquick-pharmacy,MediQuick Pharmacy,0,MediQuick: refill reminder for prescription ending 1401.
+2024-04-10T08:35:43-04:00,sms:marcus-webb,Marcus Webb,0,Leaving work now
+2024-04-13T18:06:34-04:00,sms:marcus-webb,Marcus Webb,0,We are out of dishwasher pods
+2024-04-13T22:21:48-04:00,sms:dee-alvarez,Dee Alvarez,0,Guess who I ran into at the market
+2024-04-14T09:19:54-04:00,sms:marcus-webb,Marcus Webb,0,Movie after she is down?
+2024-04-16T16:02:05-04:00,sms:marcus-webb,Priya Sharma,1,Parent teacher conf moved to Thursday 4pm
+2024-04-16T19:57:50-04:00,sms:dee-alvarez,Dee Alvarez,0,https://tickets.example/riverhawks-friday you in?
+2024-04-16T20:47:00-04:00,sms:marcus-webb,Marcus Webb,0,Your mom called the landline again. The LANDLINE.
+2024-04-17T17:25:28-04:00,sms:marcus-webb,Marcus Webb,0,Can you grab Maya at 5 today? Meeting ran over
+2024-04-17T21:01:30-04:00,sms:marcus-webb,Marcus Webb,0,Can you grab Maya at 5 today? Meeting ran over
+2024-04-18T15:22:47-04:00,sms:marcus-webb,Priya Sharma,1,Did you pay the water bill or should I
+2024-04-20T13:19:45-04:00,sms:marcus-webb,Priya Sharma,1,We need milk and coffee
+2024-04-20T15:36:46-04:00,sms:marcus-webb,Marcus Webb,0,Picking up the dry cleaning on my way
+2024-04-22T19:05:56-04:00,sms:dee-alvarez,Dee Alvarez,0,https://tickets.example/riverhawks-friday you in?
+2024-04-23T12:31:09-04:00,sms:marcus-webb,Priya Sharma,1,Landlord's guy never showed. Two weeks since I sent him the mold photos.
+2024-04-23T12:33:41-04:00,sms:marcus-webb,Marcus Webb,0,Put it in writing to the management company. Paper trail.
+2024-04-29T10:34:26-04:00,sms:marcus-webb,Marcus Webb,0,"Car is making the noise again, taking it in Saturday"
+2024-05-03T11:23:31-04:00,sms:marcus-webb,Marcus Webb,0,Did you pay the water bill or should I
+2024-05-03T14:40:48-04:00,sms:dee-alvarez,Dee Alvarez,0,Guess who I ran into at the market
+2024-05-05T09:48:38-04:00,sms:dee-alvarez,Priya Sharma,1,"cannot, family thing"
+2024-05-07T12:50:36-04:00,sms:dee-alvarez,Dee Alvarez,0,Brunch saturday? New place on Elm
+2024-05-08T15:28:47-04:00,sms:marcus-webb,Marcus Webb,0,Lunch downtown? I am near your office
+2024-05-10T11:50:31-04:00,sms:marcus-webb,Priya Sharma,1,Leaving work now
+2024-05-21T13:55:01-04:00,sms:marcus-webb,Marcus Webb,0,Parent teacher conf moved to Thursday 4pm
+2024-05-26T09:03:10-04:00,sms:dee-alvarez,Priya Sharma,1,ok twist my arm
+2024-05-27T16:10:26-04:00,sms:fixit-maintenance,FixIt Maintenance,0,"This is Rick with FixIt Maintenance, scheduled for your unit Tuesday 9am re: work order HV-2214."
+2024-05-28T10:22:34-04:00,sms:marcus-webb,Priya Sharma,1,"Twenty minutes and a rag. That is the mold remediation, apparently."
+2024-05-31T13:34:42-04:00,sms:dee-alvarez,Dee Alvarez,0,https://tickets.example/riverhawks-friday you in?
+2024-06-02T09:22:38-04:00,sms:mediquick-pharmacy,MediQuick Pharmacy,0,MediQuick: refill reminder for prescription ending 4592.
+2024-06-02T12:18:47-04:00,sms:marcus-webb,Marcus Webb,0,"Maya wants the blue cup, apparently this is a crisis"
+2024-06-02T21:24:22-04:00,sms:marcus-webb,Priya Sharma,1,We need milk and coffee
+2024-06-05T09:30:19-04:00,sms:mediquick-pharmacy,MediQuick Pharmacy,0,MediQuick: your prescription is ready for pickup at the Elm St location.
+2024-06-05T21:28:21-04:00,sms:marcus-webb,Priya Sharma,1,yes
+2024-06-06T08:44:34-04:00,sms:marcus-webb,Priya Sharma,1,Do not forget trash night
+2024-06-07T18:48:45-04:00,sms:marcus-webb,Marcus Webb,0,Do not forget trash night
+2024-06-08T15:25:26-04:00,sms:marcus-webb,Marcus Webb,0,"Got her, we are at the park"
+2024-06-08T21:03:44-04:00,sms:marcus-webb,Marcus Webb,0,Your mom called the landline again. The LANDLINE.
+2024-06-09T10:22:37-04:00,sms:marcus-webb,Marcus Webb,0,Lunch downtown? I am near your office
+2024-06-09T13:35:31-04:00,sms:marcus-webb,Priya Sharma,1,"Maya wants the blue cup, apparently this is a crisis"
+2024-06-11T22:38:08-04:00,sms:dee-alvarez,Priya Sharma,1,"cannot, family thing"
+2024-06-17T16:34:38-04:00,sms:marcus-webb,Marcus Webb,0,Pasta or stir fry tonight?
+2024-06-19T13:08:00-04:00,sms:marcus-webb,Marcus Webb,0,Picking up the dry cleaning on my way
+2024-06-20T11:37:16-04:00,sms:marcus-webb,Priya Sharma,1,call me when you can
+2024-06-21T07:11:09-04:00,sms:marcus-webb,Marcus Webb,0,Do not forget trash night
+2024-06-21T12:30:28-04:00,sms:marcus-webb,Marcus Webb,0,Do not forget trash night
+2024-06-21T20:27:39-04:00,sms:dee-alvarez,Priya Sharma,1,"cannot, family thing"
+2024-06-24T15:09:34-04:00,sms:dee-alvarez,Priya Sharma,1,"cannot, family thing"
+2024-06-26T15:11:50-04:00,sms:marcus-webb,Marcus Webb,0,Pasta or stir fry tonight?
+2024-06-26T18:54:17-04:00,sms:marcus-webb,Priya Sharma,1,yes
+2024-07-01T14:40:55-04:00,sms:marcus-webb,Priya Sharma,1,Management finally replied. They need Dale to authorize an assessment. So it is back on Dale.
+2024-07-04T11:39:22-04:00,sms:marcus-webb,Marcus Webb,0,Movie after she is down?
+2024-07-05T09:15:00-04:00,sms:marcus-webb,Marcus Webb,0,We need milk and coffee
+2024-07-06T13:09:00-04:00,sms:marcus-webb,Priya Sharma,1,5 min
+2024-07-09T11:54:06-04:00,sms:marcus-webb,Priya Sharma,1,"Maya wants the blue cup, apparently this is a crisis"
+2024-07-09T18:55:31-04:00,sms:marcus-webb,Marcus Webb,0,Can you grab Maya at 5 today? Meeting ran over
+2024-07-14T07:34:53-04:00,sms:marcus-webb,Priya Sharma,1,Movie after she is down?
+2024-07-14T12:52:47-04:00,sms:marcus-webb,Marcus Webb,0,We are out of dishwasher pods
+2024-07-15T09:22:07-04:00,sms:dee-alvarez,Dee Alvarez,0,https://tickets.example/riverhawks-friday you in?
+2024-07-16T12:31:45-04:00,sms:marcus-webb,Priya Sharma,1,call me when you can
+2024-07-16T21:54:15-04:00,sms:marcus-webb,Marcus Webb,0,Movie after she is down?
+2024-07-18T14:55:47-04:00,sms:marcus-webb,Priya Sharma,1,Do not forget trash night
+2024-07-19T13:36:07-04:00,sms:marcus-webb,Priya Sharma,1,Your mom called the landline again. The LANDLINE.
+2024-07-21T12:18:58-04:00,sms:marcus-webb,Priya Sharma,1,home by 6
+2024-07-21T19:20:45-04:00,sms:marcus-webb,Marcus Webb,0,We need milk and coffee
+2024-07-25T21:27:04-04:00,sms:marcus-webb,Priya Sharma,1,Pasta or stir fry tonight?
+2024-07-29T17:28:05-04:00,sms:marcus-webb,Priya Sharma,1,Lunch downtown? I am near your office
+2024-07-30T10:47:30-04:00,sms:dee-alvarez,Priya Sharma,1,ok twist my arm
+2024-07-31T18:23:27-04:00,sms:dee-alvarez,Dee Alvarez,0,That yoga class nearly ended me
+2024-08-01T08:58:18-04:00,sms:marcus-webb,Priya Sharma,1,5 min
+2024-08-04T21:00:22-04:00,sms:dee-alvarez,Dee Alvarez,0,"Book club is at mine this month, bring nothing"
+2024-08-07T09:16:44-04:00,sms:marcus-webb,Priya Sharma,1,Movie after she is down?
+2024-08-07T13:23:22-04:00,sms:marcus-webb,Priya Sharma,1,Your mom called the landline again. The LANDLINE.
+2024-08-07T21:21:11-04:00,sms:dee-alvarez,Dee Alvarez,0,Brunch saturday? New place on Elm
+2024-08-11T15:02:13-04:00,sms:fixit-maintenance,FixIt Maintenance,0,"FixIt Maintenance: assessment visit Monday 10am, Unit 4B, work order HV-2214."
+2024-08-12T14:36:55-04:00,sms:marcus-webb,Priya Sharma,1,"Maya wants the blue cup, apparently this is a crisis"
+2024-08-12T15:30:58-04:00,sms:marcus-webb,Priya Sharma,1,They are calling it condensation. In a bathroom with a working fan. Unbelievable.
+2024-08-12T19:39:01-04:00,sms:marcus-webb,Marcus Webb,0,Your mom called the landline again. The LANDLINE.
+2024-08-17T12:32:25-04:00,sms:marcus-webb,Priya Sharma,1,home by 6
+2024-08-18T12:19:31-04:00,sms:marcus-webb,Marcus Webb,0,Parent teacher conf moved to Thursday 4pm
+2024-08-18T21:47:52-04:00,sms:dee-alvarez,Dee Alvarez,0,"Sending you the dress link, tell me it is too much"
+2024-08-19T11:52:41-04:00,sms:marcus-webb,Marcus Webb,0,Parent teacher conf moved to Thursday 4pm
+2024-08-20T11:05:33-04:00,sms:fixit-maintenance,FixIt Maintenance,0,FixIt Maintenance: how did we do? Reply 1-5 to rate your recent service visit.
+2024-08-20T14:58:38-04:00,sms:dee-alvarez,Dee Alvarez,0,"My sister is in town next weekend, dinner?"
+2024-08-21T21:14:45-04:00,sms:marcus-webb,Priya Sharma,1,"Car is making the noise again, taking it in Saturday"
+2024-08-23T17:34:24-04:00,sms:marcus-webb,Marcus Webb,0,We need milk and coffee
+2024-08-23T18:10:19-04:00,sms:marcus-webb,Priya Sharma,1,Lunch downtown? I am near your office
+2024-08-29T10:19:10-04:00,sms:marcus-webb,Priya Sharma,1,ok
+2024-08-29T12:57:02-04:00,sms:marcus-webb,Priya Sharma,1,Movie after she is down?
+2024-08-30T15:55:26-04:00,sms:dee-alvarez,Dee Alvarez,0,Guess who I ran into at the market
+2024-09-02T15:08:16-04:00,sms:dee-alvarez,Priya Sharma,1,send details
+2024-09-09T07:38:48-04:00,sms:marcus-webb,Priya Sharma,1,"Car is making the noise again, taking it in Saturday"
+2024-09-10T14:38:37-04:00,sms:dee-alvarez,Dee Alvarez,0,"My sister is in town next weekend, dinner?"
+2024-09-11T13:49:07-04:00,sms:marcus-webb,Priya Sharma,1,Leaving work now
+2024-09-11T17:27:17-04:00,sms:marcus-webb,Priya Sharma,1,Do not forget trash night
+2024-09-12T14:37:08-04:00,sms:dee-alvarez,Dee Alvarez,0,That yoga class nearly ended me
+2024-09-13T12:06:07-04:00,sms:marcus-webb,Marcus Webb,0,Movie after she is down?
+2024-09-15T15:58:46-04:00,sms:marcus-webb,Priya Sharma,1,"Maya wants the blue cup, apparently this is a crisis"
+2024-09-22T12:56:23-04:00,sms:marcus-webb,Priya Sharma,1,Can you grab Maya at 5 today? Meeting ran over
+2024-09-24T10:48:32-04:00,sms:marcus-webb,Marcus Webb,0,Did you pay the water bill or should I
+2024-10-01T17:40:16-04:00,sms:marcus-webb,Marcus Webb,0,Pasta or stir fry tonight?
+2024-10-01T18:25:29-04:00,sms:marcus-webb,Priya Sharma,1,Do not forget trash night
+2024-10-02T15:19:41-04:00,sms:marcus-webb,Marcus Webb,0,Lunch downtown? I am near your office
+2024-10-03T10:15:11-04:00,sms:marcus-webb,Marcus Webb,0,We need milk and coffee
+2024-10-04T09:00:37-04:00,sms:marcus-webb,Priya Sharma,1,Mold is back and bigger. I am done being polite about it.
+2024-10-06T09:43:41-04:00,sms:dee-alvarez,Dee Alvarez,0,Guess who I ran into at the market
+2024-10-07T09:07:29-04:00,sms:mediquick-pharmacy,MediQuick Pharmacy,0,MediQuick: refill reminder for prescription ending 6956.
+2024-10-10T09:32:15-04:00,sms:dee-alvarez,Priya Sharma,1,ok twist my arm
+2024-10-10T16:05:34-04:00,sms:marcus-webb,Priya Sharma,1,on it
+2024-10-10T16:29:28-04:00,sms:marcus-webb,Priya Sharma,1,Your mom called the landline again. The LANDLINE.
+2024-10-11T19:43:03-04:00,sms:marcus-webb,Priya Sharma,1,Can you grab Maya at 5 today? Meeting ran over
+2024-10-11T21:14:55-04:00,sms:marcus-webb,Priya Sharma,1,Leaving work now
+2024-10-17T14:22:16-04:00,sms:marcus-webb,Marcus Webb,0,Did you pay the water bill or should I
+2024-10-21T10:42:30-04:00,sms:marcus-webb,Priya Sharma,1,Pasta or stir fry tonight?
+2024-10-21T19:57:36-04:00,sms:marcus-webb,Marcus Webb,0,Parent teacher conf moved to Thursday 4pm
+2024-10-22T11:12:01-04:00,sms:marcus-webb,Priya Sharma,1,We need milk and coffee
+2024-10-22T15:31:25-04:00,sms:marcus-webb,Marcus Webb,0,Movie after she is down?
+2024-10-22T19:49:11-04:00,sms:dee-alvarez,Dee Alvarez,0,Brunch saturday? New place on Elm
+2024-10-23T10:55:46-04:00,sms:marcus-webb,Marcus Webb,0,Do not forget trash night
+2024-10-23T20:10:53-04:00,sms:marcus-webb,Marcus Webb,0,Can you grab Maya at 5 today? Meeting ran over
+2024-10-24T15:56:27-04:00,sms:marcus-webb,Marcus Webb,0,Your mom called the landline again. The LANDLINE.
+2024-10-26T10:34:37-04:00,sms:dee-alvarez,Dee Alvarez,0,Brunch saturday? New place on Elm
+2024-10-29T12:24:09-04:00,sms:marcus-webb,Marcus Webb,0,Leaving work now
+2024-10-29T15:50:29-04:00,sms:marcus-webb,Priya Sharma,1,Pasta or stir fry tonight?
+2024-10-30T09:26:47-04:00,sms:marcus-webb,Marcus Webb,0,We are out of dishwasher pods
+2024-10-31T16:34:30-04:00,sms:marcus-webb,Priya Sharma,1,Parent teacher conf moved to Thursday 4pm
+2024-11-02T09:32:57-04:00,sms:marcus-webb,Priya Sharma,1,Did you pay the water bill or should I
+2024-11-03T13:33:05-05:00,sms:marcus-webb,Marcus Webb,0,"Car is making the noise again, taking it in Saturday"
+2024-11-04T10:45:52-05:00,sms:marcus-webb,Priya Sharma,1,Pasta or stir fry tonight?
+2024-11-08T19:12:06-05:00,sms:marcus-webb,Marcus Webb,0,We need milk and coffee
+2024-11-09T19:22:41-05:00,sms:dee-alvarez,Dee Alvarez,0,The cheese plate at this place is basically a mold tasting menu lol. In a good way.
+2024-11-10T21:53:36-05:00,sms:marcus-webb,Priya Sharma,1,on it
+2024-11-11T12:37:12-05:00,sms:dee-alvarez,Dee Alvarez,0,Guess who I ran into at the market
+2024-11-12T10:22:27-05:00,sms:marcus-webb,Priya Sharma,1,"Maya wants the blue cup, apparently this is a crisis"
+2024-11-14T10:08:15-05:00,sms:marcus-webb,Priya Sharma,1,Pasta or stir fry tonight?
+2024-11-17T15:19:10-05:00,sms:marcus-webb,Priya Sharma,1,Movie after she is down?
+2024-11-17T16:04:33-05:00,sms:marcus-webb,Priya Sharma,1,5 min
+2024-11-18T19:30:56-05:00,sms:marcus-webb,Priya Sharma,1,Lunch downtown? I am near your office
+2024-11-20T12:35:47-05:00,sms:dee-alvarez,Priya Sharma,1,you are trouble
+2024-11-21T18:01:00-05:00,sms:marcus-webb,Priya Sharma,1,Pasta or stir fry tonight?
+2024-11-21T20:05:30-05:00,sms:dee-alvarez,Priya Sharma,1,ok twist my arm
+2024-11-23T09:50:51-05:00,sms:mediquick-pharmacy,MediQuick Pharmacy,0,MediQuick: refill reminder for prescription ending 8538.
+2024-11-24T08:46:12-05:00,sms:marcus-webb,Marcus Webb,0,Picking up the dry cleaning on my way
+2024-11-24T11:51:33-05:00,sms:marcus-webb,Priya Sharma,1,Did you pay the water bill or should I
+2024-11-25T10:32:23-05:00,sms:marcus-webb,Marcus Webb,0,"Got her, we are at the park"
+2024-11-26T11:19:07-05:00,sms:marcus-webb,Priya Sharma,1,Lunch downtown? I am near your office
+2024-11-28T09:57:24-05:00,sms:dee-alvarez,Dee Alvarez,0,That yoga class nearly ended me
+2024-12-08T14:26:54-05:00,sms:marcus-webb,Marcus Webb,0,Did you pay the water bill or should I
+2024-12-08T20:34:28-05:00,sms:marcus-webb,Priya Sharma,1,Leaving work now
+2024-12-09T21:57:40-05:00,sms:marcus-webb,Priya Sharma,1,Pasta or stir fry tonight?
+2024-12-11T20:55:27-05:00,sms:dee-alvarez,Priya Sharma,1,ok twist my arm
+2024-12-12T09:21:14-05:00,sms:mediquick-pharmacy,MediQuick Pharmacy,0,MediQuick: refill reminder for prescription ending 7116.
+2024-12-13T08:16:43-05:00,sms:marcus-webb,Priya Sharma,1,"Got her, we are at the park"
+2024-12-13T14:02:49-05:00,sms:marcus-webb,Priya Sharma,1,yes
+2024-12-16T14:09:53-05:00,sms:marcus-webb,Priya Sharma,1,love you
+2024-12-16T16:18:46-05:00,sms:marcus-webb,Priya Sharma,1,Can you grab Maya at 5 today? Meeting ran over
+2024-12-17T08:50:27-05:00,sms:marcus-webb,Priya Sharma,1,Your mom called the landline again. The LANDLINE.
+2024-12-17T15:25:23-05:00,sms:marcus-webb,Priya Sharma,1,Pasta or stir fry tonight?
+2024-12-20T20:40:23-05:00,sms:marcus-webb,Marcus Webb,0,Your mom called the landline again. The LANDLINE.
+2024-12-21T10:33:17-05:00,sms:marcus-webb,Priya Sharma,1,Pasta or stir fry tonight?
+2024-12-21T16:41:11-05:00,sms:marcus-webb,Marcus Webb,0,"Got her, we are at the park"
+2024-12-22T12:38:44-05:00,sms:dee-alvarez,Priya Sharma,1,send details
+2024-12-23T19:48:23-05:00,sms:marcus-webb,Marcus Webb,0,We are out of dishwasher pods
+2024-12-26T11:13:44-05:00,sms:marcus-webb,Priya Sharma,1,Did you pay the water bill or should I
+2024-12-29T12:34:39-05:00,sms:marcus-webb,Marcus Webb,0,Leaving work now
+2024-12-31T07:56:33-05:00,sms:marcus-webb,Marcus Webb,0,Leaving work now
+2024-12-31T18:26:34-05:00,sms:marcus-webb,Marcus Webb,0,"Got her, we are at the park"
+2025-01-01T15:21:44-05:00,sms:marcus-webb,Marcus Webb,0,Leaving work now
+2025-01-03T12:01:17-05:00,sms:marcus-webb,Marcus Webb,0,We need milk and coffee
+2025-01-03T15:04:40-05:00,sms:marcus-webb,Priya Sharma,1,home by 6
+2025-01-04T14:18:55-05:00,sms:marcus-webb,Priya Sharma,1,Lunch downtown? I am near your office
+2025-01-05T17:37:24-05:00,sms:marcus-webb,Marcus Webb,0,Picking up the dry cleaning on my way
+2025-01-07T09:14:11-05:00,sms:mediquick-pharmacy,MediQuick Pharmacy,0,MediQuick: refill reminder for prescription ending 3415.
+2025-01-11T07:20:25-05:00,sms:marcus-webb,Marcus Webb,0,Can you grab Maya at 5 today? Meeting ran over
+2025-01-17T20:00:03-05:00,sms:dee-alvarez,Dee Alvarez,0,You HAVE to see this show
+2025-01-19T20:10:48-05:00,sms:marcus-webb,Priya Sharma,1,Told the doctor about the mold. She said document everything and push the landlord in writing.
+2025-01-20T08:07:42-05:00,sms:marcus-webb,Marcus Webb,0,"Maya wants the blue cup, apparently this is a crisis"
+2025-01-20T11:41:21-05:00,sms:marcus-webb,Marcus Webb,0,Movie after she is down?
+2025-01-21T13:09:20-05:00,sms:marcus-webb,Priya Sharma,1,call me when you can
+2025-01-25T17:09:15-05:00,sms:marcus-webb,Marcus Webb,0,Picking up the dry cleaning on my way
+2025-01-26T18:36:07-05:00,sms:marcus-webb,Priya Sharma,1,call me when you can
+2025-01-29T18:32:57-05:00,sms:marcus-webb,Marcus Webb,0,Did you pay the water bill or should I
+2025-01-31T09:41:37-05:00,sms:marcus-webb,Priya Sharma,1,Can you grab Maya at 5 today? Meeting ran over
+2025-02-01T15:02:01-05:00,sms:marcus-webb,Marcus Webb,0,Did you pay the water bill or should I
+2025-02-03T12:08:05-05:00,sms:dee-alvarez,Dee Alvarez,0,"My shower drain is clogged and my super will not answer. Landlords, man."
+2025-02-03T12:33:13-05:00,sms:marcus-webb,Priya Sharma,1,Movie after she is down?
+2025-02-03T19:46:05-05:00,sms:marcus-webb,Marcus Webb,0,Leaving work now
+2025-02-06T07:05:57-05:00,sms:marcus-webb,Marcus Webb,0,"Got her, we are at the park"
+2025-02-07T19:10:33-05:00,sms:dee-alvarez,Priya Sharma,1,ok twist my arm
+2025-02-08T15:17:43-05:00,sms:marcus-webb,Priya Sharma,1,Can you grab Maya at 5 today? Meeting ran over
+2025-02-09T17:02:02-05:00,sms:marcus-webb,Marcus Webb,0,Your mom called the landline again. The LANDLINE.
+2025-02-10T20:00:09-05:00,sms:marcus-webb,Priya Sharma,1,"Car is making the noise again, taking it in Saturday"
+2025-02-14T21:43:11-05:00,sms:marcus-webb,Marcus Webb,0,Picking up the dry cleaning on my way
+2025-02-17T08:03:25-05:00,sms:marcus-webb,Priya Sharma,1,5 min
+2025-02-17T12:08:56-05:00,sms:dee-alvarez,Dee Alvarez,0,"Book club is at mine this month, bring nothing"
+2025-02-20T09:25:57-05:00,sms:dee-alvarez,Dee Alvarez,0,"My sister is in town next weekend, dinner?"
+2025-02-23T17:42:49-05:00,sms:dee-alvarez,Dee Alvarez,0,That yoga class nearly ended me
+2025-02-24T09:12:02-05:00,sms:dee-alvarez,Priya Sharma,1,you are trouble
+2025-02-25T14:13:49-05:00,sms:dee-alvarez,Dee Alvarez,0,https://tickets.example/riverhawks-friday you in?
+2025-02-27T11:23:06-05:00,sms:dee-alvarez,Priya Sharma,1,ok twist my arm
+2025-03-04T12:27:58-05:00,sms:marcus-webb,Priya Sharma,1,ok
+2025-03-05T12:19:17-05:00,sms:marcus-webb,Priya Sharma,1,"Car is making the noise again, taking it in Saturday"
+2025-03-07T10:26:56-05:00,sms:marcus-webb,Priya Sharma,1,Parent teacher conf moved to Thursday 4pm
+2025-03-07T19:39:03-05:00,sms:marcus-webb,Priya Sharma,1,Can you grab Maya at 5 today? Meeting ran over
+2025-03-08T07:16:52-05:00,sms:marcus-webb,Marcus Webb,0,Pasta or stir fry tonight?
+2025-03-08T18:27:45-05:00,sms:marcus-webb,Marcus Webb,0,We are out of dishwasher pods
+2025-03-09T13:59:25-04:00,sms:marcus-webb,Priya Sharma,1,on it
+2025-03-09T19:09:43-04:00,sms:marcus-webb,Marcus Webb,0,Picking up the dry cleaning on my way
+2025-03-10T18:22:24-04:00,sms:marcus-webb,Marcus Webb,0,We are out of dishwasher pods
+2025-03-10T21:43:21-04:00,sms:marcus-webb,Marcus Webb,0,"Maya wants the blue cup, apparently this is a crisis"
+2025-03-12T13:48:50-04:00,sms:marcus-webb,Priya Sharma,1,Your mom called the landline again. The LANDLINE.
+2025-03-12T17:55:21-04:00,sms:marcus-webb,Priya Sharma,1,IT IS HAPPENING. Full remediation authorized. Only took eleven months.
+2025-03-13T19:46:50-04:00,sms:dee-alvarez,Dee Alvarez,0,"Book club is at mine this month, bring nothing"
+2025-03-17T14:03:11-04:00,sms:dee-alvarez,Dee Alvarez,0,https://tickets.example/riverhawks-friday you in?
+2025-03-17T19:58:20-04:00,sms:marcus-webb,Priya Sharma,1,"Car is making the noise again, taking it in Saturday"
+2025-03-17T20:05:54-04:00,sms:marcus-webb,Marcus Webb,0,Do not forget trash night
+2025-03-18T16:15:22-04:00,sms:marcus-webb,Marcus Webb,0,We are out of dishwasher pods
+2025-03-21T19:20:42-04:00,sms:marcus-webb,Priya Sharma,1,Pasta or stir fry tonight?
+2025-03-22T20:31:40-04:00,sms:dee-alvarez,Dee Alvarez,0,You HAVE to see this show
+2025-03-23T22:32:20-04:00,sms:dee-alvarez,Priya Sharma,1,you are trouble
+2025-03-24T10:33:10-04:00,sms:marcus-webb,Marcus Webb,0,Did you pay the water bill or should I
+2025-03-26T07:16:49-04:00,sms:marcus-webb,Priya Sharma,1,Movie after she is down?
+2025-03-26T15:04:06-04:00,sms:marcus-webb,Priya Sharma,1,on it
+2025-03-27T07:40:21-04:00,sms:marcus-webb,Marcus Webb,0,Leaving work now
+2025-03-28T18:00:30-04:00,sms:marcus-webb,Marcus Webb,0,We need milk and coffee
+2025-03-28T18:36:20-04:00,sms:marcus-webb,Marcus Webb,0,Movie after she is down?
+2025-03-29T07:52:29-04:00,sms:marcus-webb,Marcus Webb,0,"Got her, we are at the park"
+2025-03-29T19:51:23-04:00,sms:marcus-webb,Priya Sharma,1,Picking up the dry cleaning on my way
+2025-03-31T18:01:39-04:00,sms:marcus-webb,Priya Sharma,1,Parent teacher conf moved to Thursday 4pm
+2025-04-01T10:47:10-04:00,sms:marcus-webb,Marcus Webb,0,"Maya wants the blue cup, apparently this is a crisis"
+2025-04-01T19:33:42-04:00,sms:marcus-webb,Marcus Webb,0,Picking up the dry cleaning on my way
+2025-04-04T11:52:01-04:00,sms:marcus-webb,Marcus Webb,0,Picking up the dry cleaning on my way
+2025-04-04T13:50:50-04:00,sms:dee-alvarez,Priya Sharma,1,ok twist my arm
+2025-04-05T16:57:54-04:00,sms:marcus-webb,Marcus Webb,0,Do not forget trash night
+2025-04-07T09:20:57-04:00,sms:marcus-webb,Priya Sharma,1,"Got her, we are at the park"
+2025-04-12T15:45:55-04:00,sms:marcus-webb,Priya Sharma,1,"Car is making the noise again, taking it in Saturday"
+2025-04-13T21:32:28-04:00,sms:marcus-webb,Priya Sharma,1,home by 6
+2025-04-14T07:28:14-04:00,sms:marcus-webb,Marcus Webb,0,Did you pay the water bill or should I
+2025-04-14T17:30:55-04:00,sms:marcus-webb,Priya Sharma,1,love you
+2025-04-16T12:23:26-04:00,sms:marcus-webb,Marcus Webb,0,Parent teacher conf moved to Thursday 4pm
+2025-04-21T12:11:30-04:00,sms:marcus-webb,Priya Sharma,1,We are out of dishwasher pods
+2025-04-25T16:32:56-04:00,sms:marcus-webb,Marcus Webb,0,Leaving work now
+2025-04-25T17:38:59-04:00,sms:marcus-webb,Marcus Webb,0,Leaving work now
+2025-04-28T09:31:34-04:00,sms:dee-alvarez,Priya Sharma,1,yes!!
+2025-05-02T12:02:04-04:00,sms:marcus-webb,Marcus Webb,0,"Got her, we are at the park"
+2025-05-03T15:48:08-04:00,sms:marcus-webb,Marcus Webb,0,Leaving work now
+2025-05-03T21:04:09-04:00,sms:marcus-webb,Priya Sharma,1,love you
+2025-05-04T11:40:25-04:00,sms:dee-alvarez,Dee Alvarez,0,Brunch saturday? New place on Elm
+2025-05-06T10:04:05-04:00,sms:marcus-webb,Marcus Webb,0,Your mom called the landline again. The LANDLINE.
+2025-05-06T16:57:17-04:00,sms:marcus-webb,Marcus Webb,0,Pasta or stir fry tonight?
+2025-05-08T11:10:02-04:00,sms:dee-alvarez,Dee Alvarez,0,https://tickets.example/riverhawks-friday you in?
+2025-05-10T21:52:47-04:00,sms:marcus-webb,Marcus Webb,0,Movie after she is down?
+2025-05-12T09:01:52-04:00,sms:marcus-webb,Priya Sharma,1,Leaving work now
+2025-05-12T16:15:01-04:00,sms:marcus-webb,Marcus Webb,0,Lunch downtown? I am near your office
+2025-05-12T18:38:53-04:00,sms:dee-alvarez,Priya Sharma,1,yes!!
+2025-05-14T20:51:18-04:00,sms:marcus-webb,Marcus Webb,0,Picking up the dry cleaning on my way
+2025-05-19T15:41:12-04:00,sms:marcus-webb,Marcus Webb,0,Lunch downtown? I am near your office
+2025-05-19T17:39:58-04:00,sms:dee-alvarez,Priya Sharma,1,"cannot, family thing"
+2025-05-22T08:16:00-04:00,sms:marcus-webb,Priya Sharma,1,Lunch downtown? I am near your office
+2025-05-22T16:57:58-04:00,sms:marcus-webb,Marcus Webb,0,Leaving work now
+2025-05-27T13:29:06-04:00,sms:marcus-webb,Priya Sharma,1,call me when you can
+2025-05-27T15:12:22-04:00,sms:marcus-webb,Marcus Webb,0,Parent teacher conf moved to Thursday 4pm
+2025-05-28T07:50:52-04:00,sms:marcus-webb,Priya Sharma,1,Your mom called the landline again. The LANDLINE.
+2025-05-28T14:25:57-04:00,sms:marcus-webb,Marcus Webb,0,Parent teacher conf moved to Thursday 4pm
+2025-05-30T16:41:31-04:00,sms:marcus-webb,Priya Sharma,1,on it
+2025-06-01T10:50:56-04:00,sms:dee-alvarez,Dee Alvarez,0,"My sister is in town next weekend, dinner?"
+2025-06-04T10:43:53-04:00,sms:marcus-webb,Priya Sharma,1,yes
+2025-06-05T18:40:43-04:00,sms:dee-alvarez,Priya Sharma,1,yes!!
+2025-06-10T11:53:24-04:00,sms:marcus-webb,Marcus Webb,0,We are out of dishwasher pods
+2025-06-13T21:25:16-04:00,sms:marcus-webb,Priya Sharma,1,Movie after she is down?
+2025-06-15T21:04:35-04:00,sms:marcus-webb,Marcus Webb,0,Can you grab Maya at 5 today? Meeting ran over
+2025-06-16T13:43:55-04:00,sms:dee-alvarez,Dee Alvarez,0,Guess who I ran into at the market
+2025-06-22T11:12:27-04:00,sms:marcus-webb,Marcus Webb,0,Lunch downtown? I am near your office
+2025-06-22T18:50:23-04:00,sms:marcus-webb,Priya Sharma,1,We need milk and coffee
+2025-06-27T12:02:18-04:00,sms:marcus-webb,Marcus Webb,0,"Maya wants the blue cup, apparently this is a crisis"
+2025-06-29T18:18:42-04:00,sms:marcus-webb,Priya Sharma,1,Do not forget trash night
+2025-07-02T22:46:41-04:00,sms:dee-alvarez,Priya Sharma,1,you are trouble
+2025-07-04T09:03:33-04:00,sms:marcus-webb,Marcus Webb,0,Movie after she is down?
+2025-07-04T17:08:08-04:00,sms:marcus-webb,Marcus Webb,0,Your mom called the landline again. The LANDLINE.
+2025-07-05T16:09:39-04:00,sms:marcus-webb,Priya Sharma,1,Do not forget trash night
+2025-07-06T18:35:47-04:00,sms:dee-alvarez,Dee Alvarez,0,https://tickets.example/riverhawks-friday you in?
+2025-07-07T16:16:22-04:00,sms:dee-alvarez,Dee Alvarez,0,https://tickets.example/riverhawks-friday you in?
+2025-07-07T20:39:50-04:00,sms:marcus-webb,Marcus Webb,0,Lunch downtown? I am near your office
+2025-07-10T10:18:01-04:00,sms:dee-alvarez,Priya Sharma,1,"cannot, family thing"
+2025-07-12T11:04:56-04:00,sms:marcus-webb,Priya Sharma,1,We need milk and coffee
+2025-07-13T10:59:45-04:00,sms:marcus-webb,Marcus Webb,0,"Got her, we are at the park"
+2025-07-13T16:04:36-04:00,sms:marcus-webb,Priya Sharma,1,ok
+2025-07-14T13:58:52-04:00,sms:dee-alvarez,Priya Sharma,1,send details
+2025-07-15T20:06:59-04:00,sms:marcus-webb,Marcus Webb,0,Movie after she is down?
+2025-07-15T21:37:40-04:00,sms:dee-alvarez,Dee Alvarez,0,"Book club is at mine this month, bring nothing"
+2025-07-16T19:07:48-04:00,sms:marcus-webb,Priya Sharma,1,Picking up the dry cleaning on my way
+2025-07-17T08:06:54-04:00,sms:marcus-webb,Priya Sharma,1,Pasta or stir fry tonight?
+2025-07-17T21:28:57-04:00,sms:marcus-webb,Marcus Webb,0,"Maya wants the blue cup, apparently this is a crisis"
+2025-07-18T11:17:55-04:00,sms:marcus-webb,Priya Sharma,1,"Car is making the noise again, taking it in Saturday"
+2025-07-22T09:07:50-04:00,sms:marcus-webb,Priya Sharma,1,"Got her, we are at the park"
+2025-07-28T14:38:57-04:00,sms:dee-alvarez,Dee Alvarez,0,"Book club is at mine this month, bring nothing"
+2025-07-30T08:33:52-04:00,sms:marcus-webb,Priya Sharma,1,"Maya wants the blue cup, apparently this is a crisis"
+2025-07-30T14:57:07-04:00,sms:dee-alvarez,Dee Alvarez,0,"My sister is in town next weekend, dinner?"
+2025-07-31T20:03:50-04:00,sms:marcus-webb,Marcus Webb,0,"Maya wants the blue cup, apparently this is a crisis"
+2025-08-01T07:03:08-04:00,sms:marcus-webb,Priya Sharma,1,yes
+2025-08-02T08:29:44-04:00,sms:marcus-webb,Marcus Webb,0,Can you grab Maya at 5 today? Meeting ran over
+2025-08-03T14:40:45-04:00,sms:marcus-webb,Marcus Webb,0,Leaving work now
+2025-08-05T20:29:21-04:00,sms:marcus-webb,Marcus Webb,0,Movie after she is down?
+2025-08-09T08:53:26-04:00,sms:marcus-webb,Marcus Webb,0,Did you pay the water bill or should I

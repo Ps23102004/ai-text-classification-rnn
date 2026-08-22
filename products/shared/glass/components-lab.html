@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid Glass — component bench</title>
+
+<!-- ===========================================================================
+     COMPONENT BENCH  ·  products/shared/glass/components-lab.html
+
+     The test harness for THE COMPONENT KIT ONLY: css/components.css and
+     js/components.js, composed on top of the real tokens.css, material.css,
+     motion.css, material.js and glass-motion.js / glass-morph.js -- nothing
+     here is a stand-in, every file loaded below ships.
+     =========================================================================== -->
+
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/material.css">
+<link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/components.css">
+
+<style>
+html { font-size: 100%; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  color: var(--ink-1);
+  background: var(--bg-app);
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1;
+  background:
+    radial-gradient(60vmax 48vmax at 12% 8%,  oklch(0.72 0.16 262 / 0.38), transparent 62%),
+    radial-gradient(52vmax 44vmax at 88% 14%, oklch(0.74 0.15 160 / 0.30), transparent 60%),
+    radial-gradient(58vmax 50vmax at 74% 92%, oklch(0.70 0.17  25 / 0.26), transparent 62%),
+    radial-gradient(44vmax 40vmax at 22% 82%, oklch(0.78 0.14  78 / 0.26), transparent 60%),
+    var(--bg-app);
+}
+.wrap { max-width: 78rem; margin: 0 auto; padding: var(--sp-8) var(--sp-6) 9rem; }
+h1 { font-size: var(--t-large); line-height: var(--lh-large); letter-spacing: var(--tr-large);
+     font-weight: var(--fw-display); margin: 0 0 var(--sp-2); }
+h2 { font-size: var(--t-title2); line-height: var(--lh-title); letter-spacing: var(--tr-title2);
+     font-weight: var(--fw-title); margin: 0 0 var(--sp-1); }
+p { margin: 0 0 var(--sp-3); max-width: var(--measure); }
+.sub { color: var(--ink-2); font-size: var(--t-subhead); line-height: var(--lh-subhead); margin: 0; }
+section { margin-block: var(--sp-10); }
+.hd { display: flex; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; margin-bottom: var(--sp-5); }
+.panel { padding: var(--sp-6); }
+.grid { display: grid; gap: var(--sp-5); }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.row-flex { display: flex; gap: var(--sp-3); flex-wrap: wrap; align-items: center; }
+.checker {
+  background-image:
+    linear-gradient(45deg, oklch(0 0 0 / 0.35) 25%, transparent 25%),
+    linear-gradient(-45deg, oklch(0 0 0 / 0.35) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, oklch(0 0 0 / 0.35) 75%),
+    linear-gradient(-45deg, transparent 75%, oklch(0 0 0 / 0.35) 75%),
+    linear-gradient(115deg, oklch(0.62 0.20 25), oklch(0.86 0.17 92) 46%, oklch(0.70 0.16 200));
+  background-size: 12px 12px, 12px 12px, 12px 12px, 12px 12px, 100% 100%;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0, 0 0;
+}
+.bar { position: fixed; inset-inline: 0; inset-block-end: var(--sp-4);
+       display: flex; justify-content: center; z-index: 90; pointer-events: none; }
+.bar > div { pointer-events: auto; display: flex; gap: var(--sp-4); align-items: center;
+             flex-wrap: wrap; justify-content: center; padding: var(--sp-3) var(--sp-5);
+             border-radius: var(--r-full); corner-shape: var(--corner-round);
+             max-inline-size: calc(100vw - var(--sp-8)); }
+.bar label.grp { font-size: var(--t-caption); color: var(--ink-2-glass); margin-inline-end: var(--sp-1); }
+.seg-mini { display: inline-flex; padding: var(--sp-05); gap: var(--sp-05);
+       background: oklch(0 0 0 / 0.18); border-radius: var(--r-2); corner-shape: var(--corner); }
+.seg-mini > label { border: 0; background: transparent; padding: var(--sp-1) var(--sp-3);
+               min-block-size: 2rem; color: var(--ink-2-glass); font-size: var(--t-footnote);
+               display: flex; align-items: center; cursor: pointer; }
+.seg-mini input { position: absolute; opacity: 0; pointer-events: none; }
+.seg-mini > label:has(input:checked) { background: var(--bg-opaque); color: var(--ink-1); }
+.seg-mini > label:has(input:focus-visible) { box-shadow: var(--focus-ring); border-radius: var(--r-2); }
+.field-preview svg { inline-size: 1.125rem; block-size: 1.125rem; }
+code { font-family: var(--font-mono); font-size: 0.92em; }
+</style>
+
+<body data-lg-scroll-edge>
+
+<div class="wrap">
+  <header>
+    <h1>Component bench</h1>
+    <p class="sub">Buttons, segmented control, toolbar, sidebar, sheet, list rows with
+      disclosure, fields, select, toggle, slider, search, tabs, tooltip, toast, progress,
+      spinner, empty state, drop zone — every part of <code>css/components.css</code> and
+      <code>js/components.js</code> against the real tokens and materials.</p>
+  </header>
+
+  <!-- ================= buttons ================= -->
+  <section id="s-buttons">
+    <div class="hd"><h2>Buttons</h2><p class="sub">Plain · prominent · destructive</p></div>
+    <div class="lg-glass lg-l1 panel">
+      <div class="row-flex">
+        <button class="lg-btn lg-btn--plain lg-press">Plain</button>
+        <button class="lg-btn lg-btn--prominent lg-press">Prominent</button>
+        <button class="lg-btn lg-btn--destructive lg-press">Delete case</button>
+        <button class="lg-btn lg-btn--plain lg-btn--comfort lg-press">Comfort (56px)</button>
+        <button class="lg-btn lg-btn--plain lg-btn--compact lg-press">Compact</button>
+        <button class="lg-btn lg-btn--plain lg-btn--icon lg-press" aria-label="Add">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4v12M4 10h12"/></svg>
+        </button>
+        <button class="lg-btn lg-btn--prominent lg-press" disabled>Disabled</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= segmented ================= -->
+  <section id="s-seg">
+    <div class="hd"><h2>Segmented control</h2><p class="sub">Real radios; the knob is one <code>transform</code>.</p></div>
+    <div class="lg-glass lg-l1 panel">
+      <fieldset class="lg-segmented" style="border:0; margin:0; padding:var(--sp-05);">
+        <legend class="sub" style="padding-inline:var(--sp-3); margin-bottom:var(--sp-2)">View</legend>
+        <span class="lg-segmented__opt"><input type="radio" name="view" id="v1" checked><label for="v1">Cards</label></span>
+        <span class="lg-segmented__opt"><input type="radio" name="view" id="v2"><label for="v2">Timeline</label></span>
+        <span class="lg-segmented__opt"><input type="radio" name="view" id="v3"><label for="v3">Table</label></span>
+      </fieldset>
+    </div>
+  </section>
+
+  <!-- ================= toolbar + sidebar ================= -->
+  <section id="s-chrome">
+    <div class="hd"><h2>Toolbar &amp; sidebar</h2><p class="sub">L2 floating chrome, L1 in-flow panel.</p></div>
+    <div class="lg-glass lg-l2 lg-toolbar" style="margin-bottom:var(--sp-4)">
+      <span class="lg-toolbar__title">Exhibit A</span>
+      <span class="lg-toolbar__divider"></span>
+      <div class="lg-search">
+        <svg class="lg-search__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="M17 17l-4-4"/></svg>
+        <input type="text" placeholder="Search messages…" aria-label="Search messages">
+        <button type="button" class="lg-search__clear" aria-label="Clear search">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 5l10 10M15 5L5 15"/></svg>
+        </button>
+      </div>
+      <span class="lg-toolbar__spacer"></span>
+      <div class="lg-toolbar__group">
+        <button class="lg-btn lg-btn--borderless lg-btn--icon lg-press" aria-label="Filter" data-lg-tooltip="Filter messages">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h14M6 10h8M9 15h2"/></svg>
+        </button>
+        <button class="lg-btn lg-btn--prominent lg-press">Generate exhibit</button>
+      </div>
+    </div>
+    <div style="display:flex; gap:var(--sp-4); flex-wrap:wrap;">
+      <div class="lg-glass lg-l1 lg-sidebar" style="flex:none;">
+        <div class="lg-sidebar__section">
+          <span class="lg-sidebar__label">Views</span>
+          <a href="#" class="lg-sidebar__item lg-hit" aria-current="page">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="14" height="14" rx="2"/></svg>
+            All evidence<span class="lg-sidebar__count tnum">2,014</span>
+          </a>
+          <a href="#" class="lg-sidebar__item lg-hit">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3v14M3 10h14"/></svg>
+            Calibration
+          </a>
+          <a href="#" class="lg-sidebar__item lg-hit">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 10h12M4 6h12M4 14h8"/></svg>
+            Timeline
+          </a>
+        </div>
+        <div class="lg-sidebar__section">
+          <span class="lg-sidebar__label">Objection clusters</span>
+          <a href="#" class="lg-sidebar__item lg-hit">Pricing<span class="lg-sidebar__count tnum">41</span></a>
+          <a href="#" class="lg-sidebar__item lg-hit">Timeline<span class="lg-sidebar__count tnum">17</span></a>
+        </div>
+      </div>
+      <div class="lg-glass lg-l1 panel" style="flex:1; min-inline-size:16rem;">
+        <p class="sub" style="margin:0">Sidebar content composes <code>.lg-l1</code>; the toolbar above composes
+          <code>.lg-l2</code> — the material is always the author's choice, this file only lays it out.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= sheet ================= -->
+  <section id="s-sheet">
+    <div class="hd"><h2>Sheet</h2><p class="sub">Morphs out of its trigger; L3 glass; focus-trapped; Escape to close.</p></div>
+    <div class="lg-glass lg-l1 panel">
+      <button id="sheet-trigger" class="lg-btn lg-btn--prominent lg-press" data-lg-sheet-trigger="sheet-host">
+        Review calibration
+      </button>
+    </div>
+  </section>
+  <div class="lg-sheet-host" id="sheet-host" hidden>
+    <div class="lg-glass lg-l3 lg-sheet" role="dialog" aria-labelledby="sheet-title">
+      <div class="lg-sheet__header">
+        <div>
+          <h3 class="lg-sheet__title" id="sheet-title">Calibration · 40 labelled</h3>
+          <p class="lg-sheet__subtitle">Threshold held at 0.62 after the last commit.</p>
+        </div>
+        <button class="lg-btn lg-btn--borderless lg-btn--icon lg-press" aria-label="Close" data-lg-sheet-close>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5l10 10M15 5L5 15"/></svg>
+        </button>
+      </div>
+      <div class="lg-sheet__body">
+        <p class="sub">Precision <span class="tnum">0.914</span> ± <span class="tnum">0.038</span> · Recall
+          <span class="tnum">0.871</span> ± <span class="tnum">0.044</span></p>
+        <p class="sub">Exhibit id <code class="tnum" style="font-variant-numeric: var(--num-ident)">ev_e192f5bd9026f2e4</code></p>
+      </div>
+      <div class="lg-sheet__footer">
+        <button class="lg-btn lg-btn--plain lg-press" data-lg-sheet-close>Cancel</button>
+        <button class="lg-btn lg-btn--prominent lg-press" data-lg-sheet-close>Commit label</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= list + disclosure ================= -->
+  <section id="s-list">
+    <div class="hd">
+      <h2>List rows, with disclosure</h2>
+      <p class="sub">Native <code>&lt;details&gt;</code>; density toggle keeps the 44px target via <code>::after</code>.</p>
+    </div>
+    <ul class="lg-list" style="list-style:none; padding:0; margin:0;">
+      <li>
+        <button class="lg-row lg-hit" type="button">
+          <span class="lg-row__lead"><span class="lg-row__icon">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M3 5l7 5 7-5"/></svg>
+          </span></span>
+          <span class="lg-row__body">
+            <span class="lg-row__title">Notice of intent to levy — CP504</span>
+            <span class="lg-row__subtitle">Amount due $4,182.60 · Respond by 2026-09-14</span>
+          </span>
+          <span class="lg-row__trail tnum">0.94</span>
+        </button>
+      </li>
+      <li>
+        <details class="lg-row lg-disclosure">
+          <summary class="lg-disclosure-summary lg-hit">
+            <svg class="lg-disclosure__chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4l6 6-6 6"/></svg>
+            <span class="lg-row__lead"><span class="lg-row__avatar">JR</span></span>
+            <span class="lg-row__body">
+              <span class="lg-row__title">Re: coverage gap, Nov–Mar</span>
+              <span class="lg-row__subtitle">3 messages · last Aug 12</span>
+            </span>
+            <span class="lg-row__trail tnum">ev_9f21</span>
+          </summary>
+          <div class="lg-row-detail-wrap">
+            <div class="lg-row-detail">
+              <p class="sub" style="margin:0 0 var(--sp-2)">"We were told coverage lapsed Nov 3 but the letter says Mar 1 — which is it?"</p>
+              <p class="sub" style="margin:0">Model-proposed label: <strong style="color:var(--unknown)">UNKNOWN — needs review</strong></p>
+            </div>
+          </div>
+        </details>
+      </li>
+      <li>
+        <details class="lg-row lg-disclosure">
+          <summary class="lg-disclosure-summary lg-hit">
+            <svg class="lg-disclosure__chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4l6 6-6 6"/></svg>
+            <span class="lg-row__lead"><span class="lg-row__avatar">MK</span></span>
+            <span class="lg-row__body">
+              <span class="lg-row__title">Statement of account, page 2 of 4</span>
+              <span class="lg-row__subtitle">Scanned · hash verified</span>
+            </span>
+            <span class="lg-row__trail tnum">0.61</span>
+          </summary>
+          <div class="lg-row-detail-wrap">
+            <div class="lg-row-detail">
+              <p class="sub" style="margin:0">Content hash <code style="font-variant-numeric: var(--num-ident)">c19a…0e42</code> matches the source PDF byte-for-byte.</p>
+            </div>
+          </div>
+        </details>
+      </li>
+    </ul>
+    <div class="row-flex" style="margin-top:var(--sp-4)">
+      <span class="sub">Density:</span>
+      <span class="seg-mini" id="seg-density" style="background:var(--bg-sunken); border:1px solid var(--hairline)">
+        <label style="color:var(--ink-2)"><input type="radio" name="density" value="" checked>Comfortable</label>
+        <label style="color:var(--ink-2)"><input type="radio" name="density" value="compact">Compact</label>
+      </span>
+    </div>
+  </section>
+
+  <!-- ================= fields ================= -->
+  <section id="s-fields">
+    <div class="hd"><h2>Text field, select, toggle, slider</h2></div>
+    <div class="lg-glass lg-l1 panel grid grid-2">
+      <label class="lg-field">
+        <span class="lg-field__label">Case number</span>
+        <span class="lg-field__control">
+          <input class="lg-input lg-input--ident" type="text" value="CP504 · 0O0159">
+        </span>
+        <span class="lg-field__hint">Slashed zero so 0 and O never get confused when read aloud.</span>
+      </label>
+      <label class="lg-field">
+        <span class="lg-field__label">Notes</span>
+        <span class="lg-field__control">
+          <input class="lg-input" type="text" aria-invalid="true" aria-describedby="err1" placeholder="Required">
+        </span>
+        <span class="lg-field__error" id="err1">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm1 12H9v-2h2zm0-4H9V6h2z"/></svg>
+          This field is required.
+        </span>
+      </label>
+      <label class="lg-field">
+        <span class="lg-field__label">Jurisdiction</span>
+        <span class="lg-select">
+          <select>
+            <option>U.S. Tax Court</option>
+            <option>State Superior Court</option>
+            <option>Small Claims</option>
+          </select>
+          <svg class="lg-select__chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l5 5 5-5"/></svg>
+        </span>
+      </label>
+      <div class="lg-field">
+        <span class="lg-field__label">Reduce transparency</span>
+        <label class="lg-toggle">
+          <input type="checkbox" role="switch">
+          <span class="lg-toggle__label">Off</span>
+        </label>
+      </div>
+      <div class="lg-slider-field">
+        <div class="lg-slider-field__row">
+          <span class="lg-field__label">Decision threshold</span>
+          <span class="lg-slider-field__value tnum">62</span>
+        </div>
+        <input class="lg-slider" type="range" min="0" max="100" value="62">
+      </div>
+      <div class="lg-field">
+        <span class="lg-field__label">Textarea</span>
+        <textarea class="lg-textarea" placeholder="Additional context…"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= tabs ================= -->
+  <section id="s-tabs">
+    <div class="hd"><h2>Tabs</h2><p class="sub">Arrow-key roving over <code>role="tab"</code>.</p></div>
+    <div class="lg-glass lg-l1 panel">
+      <div class="lg-tabs">
+        <div class="lg-tablist" role="tablist" aria-label="Exhibit sections">
+          <button class="lg-tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true">Overview</button>
+          <button class="lg-tab" role="tab" id="tab-2" aria-controls="panel-2">Evidence</button>
+          <button class="lg-tab" role="tab" id="tab-3" aria-controls="panel-3">Timeline</button>
+        </div>
+        <div class="lg-tabpanel" role="tabpanel" id="panel-1" aria-labelledby="tab-1" tabindex="0">
+          <p class="sub" style="margin:0">2,014 messages · calibrated at 40 labels · threshold 0.62.</p>
+        </div>
+        <div class="lg-tabpanel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" tabindex="0" hidden>
+          <p class="sub" style="margin:0">18 exhibits selected, all above threshold.</p>
+        </div>
+        <div class="lg-tabpanel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" tabindex="0" hidden>
+          <p class="sub" style="margin:0">127-day coverage gap, Nov–Mar — no data in any source.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= tooltip / toast ================= -->
+  <section id="s-tt">
+    <div class="hd"><h2>Tooltip &amp; toast</h2></div>
+    <div class="lg-glass lg-l1 panel row-flex">
+      <button class="lg-btn lg-btn--plain lg-press" data-lg-tooltip="Opaque, small, fast — not glass by design.">Hover for tooltip</button>
+      <button class="lg-btn lg-btn--plain lg-press" id="toast-good">Show good toast</button>
+      <button class="lg-btn lg-btn--plain lg-press" id="toast-caution">Show caution toast</button>
+      <button class="lg-btn lg-btn--plain lg-press" id="toast-critical">Show critical toast</button>
+    </div>
+  </section>
+
+  <!-- ================= progress / spinner ================= -->
+  <section id="s-progress">
+    <div class="hd"><h2>Progress &amp; spinner</h2></div>
+    <div class="lg-glass lg-l1 panel grid" style="gap:var(--sp-5)">
+      <div>
+        <p class="sub" style="margin-bottom:var(--sp-2)">Determinate — <span id="prog-val" class="tnum">62</span>%</p>
+        <div class="lg-progress" id="prog-det"><div class="lg-progress__fill"></div></div>
+      </div>
+      <div>
+        <p class="sub" style="margin-bottom:var(--sp-2)">Indeterminate</p>
+        <div class="lg-progress" data-indeterminate="true"><div class="lg-progress__fill"></div></div>
+      </div>
+      <div class="row-flex">
+        <div class="lg-spinner" role="status" aria-label="Loading"></div>
+        <div class="lg-spinner lg-spinner--lg" role="status" aria-label="Loading"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= empty state ================= -->
+  <section id="s-empty">
+    <div class="hd"><h2>Empty state</h2></div>
+    <div class="lg-glass lg-l1">
+      <div class="lg-empty">
+        <span class="lg-empty__icon">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M3 5l7 5 7-5"/></svg>
+        </span>
+        <h3 class="lg-empty__title">No messages match this filter</h3>
+        <p class="lg-empty__detail">Try widening the date range or clearing the objection cluster filter.</p>
+        <div class="lg-empty__actions">
+          <button class="lg-btn lg-btn--plain lg-press">Clear filters</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= drop zone ================= -->
+  <section id="s-drop">
+    <div class="hd"><h2>File drop zone</h2><p class="sub">Real drag-over state; click or drop.</p></div>
+    <label class="lg-dropzone" id="dz">
+      <input type="file" multiple accept="image/*,.pdf">
+      <svg class="lg-dropzone__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 3v10M6 9l4-4 4 4"/><path d="M4 15v1a2 2 0 002 2h8a2 2 0 002-2v-1"/></svg>
+      <span class="lg-dropzone__title">Drop a photo of the letter, or click to browse</span>
+      <span class="lg-dropzone__hint">JPG, PNG or PDF</span>
+      <div class="lg-dropzone__files"></div>
+    </label>
+  </section>
+
+  <!-- ================= refraction acceptance (DESIGN.md 2.5 §11.3) ================= -->
+  <section id="s-refract">
+    <div class="hd"><h2>Refraction acceptance</h2><p class="sub">Checkerboard should bow within the outer ~7px and stay straight through the middle.</p></div>
+    <div class="checker" style="border-radius:var(--r-4); block-size:12rem; padding:var(--sp-6); display:grid; place-items:center;">
+      <div class="lg-glass lg-l2" style="inline-size:20rem; block-size:8rem;"></div>
+    </div>
+  </section>
+</div>
+
+<!-- floating L2 control bar -->
+<div class="bar">
+  <div class="lg-glass lg-l2">
+    <span class="grp">Theme</span>
+    <span class="seg-mini" id="seg-theme">
+      <label><input type="radio" name="theme" value="" checked>Auto</label>
+      <label><input type="radio" name="theme" value="light">Light</label>
+      <label><input type="radio" name="theme" value="dark">Dark</label>
+    </span>
+    <span class="grp">Motion</span>
+    <span class="seg-mini" id="seg-motion">
+      <label><input type="radio" name="motion" value="" checked>Auto</label>
+      <label><input type="radio" name="motion" value="reduce">Reduce</label>
+    </span>
+    <span class="grp">Transparency</span>
+    <span class="seg-mini" id="seg-transparency">
+      <label><input type="radio" name="transparency" value="" checked>Auto</label>
+      <label><input type="radio" name="transparency" value="reduce">Reduce</label>
+    </span>
+    <span class="grp">Contrast</span>
+    <span class="seg-mini" id="seg-contrast">
+      <label><input type="radio" name="contrast" value="" checked>Auto</label>
+      <label><input type="radio" name="contrast" value="more">More</label>
+    </span>
+  </div>
+</div>
+
+<script type="module">
+import './js/material.js';
+import { initMotion } from './js/glass-motion.js';
+import { initComponents, toast, setProgress } from './js/components.js';
+
+initMotion(document);
+initComponents(document);
+
+/* toasts */
+document.getElementById('toast-good').addEventListener('click', () =>
+  toast({ title: 'Label committed', detail: 'Message 27 of 40', tone: 'good' }));
+document.getElementById('toast-caution').addEventListener('click', () =>
+  toast({ title: 'Wide confidence interval', detail: '± 0.14 at this threshold', tone: 'caution' }));
+document.getElementById('toast-critical').addEventListener('click', () =>
+  toast({ title: 'Hash mismatch', detail: 'ev_e192f5bd9026f2e4', tone: 'critical', duration: 0 }));
+
+/* progress + slider label live-sync (demo only) */
+const progVal = document.getElementById('prog-val');
+const progDet = document.getElementById('prog-det');
+setProgress(progDet, 62, 100);
+const slider = document.querySelector('.lg-slider');
+slider.addEventListener('input', () => {
+  const v = Number(slider.value);
+  progVal.textContent = v;
+  setProgress(progDet, v, 100);
+});
+
+/* density toggle */
+document.getElementById('seg-density').addEventListener('change', (e) => {
+  const v = e.target.value;
+  if (v) document.documentElement.dataset.density = v;
+  else delete document.documentElement.dataset.density;
+});
+
+/* accessibility-state switches */
+for (const [id, attr] of [['seg-theme', 'theme'], ['seg-motion', 'motion'],
+                          ['seg-transparency', 'transparency'], ['seg-contrast', 'contrast']]) {
+  document.getElementById(id).addEventListener('change', (e) => {
+    const v = e.target.value;
+    if (v) document.documentElement.dataset[attr] = v;
+    else delete document.documentElement.dataset[attr];
+  });
+}
+
+window.__labReady = true;
+</script>
+</body>
+</html>

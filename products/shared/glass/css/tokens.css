@@ -1,0 +1,1174 @@
+/* ============================================================================
+   LIQUID GLASS -- TOKEN LAYER
+   products/shared/glass/css/tokens.css
+
+   The contract. Everything Mailroom, Exhibit A and Thousand Readers build on.
+   Read DESIGN.md for the derivations; every number here is justified there and
+   reproducible with products/shared/glass/scripts/*.py.
+
+   Load order:   tokens.css -> base.css -> materials.css -> components.css
+   This file declares NOTHING but custom properties (plus two @property blocks,
+   one color-scheme, and the forced-colors mapping). It paints nothing.
+
+   STRUCTURE
+     1  @property registrations
+     2  Tier 0 : theme-independent primitives (palette, springs, type, geometry)
+     3  Tier 1 : LIGHT role tokens              -- bare :root
+     4  Tier 1 : DARK role values               -- --dk-* , defined once
+     5  Dark state A : prefers-color-scheme, guarded against an explicit light
+     6  Dark state B : [data-theme="dark"]
+     7  Product + density hooks
+     8  Reduced transparency          (media + manual)
+     9  Increased contrast            (media + manual)
+    10  Reduced motion                (media + manual)
+    11  Quality governor
+    12  @supports fallbacks and forced-colors
+
+   TWO CONVENTIONS THAT LOOK ODD AND ARE DELIBERATE
+     a) `--lens-*: ;` (empty value) is how a filter-function is switched OFF
+        inside a filter LIST. `none` is not a legal list item; an empty custom
+        property substitutes to nothing, which is. Do not "fix" these to `none`.
+     b) Dark VALUES live once, in section 4, as --dk-*. Sections 5 and 6 are two
+        identical MAPPING lists. There is no build step to keep them in sync, so
+        they are kept adjacent and banner-marked. Edit both or neither.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1  @PROPERTY REGISTRATIONS
+   Typed so they interpolate on transitions instead of snapping, and so a bad
+   value falls back to the initial rather than invalidating the whole rule.
+   ========================================================================== */
+
+@property --light-x   { syntax: "<number>";     inherits: true; initial-value: 0.5;  }
+@property --light-y   { syntax: "<number>";     inherits: true; initial-value: 0.12; }
+@property --lx        { syntax: "<percentage>"; inherits: true; initial-value: 50%;  }
+@property --ly        { syntax: "<percentage>"; inherits: true; initial-value: 50%;  }
+@property --spec-gain { syntax: "<number>";     inherits: true; initial-value: 0.85; }
+@property --sheen-a   { syntax: "<number>";     inherits: true; initial-value: 0.10; }
+@property --type-scale{ syntax: "<number>";     inherits: true; initial-value: 1;    }
+@property --scrim-a   { syntax: "<number>";     inherits: true; initial-value: 0.28; }
+
+
+/* ==========================================================================
+   2  TIER 0 -- THEME-INDEPENDENT PRIMITIVES
+   Raw material. Never referenced directly by a component; components read the
+   Tier 1 role tokens in section 3.
+   ========================================================================== */
+
+:root {
+
+  /* --- 2.1  Neutral ramp -------------------------------------------------
+     Hue 265, a cool blue-violet, at low chroma peaking in the mid-tones.
+     WHY 265 and not grey (DESIGN.md 5.1): a truly neutral dark reads brown on
+     real panels; every semantic in this system is warm, so a cool neutral
+     maximises separation; and Mailroom photographs paper, which is warm -- the
+     interface must not look like the letter it is explaining.
+     Chroma tapers to 0.003 at both ends because fixed chroma at extreme
+     lightness stops reading as a tint and starts reading as a cast.          */
+  --n-000:  oklch(1.000 0.0000 265);   /* #FFFFFF  specular / paper only      */
+  --n-025:  oklch(0.988 0.0030 265);   /* #FAFBFD  light app background       */
+  --n-050:  oklch(0.970 0.0045 265);   /* #F4F5F8  dark-theme primary ink     */
+  --n-100:  oklch(0.945 0.0065 265);   /* #EBEDF1                             */
+  --n-150:  oklch(0.908 0.0090 265);   /* #DEE1E7                             */
+  --n-200:  oklch(0.852 0.0120 265);   /* #CACED6  light hairline             */
+  --n-300:  oklch(0.735 0.0160 265);   /* #A4A9B4  dark secondary ink         */
+  --n-400:  oklch(0.615 0.0185 265);   /* #7F8590  control border, BOTH themes */
+  --n-500:  oklch(0.500 0.0205 265);   /* #5D636F  light secondary ink        */
+  --n-600:  oklch(0.400 0.0200 265);   /* #424853  light strong border        */
+  --n-700:  oklch(0.330 0.0185 265);   /* #31353F  light secondary ON GLASS   */
+  --n-750:  oklch(0.290 0.0175 265);   /* #272B34                             */
+  --n-800:  oklch(0.252 0.0160 265);   /* #1E222A  light primary ink          */
+  --n-850:  oklch(0.218 0.0145 265);   /* #171A21                             */
+  --n-900:  oklch(0.186 0.0130 265);   /* #101319  dark app background        */
+  --n-950:  oklch(0.150 0.0110 265);   /* #090B10                             */
+  --n-975:  oklch(0.118 0.0090 265);   /* #040508  ink ON BRIGHT FILLS        */
+  --n-1000: oklch(0.070 0.0060 265);   /* #010102  print ink                  */
+
+  /* --- 2.2  Accent -- hue 262, deliberately inside the neutral's family ----
+     An accent that is a saturated cousin of the neutral reads as the system's
+     own voice. Two tokens per theme because one value cannot be both readable
+     text on pale ground AND a fill carrying white text.                      */
+  --accent-l-ink:   oklch(0.540 0.195 262);  /* #2865DE  5.07:1 on --n-025    */
+  --accent-l-fill:  oklch(0.545 0.195 262);  /* #2967DF  white on it 5.14:1   */
+  --accent-d-ink:   oklch(0.795 0.100 262);  /* #99BDFD  9.76:1 on --n-900    */
+  --accent-d-fill:  oklch(0.760 0.120 262);  /* #87B1FD  n-975 on it 9.41:1   */
+
+  /* --- 2.3  Semantics -- four, none of them the accent ---------------------
+     good     158/160  blue-leaning green; a yellow-green collapses into amber
+                       under deuteranopia
+     caution   75/80   amber; "slow down" without "stop"
+     critical  25      red held toward magenta, separable from amber for
+                       protanopes
+     unknown  305      muted violet: the one hue nobody reads as good or bad.
+                       ALWAYS paired with --pattern-nodata -- absence of
+                       evidence must never be mistakable for a measured zero. */
+  --good-l-ink:      oklch(0.505 0.115 158); /* #0B784A  5.36:1               */
+  --good-l-fill:     oklch(0.520 0.120 158); /* #067D4D  white 5.19:1         */
+  --good-d-ink:      oklch(0.820 0.150 160); /* #59E1A2 11.32:1               */
+  --good-d-fill:     oklch(0.760 0.145 160); /* #48CD91  n-975 10.07:1        */
+  --caution-l-ink:   oklch(0.520 0.110  75); /* #8D5E00  5.43:1               */
+  --caution-l-fill:  oklch(0.800 0.155  78); /* #F4AF2D  n-975 10.69:1        */
+  --caution-d-ink:   oklch(0.845 0.145  82); /* #FBC24E 11.45:1               */
+  --caution-d-fill:  oklch(0.800 0.155  80); /* #F1B12B  n-975 10.71:1        */
+  --critical-l-ink:  oklch(0.530 0.205  25); /* #C71626  5.68:1               */
+  --critical-l-fill: oklch(0.545 0.210  25); /* #CE1828  white 5.53:1         */
+  --critical-d-ink:  oklch(0.760 0.138  25); /* #FD8C84  8.19:1               */
+  --critical-d-fill: oklch(0.680 0.185  25); /* #F5605B  n-975 6.49:1         */
+  --unknown-l-ink:   oklch(0.520 0.080 305); /* #745D8E  5.50:1               */
+  --unknown-l-fill:  oklch(0.545 0.085 305); /* #7C6398  white 5.13:1         */
+  --unknown-d-ink:   oklch(0.800 0.100 305); /* #CDAEF2  9.64:1               */
+  --unknown-d-fill:  oklch(0.750 0.115 305); /* #BF9BE8  n-975 8.78:1         */
+
+  /* High-contrast pairs, all measured at 7.05:1 on their theme's app bg.
+     Used by section 9 (prefers-contrast: more).                              */
+  --accent-l-ink-hc:   oklch(0.466 0.200 262);  /* #0C4CC7 */
+  --good-l-ink-hc:     oklch(0.442 0.104 158);  /* #00643C */
+  --caution-l-ink-hc:  oklch(0.459 0.097  75);  /* #774E00 */
+  --critical-l-ink-hc: oklch(0.478 0.194  25);  /* #B1001A */
+  --unknown-l-ink-hc:  oklch(0.464 0.090 305);  /* #654B81 */
+  --accent-d-ink-hc:   oklch(0.705 0.110 262);  /* #7AA0E5 */
+  --good-d-ink-hc:     oklch(0.685 0.150 160);  /* #19B579 */
+  --caution-d-ink-hc:  oklch(0.707 0.146  82);  /* #CD9600 */
+  --critical-d-ink-hc: oklch(0.719 0.140  25);  /* #EF7E77 */
+  --unknown-d-ink-hc:  oklch(0.713 0.100 305);  /* #B192D5 */
+
+  /* Mailroom-only 7:1 verdict fills (DESIGN.md 10.1). The default fills clear
+     4.5:1; these clear Mailroom's 7:1 body floor for the verdict LABEL.       */
+  --verdict-real-7:     oklch(0.452 0.106 158); /* #00673E  white 7.00:1      */
+  --verdict-scam-7:     oklch(0.487 0.190  25); /* #B21020  white 7.00:1      */
+  --verdict-unverif-7:  oklch(0.683 0.143  78); /* #C98C00  n-975 7.00:1      */
+
+  /* --- 2.4  Springs -------------------------------------------------------
+     Solved from m / x'' + c / x' + k / x = 0, x(0)=1, x'(0)=0. Duration is the
+     SETTLING time (|1-p| < 0.0015 forever after), not a chosen number. Stops
+     are placed by error-driven recursive subdivision, tolerance 0.0022.
+     Reproduce: python3 scripts/spring.py
+
+       name    m    k     c      w0      zeta    overshoot  duration
+       snappy  1.0  780   54.0   27.93   0.9668  none        281ms
+       smooth  1.0  290   34.5   17.03   1.0130  none        535ms
+       bouncy  1.0  430   26.0   20.74   0.6269  7.98%       485ms
+       exit    1.0  910   66.2   30.17   1.0973  none        362ms
+
+     EASING AND DURATION ARE A MATCHED PAIR. A spring curve run at the wrong
+     duration is a different spring. Always use --spring-x with --dur-x.       */
+
+  --spring-snappy: linear(0, 0.0064 1.49%, 0.0237 2.98%, 0.0519 4.60%, 0.0947 6.51%,
+    0.1666 9.22%, 0.3672 16.10%, 0.4627 19.53%, 0.5454 22.79%, 0.6191 26.04%,
+    0.6955 29.95%, 0.7591 33.85%, 0.8113 37.76%, 0.8534 41.67%, 0.8921 46.26%,
+    0.9259 51.69%, 0.9498 57.12%, 0.9688 63.54%, 0.9817 70.50%, 0.9905 78.73%, 1);
+
+  --spring-smooth: linear(0, 0.0048 1.12%, 0.0181 2.24%, 0.0400 3.45%, 0.0737 4.88%,
+    0.1480 7.46%, 0.3614 13.99%, 0.4622 17.25%, 0.5484 20.35%, 0.6242 23.44%,
+    0.6922 26.66%, 0.7495 29.88%, 0.8051 33.69%, 0.8492 37.50%, 0.8885 41.88%,
+    0.9225 47.05%, 0.9465 52.22%, 0.9657 58.33%, 0.9797 65.49%, 0.9892 73.96%, 1);
+
+  --spring-bouncy: linear(0, 0.0078 1.27%, 0.0294 2.55%, 0.0657 3.93%, 0.1222 5.56%,
+    0.1740 6.83%, 0.2413 8.33%, 0.5099 13.89%, 0.6370 16.67%, 0.7504 19.44%,
+    0.8007 20.83%, 0.8465 22.22%, 0.8877 23.61%, 0.9243 25%, 0.9841 27.78%,
+    1.0272 30.56%, 1.0558 33.33%, 1.0683 35.24%, 1.0759 37.15%, 1.0795 39.22%,
+    1.0789 41.67%, 1.0686 46.12%, 1.0201 59.49%, 1.0005 68.40%, 0.9937 78.94%, 1);
+
+  --spring-exit: linear(0, 0.0046 0.91%, 0.0201 1.99%, 0.0440 3.07%, 0.0801 4.34%,
+    0.1376 6.06%, 0.3498 11.79%, 0.4489 14.65%, 0.5440 17.74%, 0.6257 20.83%,
+    0.6898 23.70%, 0.7439 26.56%, 0.7964 29.95%, 0.8386 33.33%, 0.8831 38%,
+    0.9204 43.52%, 0.9459 49.04%, 0.9658 55.56%, 0.9800 63.19%, 0.9894 72.22%, 1);
+
+  --dur-snappy: 281ms;
+  --dur-smooth: 535ms;
+  --dur-bouncy: 485ms;
+  --dur-exit:   362ms;
+
+  /* --- 2.5  Type ---------------------------------------------------------
+     System stack only. On a Mac this IS SF Pro, optically sized by the OS, for
+     zero bytes and no FOUT on a machine that is deliberately offline.         */
+  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+               system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+               "Liberation Mono", monospace;
+
+  /* Everything is a multiple of --t-unit so the ladder honours BOTH the user's
+     root font size AND the in-app text-size control at once.
+     NO FONT SIZE IS EVER EXPRESSED IN px. That rule is what makes the
+     browser's own text-size setting work.                                    */
+  --type-scale: 1;
+  --t-unit: calc(1rem * var(--type-scale));
+
+  /* iOS text-style ladder: 11 12 13 15 17 20 22 28 34. This is why it looks
+     native rather than "designed". Body is 17 because that is SF Pro Text's
+     design size -- below it the OS swaps optical masters.                      */
+  --t-caption2: calc(0.6875 * var(--t-unit));
+  --t-caption:  calc(0.75   * var(--t-unit));
+  --t-footnote: calc(0.8125 * var(--t-unit));
+  --t-subhead:  calc(0.9375 * var(--t-unit));
+  --t-body:     calc(1.0625 * var(--t-unit));
+  --t-headline: calc(1.0625 * var(--t-unit));  /* = body, at weight 600       */
+  --t-callout:  calc(1.125  * var(--t-unit));
+  --t-title3:   calc(1.25   * var(--t-unit));
+  --t-title2:   calc(1.375  * var(--t-unit));
+  --t-title1:   calc(1.75   * var(--t-unit));
+  --t-large:    calc(2.125  * var(--t-unit));
+  --t-display:  clamp(calc(2.5 * var(--t-unit)),
+                      calc(2 * var(--t-unit) + 2.5vw),
+                      calc(3.75 * var(--t-unit)));
+
+  /* Line height loosens toward small sizes and tightens toward large ones,
+     matching how optical sizing behaves.                                     */
+  --lh-caption:  1.35;
+  --lh-footnote: 1.38;
+  --lh-subhead:  1.44;
+  --lh-body:     1.47;
+  --lh-title:    1.26;
+  --lh-large:    1.14;
+  --lh-display:  1.06;
+
+  /* Tracking: positive at caption sizes, negative at display sizes -- the same
+     direction as Apple's tracking table. Without it 34px looks gappy and 11px
+     looks cramped.                                                            */
+  --tr-caption2:  0.012em;
+  --tr-caption:   0.010em;
+  --tr-footnote:  0.006em;
+  --tr-subhead:   0.002em;
+  --tr-body:      0em;
+  --tr-callout:  -0.002em;
+  --tr-title3:   -0.006em;
+  --tr-title2:   -0.011em;
+  --tr-title1:   -0.016em;
+  --tr-large:    -0.021em;
+  --tr-display:  -0.026em;
+
+  /* No weight below 400 exists in this system: a thin stem over glass loses
+     itself to the backdrop, and text over translucency is the whole premise.  */
+  --fw-body:     400;
+  --fw-emphasis: 500;
+  --fw-headline: 600;
+  --fw-title:    600;
+  --fw-display:  700;
+
+  /* Numerals. See DESIGN.md 6.4 for where each is REQUIRED and FORBIDDEN.     */
+  --num-tabular: tabular-nums;
+  --num-ident:   tabular-nums slashed-zero;   /* case numbers, hashes, ev_ ids */
+  --num-prose:   normal;                      /* numbers inside sentences      */
+
+  /* --- 2.6  Geometry ------------------------------------------------------
+     In rem, so corners scale with the type ramp. --corner is squircle for
+     everything at --r-2 and up; NOT for --r-1 (curvature too short to read,
+     looks like a bevel) and NOT for circles (a circle is a circle -- forcing a
+     superellipse on one is the second-biggest tell of a fake-Apple UI).       */
+  --corner:      squircle;
+  --corner-round: round;
+  --r-1:    0.375rem;   /* chips, tags, tiny badges            (round)        */
+  --r-2:    0.625rem;   /* buttons, inputs, segmented controls (squircle)     */
+  --r-3:    0.875rem;   /* cards, list groups, tables          (squircle)     */
+  --r-4:    1.25rem;    /* panels, popovers, floating bars     (squircle)     */
+  --r-5:    1.75rem;    /* sheets, modals, command palette     (squircle)     */
+  --r-full: 999px;      /* pills, avatars, switch knobs        (round)        */
+
+  /* Concentricity: nested corners must share a centre or the gap wobbles.
+     Set --r-outer and --pad on the parent, read --r-inner on the child.       */
+  --r-outer: var(--r-3);
+  --pad:     var(--sp-3);
+  --r-inner: max(var(--r-1), calc(var(--r-outer) - var(--pad)));
+
+  /* --- 2.7  Spacing -- 4px base, unit-relative so it scales with type ------ */
+  --sp-05: calc(0.125 * var(--t-unit));
+  --sp-1:  calc(0.25  * var(--t-unit));
+  --sp-2:  calc(0.5   * var(--t-unit));
+  --sp-3:  calc(0.75  * var(--t-unit));
+  --sp-4:  calc(1     * var(--t-unit));
+  --sp-5:  calc(1.25  * var(--t-unit));
+  --sp-6:  calc(1.5   * var(--t-unit));
+  --sp-8:  calc(2     * var(--t-unit));
+  --sp-10: calc(2.5   * var(--t-unit));
+  --sp-12: calc(3     * var(--t-unit));
+  --hit-min:     2.75rem;   /* 44px -- never smaller, in any density           */
+  --hit-comfort: 3.5rem;    /* 56px -- Mailroom's default                      */
+  --measure:     68ch;      /* reading column, in ch so it tracks type size   */
+
+  /* --- 2.8  Refraction switches ------------------------------------------
+     EMPTY VALUE = OFF. `none` is not a legal item inside a filter list; an
+     empty custom property substitutes to nothing, which is. See header note.
+     Bevel buckets keep the bevel roughly constant IN PIXELS across a 40px
+     control and a 720px sheet. scale is a fraction of the box because the
+     filter uses primitiveUnits="objectBoundingBox".                          */
+  --lens-sm: url("#lg-refract-sm");   /* bevel 22% of box, scale 0.075        */
+  --lens-md: url("#lg-refract-md");   /* bevel 12% of box, scale 0.055        */
+  --lens-lg: url("#lg-refract-lg");   /* bevel  6% of box, scale 0.030        */
+
+  /* --- 2.9  Specular geometry (theme-independent) ------------------------
+     Phong falloff I = max(0, cos(dtheta))^p with p = 14. p=8 spreads into a
+     glow, p=22 shrinks to a glint that vanishes on small controls.
+     conic-gradient measures clockwise from north and direction = (sinA,-cosA)
+     with screen y down, so A = atan2(dx, -dy).                               */
+  --lgt-dx: calc(var(--light-x) - 0.5);
+  --lgt-dy: calc(var(--light-y) - 0.5);
+  --light-angle: atan2(var(--lgt-dx), calc(-1 * var(--lgt-dy)));
+  --spec-i0: 1.00;   /* dtheta  0 deg */
+  --spec-i1: 0.807;  /*        10 deg */
+  --spec-i2: 0.419;  /*        20 deg */
+  --spec-i3: 0.134;  /*        30 deg */
+  --spec-i4: 0.008;  /*        45 deg */
+  --rim-w: 1.5px;    /* 1px under the no-squircle fallback (section 12)       */
+
+  /* --- 2.10 Non-colour encoding channels (Rule 3) ------------------------
+     Every one of these exists so that meaning survives greyscale printing,
+     deuteranopia, and a monochrome screen.                                    */
+  --pattern-nodata: repeating-linear-gradient(135deg,
+      transparent 0 5px, currentColor 5px 6px);
+  --pattern-nonsig: repeating-linear-gradient(45deg,
+      transparent 0 3px, currentColor 3px 4px);
+  --dash-precision: 6 3;   /* precision line is dashed, recall is solid       */
+  --dash-ci:        3 3;   /* confidence-band edge                            */
+  --rule-effect-0: 0px;    /* heat cell bottom rule, |effect| bucket 0        */
+  --rule-effect-1: 1px;
+  --rule-effect-2: 2px;
+  --rule-effect-3: 3px;
+
+  /* --- 2.11 Runtime flags ------------------------------------------------
+     Declared HERE, before their overrides. These are all plain `:root` rules,
+     so a default written after section 10/12 would win on source order and
+     silently clobber the override. Order is load-bearing.                    */
+  --motion-allowed: 1;    /* JS reads this before calling startViewTransition */
+  --parallax: 1;
+  --rim-bot-boost: 1;     /* raised to 1.35 when refraction is unavailable    */
+}
+
+
+/* ==========================================================================
+   3  TIER 1 -- LIGHT ROLE TOKENS  (bare :root; the default, un-stamped state)
+   Components read ONLY from here down. Nothing below Tier 1 should ever see a
+   --n-### or a --good-l-ink.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* --- 3.1  Ground and ink ---------------------------------------------- */
+  --bg-app:        var(--n-025);
+  --bg-app-2:      var(--n-050);
+  --bg-sunken:     var(--n-100);   /* wells, code blocks, table zebra         */
+  --bg-opaque:     var(--n-000);   /* Rule 1 surfaces: evidence, heat, photos */
+
+  --ink-1:         var(--n-800);   /* 16.24:1 on --bg-app                     */
+  --ink-2:         var(--n-500);   /*  5.68:1                                 */
+  --ink-3:         var(--n-400);   /* decorative/disabled ONLY, not body copy */
+  --ink-inverse:   var(--n-025);
+  --ink-on-fill:   var(--n-000);   /* deep fills carry white ink              */
+  --ink-on-bright: var(--n-975);   /* bright fills carry near-black ink       */
+
+  /* The COMPRESSED ink ramp used only on L2/L3 glass. --ink-2 measures 2.80:1
+     over the worst L2-light composite and is a bug there; this measures
+     5.70:1. glass-verify.js fails the page if --ink-2 appears on glass.      */
+  --ink-2-glass:   var(--n-700);
+
+  --hairline:      var(--n-200);   /* decorative separator, no floor applies  */
+  --border-control: var(--n-400);  /* 3.72:1 on n-000 -- the 3:1 UI boundary   */
+  --border-strong: var(--n-600);   /* 9.22:1 on n-000                         */
+
+  /* --- 3.2  Accent and semantics ---------------------------------------- */
+  --accent:        var(--accent-l-ink);
+  --accent-fill:   var(--accent-l-fill);
+  --on-accent:     var(--ink-on-fill);
+  --accent-soft:   oklch(0.545 0.195 262 / 0.12);   /* selection wash         */
+
+  --good:          var(--good-l-ink);
+  --good-fill:     var(--good-l-fill);
+  --on-good:       var(--ink-on-fill);
+  --good-surface:  oklch(0.520 0.120 158 / 0.10);
+  --good-border:   var(--good-l-ink);
+
+  --caution:       var(--caution-l-ink);
+  --caution-fill:  var(--caution-l-fill);
+  --on-caution:    var(--ink-on-bright);            /* amber ALWAYS dark ink  */
+  --caution-surface: oklch(0.800 0.155 78 / 0.16);
+  --caution-border: var(--caution-l-ink);           /* bright fill needs 3:1  */
+
+  --critical:      var(--critical-l-ink);
+  --critical-fill: var(--critical-l-fill);
+  --on-critical:   var(--ink-on-fill);
+  --critical-surface: oklch(0.545 0.210 25 / 0.10);
+  --critical-border: var(--critical-l-ink);
+
+  --unknown:       var(--unknown-l-ink);
+  --unknown-fill:  var(--unknown-l-fill);
+  --on-unknown:    var(--ink-on-fill);
+  --unknown-surface: oklch(0.545 0.085 305 / 0.10);
+  --unknown-border: var(--unknown-l-ink);
+
+  /* --- 3.3  Glass: L1 base surface --------------------------------------
+     Sits over the app background ONLY. Its band is narrow, so any alpha meets
+     the floor; 0.55 is chosen for look. Measured 13.92:1 worst case.
+     sigma 6 ~= half the cap height of 17px body: counters fill in, glyphs die,
+     the page's colour field survives.                                        */
+  --g1-tint: oklch(0.995 0.004 265 / 0.55);
+  --g1-blur: 6px;
+  --g1-sat:  1.38;    /* 1/(1-0.28): measured chroma loss at sigma 6           */
+  --g1-con:  0.94;
+  --g1-bri:  1.02;
+  --g1-lens: var(--lens-md);
+  --g1-backdrop: blur(var(--g1-blur)) saturate(var(--g1-sat))
+                 contrast(var(--g1-con)) brightness(var(--g1-bri)) var(--g1-lens);
+  --g1-rim-top: 0.55;
+  --g1-rim-bot: 0.09;
+  --g1-sheen-a: 0.10;
+  --g1-shadow:
+      0 0.5px 1px -0.5px var(--shadow-c-a),
+      0 3px 7px -1.5px   var(--shadow-c-b);
+  --g1-opaque: var(--n-000);        /* reduced-transparency surface, 15.92:1  */
+
+  /* --- 3.4  Glass: L2 floating chrome -----------------------------------
+     Sits over ARBITRARY content including images: its band is [0,1], so the
+     alpha is DERIVED. 4.5:1 needs 0.504, 7:1 needs 0.658; shipped 0.68.
+     Measured 7.42:1 over a pure-black backdrop -- clears Mailroom's 7:1 bare.
+     sigma 14 keeps mean luminance stable frame-to-frame while content scrolls;
+     a small sigma makes a toolbar shimmer.                                   */
+  --g2-tint: oklch(0.988 0.006 265 / 0.68);
+  --g2-blur: 14px;
+  --g2-sat:  1.72;    /* 1/(1-0.42): measured chroma loss at sigma 14          */
+  --g2-con:  0.86;    /* black -> 0.070 before brightness. range compression   */
+  --g2-bri:  1.10;    /* ... -> 0.077. band shrinks from [0,1] to [0.077,1]    */
+  --g2-lens: var(--lens-md);
+  --g2-backdrop: blur(var(--g2-blur)) saturate(var(--g2-sat))
+                 contrast(var(--g2-con)) brightness(var(--g2-bri)) var(--g2-lens);
+  --g2-rim-top: 0.62;
+  --g2-rim-bot: 0.11;
+  --g2-sheen-a: 0.14;
+  --g2-shadow:
+      0 0.5px 1px -0.5px var(--shadow-c-a),
+      0 9px 22px -5px    var(--shadow-c-c),
+      0 2px 6px -1px     var(--shadow-c-d);
+  --g2-opaque: var(--n-025);        /* 15.38:1                                */
+
+  /* --- 3.5  Glass: L3 modal ---------------------------------------------
+     sigma 26 with the L3 tint drops backdrop contrast below ~1.3:1: not merely
+     illegible but non-distracting. saturate is deliberately UNDER-compensated
+     (1.55 where full would be ~2.0) so a modal feels cooler and further away
+     than the chrome under the user's hand.                                   */
+  --g3-tint: oklch(0.982 0.008 265 / 0.80);
+  --g3-blur: 26px;
+  --g3-sat:  1.55;
+  --g3-con:  0.90;
+  --g3-bri:  1.06;
+  --g3-lens: var(--lens-lg);
+  --g3-backdrop: blur(var(--g3-blur)) saturate(var(--g3-sat))
+                 contrast(var(--g3-con)) brightness(var(--g3-bri)) var(--g3-lens);
+  --g3-rim-top: 0.68;
+  --g3-rim-bot: 0.13;
+  --g3-sheen-a: 0.16;
+  --g3-shadow:
+      0 0.5px 1px -0.5px var(--shadow-c-a),
+      0 25px 62px -14px  var(--shadow-c-e),
+      0 6px 16px -4px    var(--shadow-c-f);
+  --g3-opaque: var(--n-000);        /* 15.92:1                                */
+
+  /* --- 3.6  Shared glass parts ------------------------------------------ */
+  --glass-scrim-a: 0.42;    /* extra tint behind text runs. 0.68 -> 0.814     */
+  --glass-border: 0 solid transparent;   /* glass has a RIM, not a border;
+                                            sections 8/9/11 give it a real one */
+  --glass-outer-ring: 0 0 #0000;    /* dark theme only; see section 4         */
+
+  /* Shadow geometry is a formula (elevation e): y = 0.9e, blur = 2.2e,
+     spread = -0.5e, plus a constant contact hairline that does NOT scale
+     because contact is a property of the gap, not the height.
+     Colour is blue-black: on a blue-biased neutral a neutral shadow reads as
+     dirt and a blue one reads as ambient sky occlusion.                      */
+  --shadow-c-a: oklch(0.20 0.03 265 / 0.16);
+  --shadow-c-b: oklch(0.20 0.03 265 / 0.10);
+  --shadow-c-c: oklch(0.20 0.03 265 / 0.14);
+  --shadow-c-d: oklch(0.20 0.03 265 / 0.06);
+  --shadow-c-e: oklch(0.20 0.03 265 / 0.24);
+  --shadow-c-f: oklch(0.20 0.03 265 / 0.10);
+
+  /* Specular. --spec-shade is a DARK rim on the flanks: real glass is darkest
+     where the normal is perpendicular to the light, and it is the dark flank
+     that makes the bright lobe read as curvature and not as a stroke.
+     --spec-far is a weak counter-lobe opposite the light (total internal
+     reflection); without it the far rim goes dead and the pane looks like a
+     lit decal.                                                               */
+  --spec-gain:  0.85;
+  --spec-shade: oklch(0.15 0.02 265 / 0.10);
+  --spec-far:   oklch(1 0 0 / 0.10);
+  --sheen-a:    var(--g1-sheen-a);
+
+  /* Modal page scrim */
+  --scrim-a: 0.28;
+  --scrim:   oklch(0.30 0.020 265 / var(--scrim-a));
+
+  /* Scroll edge (DESIGN.md 9.1). Four stacked masked backdrop layers; later
+     siblings see earlier siblings' output, so the blurs ACCUMULATE toward the
+     chrome. Bands overlap 4 points so seams do not band.                     */
+  --edge-b1: 0.5px;  --edge-m1: 0%   28%;
+  --edge-b2: 1.5px;  --edge-m2: 24%  52%;
+  --edge-b3: 4px;    --edge-m3: 48%  76%;
+  --edge-b4: 11px;   --edge-m4: 72% 100%;
+  --edge-dim: oklch(0.988 0.006 265 / 0.55);
+  --edge-h:  calc(var(--chrome-h, 3rem) + 1.75rem);
+
+  /* --- 3.7  Focus ---------------------------------------------------------
+     Dual-tone concentric ring. The two tones contrast with EACH OTHER at
+     18.85:1, so at least one of them contrasts with any possible backdrop.
+     Measured worst case across every material in this system: 5.14:1, against
+     a required 3:1. There is no surface here on which it can vanish.
+     box-shadow, not outline: box-shadow follows corner-shape: squircle.      */
+  --focus-inner: var(--n-000);
+  --focus-outer: oklch(0.180 0.045 262);   /* #071125 */
+  --focus-w1: 2px;
+  --focus-w2: 2.5px;
+  --focus-ring:
+      0 0 0 var(--focus-w1) var(--focus-inner),
+      0 0 0 calc(var(--focus-w1) + var(--focus-w2)) var(--focus-outer);
+  --focus-clip-margin: var(--sp-2);   /* overflow: clip + this, never hidden  */
+
+  /* --- 3.8  Data colour  (Rule 1: opaque surfaces only) ------------------ */
+
+  /* Exhibit A precision/recall. The obvious pair (good-ink vs accent-ink)
+     measured 1.06:1 apart in luminance -- invisible in greyscale. Corrected to
+     2.80:1 apart, PLUS solid-vs-dashed, PLUS direct end labels, no legend.
+     Recall is the lighter, higher-chroma line because Exhibit A defaults to
+     high recall and the default should be the loud one.                      */
+  --dv-recall:    oklch(0.620 0.110 158);   /* #429A6C */
+  --dv-precision: oklch(0.400 0.187 262);   /* #0039AA */
+  --dv-ci-a:      0.16;
+  --dv-grid:      var(--hairline);
+  --dv-axis:      var(--ink-2);
+
+  /* Thousand Readers ablation heat, painted BEHIND the user's own prose.
+     Lightness is spent on keeping that text readable, so CHROMA carries
+     magnitude at CONSTANT lightness -- and the chroma cap is the minimum of
+     what both hues can reach in gamut at L 0.900, so the two poles get an
+     equal excursion and neither shouts louder. Ink contrast varies by less
+     than half a point across the whole ramp (12.03 .. 11.62:1).              */
+  --heat-carries-3: oklch(0.900 0.0480 162);  /* #C3E9D4  12.03:1 */
+  --heat-carries-2: oklch(0.900 0.0302 162);  /* #CDE5D8  11.95:1 */
+  --heat-carries-1: oklch(0.900 0.0149 162);  /* #D6E1DB  11.88:1 */
+  --heat-zero:      oklch(0.900 0.0014 265);  /* #DDDEDF  11.81:1 */
+  --heat-costs-1:   oklch(0.900 0.0149  28);  /* #E8DBD8  11.75:1 */
+  --heat-costs-2:   oklch(0.900 0.0302  28);  /* #F2D7D3  11.69:1 */
+  --heat-costs-3:   oklch(0.900 0.0480  28);  /* #FDD3CD  11.62:1 */
+
+  /* Full-range swatch ramp for legends, bars and ranked rows -- nothing is
+     printed on top of these, so lightness is free to carry magnitude.        */
+  --sw-carries-3: oklch(0.55 0.118 162);  /* #0B865C */
+  --sw-carries-2: oklch(0.68 0.105 162);  /* #54AC84 */
+  --sw-carries-1: oklch(0.82 0.075 162);  /* #98D4B5 */
+  --sw-zero:      oklch(0.90 0.006 265);  /* #DCDEE2 */
+  --sw-costs-1:   oklch(0.82 0.075  32);  /* #F1B3A6 */
+  --sw-costs-2:   oklch(0.68 0.145  28);  /* #E47164 */
+  --sw-costs-3:   oklch(0.55 0.200  25);  /* #CC272E */
+
+  --ci-band:    oklch(0.400 0.187 262 / 0.16);
+  --ci-whisker: var(--ink-2);
+  --ci-cap:     5px;
+}
+
+
+/* ==========================================================================
+   4  DARK ROLE VALUES -- defined ONCE, consumed twice (sections 5 and 6)
+   These are values, not roles. Nothing outside sections 5 and 6 reads them.
+   ========================================================================== */
+
+:root {
+  --dk-bg-app:        var(--n-900);
+  --dk-bg-app-2:      var(--n-950);
+  --dk-bg-sunken:     var(--n-950);
+  --dk-bg-opaque:     var(--n-850);
+
+  --dk-ink-1:         var(--n-050);   /* 19.01:1 on --n-900                   */
+  --dk-ink-2:         var(--n-300);   /*  8.93:1                              */
+  --dk-ink-3:         var(--n-400);
+  --dk-ink-2-glass:   var(--n-200);   /* n-300 measures 3.53:1 on L2 dark     */
+  --dk-ink-inverse:   var(--n-900);
+
+  --dk-hairline:      var(--n-700);
+  --dk-border-control: var(--n-400);  /* n-500 on n-800 = 2.65:1 and FAILS    */
+  --dk-border-strong: var(--n-300);   /* 7.92:1 on n-900                      */
+
+  --dk-accent:        var(--accent-d-ink);
+  --dk-accent-fill:   var(--accent-d-fill);
+  --dk-on-accent:     var(--n-975);   /* dark theme: ALL fills are bright     */
+  --dk-accent-soft:   oklch(0.760 0.120 262 / 0.18);
+
+  --dk-good:          var(--good-d-ink);
+  --dk-good-fill:     var(--good-d-fill);
+  --dk-good-surface:  oklch(0.760 0.145 160 / 0.16);
+  --dk-caution:       var(--caution-d-ink);
+  --dk-caution-fill:  var(--caution-d-fill);
+  --dk-caution-surface: oklch(0.800 0.155 80 / 0.18);
+  --dk-critical:      var(--critical-d-ink);
+  --dk-critical-fill: var(--critical-d-fill);
+  --dk-critical-surface: oklch(0.680 0.185 25 / 0.18);
+  --dk-unknown:       var(--unknown-d-ink);
+  --dk-unknown-fill:  var(--unknown-d-fill);
+  --dk-unknown-surface: oklch(0.750 0.115 305 / 0.16);
+
+  /* Glass. Tint lightness FALLS with depth in both themes: deeper glass is
+     always further from white, which is how a stack of real panes behaves.
+     Chroma RISES with depth (0.014 -> 0.018): thicker glass carries more of
+     its own colour.                                                          */
+  --dk-g1-tint: oklch(0.255 0.014 265 / 0.58);   /* worst case 14.22:1        */
+  --dk-g1-sat:  1.45;
+  --dk-g1-con:  0.94;
+  --dk-g1-bri:  0.96;
+  --dk-g1-rim-top: 0.14;
+  --dk-g1-rim-bot: 0.30;
+  --dk-g1-sheen-a: 0.05;
+  --dk-g1-opaque: var(--n-850);                  /* 15.95:1                   */
+
+  --dk-g2-tint: oklch(0.232 0.016 265 / 0.70);   /* 4.5:1 needs 0.489,
+                                                    7:1 needs 0.667 -> 7.61:1 */
+  --dk-g2-sat:  1.85;
+  --dk-g2-con:  0.84;
+  --dk-g2-bri:  0.82;   /* white backdrop -> 0.705 before the tint            */
+  --dk-g2-rim-top: 0.18;
+  --dk-g2-rim-bot: 0.34;
+  --dk-g2-sheen-a: 0.07;
+  --dk-g2-opaque: var(--n-800);                  /* 14.59:1                   */
+
+  --dk-g3-tint: oklch(0.214 0.018 265 / 0.82);   /* worst case 11.05:1        */
+  --dk-g3-sat:  1.60;
+  --dk-g3-con:  0.88;
+  --dk-g3-bri:  0.78;
+  --dk-g3-rim-top: 0.22;
+  --dk-g3-rim-bot: 0.38;
+  --dk-g3-sheen-a: 0.08;
+  --dk-g3-opaque: var(--n-750);                  /* 12.95:1                   */
+
+  /* In dark mode a drop shadow has almost no luminance range to work with, so
+     alphas go UP and an outer hairline does most of the separating.          */
+  --dk-shadow-c-a: oklch(0.20 0.03 265 / 0.30);
+  --dk-shadow-c-b: oklch(0.20 0.03 265 / 0.22);
+  --dk-shadow-c-c: oklch(0.20 0.03 265 / 0.30);
+  --dk-shadow-c-d: oklch(0.20 0.03 265 / 0.16);
+  --dk-shadow-c-e: oklch(0.20 0.03 265 / 0.46);
+  --dk-shadow-c-f: oklch(0.20 0.03 265 / 0.22);
+  --dk-outer-ring: 0 0 0 0.5px oklch(1 0 0 / 0.07);
+
+  /* In a dark room the rim IS the object -- the main thing separating a dark
+     pane from a dark page -- so it runs brighter.                             */
+  --dk-spec-gain:  1.35;
+  --dk-spec-shade: oklch(0 0 0 / 0.22);
+  --dk-spec-far:   oklch(1 0 0 / 0.16);
+
+  --dk-scrim:    oklch(0.06 0.010 265 / 0.44);
+  --dk-edge-dim: oklch(0.186 0.013 265 / 0.60);
+
+  --dk-focus-inner: var(--n-000);
+  --dk-focus-outer: oklch(0.180 0.045 262);
+
+  --dk-dv-recall:    oklch(0.855 0.140 160);   /* #71EBB0, 2.14:1 apart from  */
+  --dk-dv-precision: oklch(0.660 0.135 262);   /* #6490E4  precision in grey  */
+  --dk-ci-band:      oklch(0.660 0.135 262 / 0.16);
+
+  --dk-heat-carries-3: oklch(0.275 0.0566 162);  /* #04301F  13.30:1 */
+  --dk-heat-carries-2: oklch(0.275 0.0357 162);  /* #162D22  13.41:1 */
+  --dk-heat-carries-1: oklch(0.275 0.0176 162);  /* #202A25  13.50:1 */
+  --dk-heat-zero:      oklch(0.275 0.0017 265);  /* #272828  13.60:1 */
+  --dk-heat-costs-1:   oklch(0.275 0.0176  28);  /* #302423  13.68:1 */
+  --dk-heat-costs-2:   oklch(0.275 0.0357  28);  /* #37211E  13.77:1 */
+  --dk-heat-costs-3:   oklch(0.275 0.0566  28);  /* #3F1C17  13.88:1 */
+
+  --dk-sw-carries-3: oklch(0.86 0.130 162);  /* #79ECB7 */
+  --dk-sw-carries-2: oklch(0.74 0.120 162);  /* #5AC293 */
+  --dk-sw-carries-1: oklch(0.60 0.095 162);  /* #44926F */
+  --dk-sw-zero:      oklch(0.42 0.008 265);  /* #4B4D52 */
+  --dk-sw-costs-1:   oklch(0.60 0.130  32);  /* #C15F4D */
+  --dk-sw-costs-2:   oklch(0.74 0.140  28);  /* #F68678 */
+  --dk-sw-costs-3:   oklch(0.86 0.076  25);  /* #FFBEB8 */
+}
+
+
+/* ==========================================================================
+   5  DARK STATE A -- system preference, guarded against an explicit light choice
+   ##########################################################################
+   #  KEEP SECTIONS 5 AND 6 IDENTICAL. There is no build step to catch drift. #
+   ##########################################################################
+   ========================================================================== */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg-app: var(--dk-bg-app);            --bg-app-2: var(--dk-bg-app-2);
+    --bg-sunken: var(--dk-bg-sunken);      --bg-opaque: var(--dk-bg-opaque);
+    --ink-1: var(--dk-ink-1);              --ink-2: var(--dk-ink-2);
+    --ink-3: var(--dk-ink-3);              --ink-2-glass: var(--dk-ink-2-glass);
+    --ink-inverse: var(--dk-ink-inverse);  --ink-on-fill: var(--n-975);
+    --hairline: var(--dk-hairline);
+    --border-control: var(--dk-border-control);
+    --border-strong: var(--dk-border-strong);
+
+    --accent: var(--dk-accent);            --accent-fill: var(--dk-accent-fill);
+    --on-accent: var(--dk-on-accent);      --accent-soft: var(--dk-accent-soft);
+    --good: var(--dk-good);                --good-fill: var(--dk-good-fill);
+    --on-good: var(--n-975);               --good-surface: var(--dk-good-surface);
+    --good-border: var(--dk-good);
+    --caution: var(--dk-caution);          --caution-fill: var(--dk-caution-fill);
+    --on-caution: var(--n-975);            --caution-surface: var(--dk-caution-surface);
+    --caution-border: var(--dk-caution);
+    --critical: var(--dk-critical);        --critical-fill: var(--dk-critical-fill);
+    --on-critical: var(--n-975);           --critical-surface: var(--dk-critical-surface);
+    --critical-border: var(--dk-critical);
+    --unknown: var(--dk-unknown);          --unknown-fill: var(--dk-unknown-fill);
+    --on-unknown: var(--n-975);            --unknown-surface: var(--dk-unknown-surface);
+    --unknown-border: var(--dk-unknown);
+
+    --g1-tint: var(--dk-g1-tint);  --g1-sat: var(--dk-g1-sat);
+    --g1-con: var(--dk-g1-con);    --g1-bri: var(--dk-g1-bri);
+    --g1-rim-top: var(--dk-g1-rim-top); --g1-rim-bot: var(--dk-g1-rim-bot);
+    --g1-sheen-a: var(--dk-g1-sheen-a); --g1-opaque: var(--dk-g1-opaque);
+    --g2-tint: var(--dk-g2-tint);  --g2-sat: var(--dk-g2-sat);
+    --g2-con: var(--dk-g2-con);    --g2-bri: var(--dk-g2-bri);
+    --g2-rim-top: var(--dk-g2-rim-top); --g2-rim-bot: var(--dk-g2-rim-bot);
+    --g2-sheen-a: var(--dk-g2-sheen-a); --g2-opaque: var(--dk-g2-opaque);
+    --g3-tint: var(--dk-g3-tint);  --g3-sat: var(--dk-g3-sat);
+    --g3-con: var(--dk-g3-con);    --g3-bri: var(--dk-g3-bri);
+    --g3-rim-top: var(--dk-g3-rim-top); --g3-rim-bot: var(--dk-g3-rim-bot);
+    --g3-sheen-a: var(--dk-g3-sheen-a); --g3-opaque: var(--dk-g3-opaque);
+
+    --shadow-c-a: var(--dk-shadow-c-a);  --shadow-c-b: var(--dk-shadow-c-b);
+    --shadow-c-c: var(--dk-shadow-c-c);  --shadow-c-d: var(--dk-shadow-c-d);
+    --shadow-c-e: var(--dk-shadow-c-e);  --shadow-c-f: var(--dk-shadow-c-f);
+    --glass-outer-ring: var(--dk-outer-ring);
+
+    --spec-gain: var(--dk-spec-gain);
+    --spec-shade: var(--dk-spec-shade);
+    --spec-far: var(--dk-spec-far);
+    --scrim: var(--dk-scrim);
+    --edge-dim: var(--dk-edge-dim);
+
+    --focus-inner: var(--dk-focus-inner);
+    --focus-outer: var(--dk-focus-outer);
+
+    --dv-recall: var(--dk-dv-recall);
+    --dv-precision: var(--dk-dv-precision);
+    --ci-band: var(--dk-ci-band);
+    --heat-carries-3: var(--dk-heat-carries-3);
+    --heat-carries-2: var(--dk-heat-carries-2);
+    --heat-carries-1: var(--dk-heat-carries-1);
+    --heat-zero: var(--dk-heat-zero);
+    --heat-costs-1: var(--dk-heat-costs-1);
+    --heat-costs-2: var(--dk-heat-costs-2);
+    --heat-costs-3: var(--dk-heat-costs-3);
+    --sw-carries-3: var(--dk-sw-carries-3);
+    --sw-carries-2: var(--dk-sw-carries-2);
+    --sw-carries-1: var(--dk-sw-carries-1);
+    --sw-zero: var(--dk-sw-zero);
+    --sw-costs-1: var(--dk-sw-costs-1);
+    --sw-costs-2: var(--dk-sw-costs-2);
+    --sw-costs-3: var(--dk-sw-costs-3);
+  }
+}
+
+
+/* ==========================================================================
+   6  DARK STATE B -- explicit user choice, wins in both directions
+   ##########################################################################
+   #  KEEP SECTIONS 5 AND 6 IDENTICAL. There is no build step to catch drift. #
+   ##########################################################################
+   ========================================================================== */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-app: var(--dk-bg-app);            --bg-app-2: var(--dk-bg-app-2);
+  --bg-sunken: var(--dk-bg-sunken);      --bg-opaque: var(--dk-bg-opaque);
+  --ink-1: var(--dk-ink-1);              --ink-2: var(--dk-ink-2);
+  --ink-3: var(--dk-ink-3);              --ink-2-glass: var(--dk-ink-2-glass);
+  --ink-inverse: var(--dk-ink-inverse);  --ink-on-fill: var(--n-975);
+  --hairline: var(--dk-hairline);
+  --border-control: var(--dk-border-control);
+  --border-strong: var(--dk-border-strong);
+
+  --accent: var(--dk-accent);            --accent-fill: var(--dk-accent-fill);
+  --on-accent: var(--dk-on-accent);      --accent-soft: var(--dk-accent-soft);
+  --good: var(--dk-good);                --good-fill: var(--dk-good-fill);
+  --on-good: var(--n-975);               --good-surface: var(--dk-good-surface);
+  --good-border: var(--dk-good);
+  --caution: var(--dk-caution);          --caution-fill: var(--dk-caution-fill);
+  --on-caution: var(--n-975);            --caution-surface: var(--dk-caution-surface);
+  --caution-border: var(--dk-caution);
+  --critical: var(--dk-critical);        --critical-fill: var(--dk-critical-fill);
+  --on-critical: var(--n-975);           --critical-surface: var(--dk-critical-surface);
+  --critical-border: var(--dk-critical);
+  --unknown: var(--dk-unknown);          --unknown-fill: var(--dk-unknown-fill);
+  --on-unknown: var(--n-975);            --unknown-surface: var(--dk-unknown-surface);
+  --unknown-border: var(--dk-unknown);
+
+  --g1-tint: var(--dk-g1-tint);  --g1-sat: var(--dk-g1-sat);
+  --g1-con: var(--dk-g1-con);    --g1-bri: var(--dk-g1-bri);
+  --g1-rim-top: var(--dk-g1-rim-top); --g1-rim-bot: var(--dk-g1-rim-bot);
+  --g1-sheen-a: var(--dk-g1-sheen-a); --g1-opaque: var(--dk-g1-opaque);
+  --g2-tint: var(--dk-g2-tint);  --g2-sat: var(--dk-g2-sat);
+  --g2-con: var(--dk-g2-con);    --g2-bri: var(--dk-g2-bri);
+  --g2-rim-top: var(--dk-g2-rim-top); --g2-rim-bot: var(--dk-g2-rim-bot);
+  --g2-sheen-a: var(--dk-g2-sheen-a); --g2-opaque: var(--dk-g2-opaque);
+  --g3-tint: var(--dk-g3-tint);  --g3-sat: var(--dk-g3-sat);
+  --g3-con: var(--dk-g3-con);    --g3-bri: var(--dk-g3-bri);
+  --g3-rim-top: var(--dk-g3-rim-top); --g3-rim-bot: var(--dk-g3-rim-bot);
+  --g3-sheen-a: var(--dk-g3-sheen-a); --g3-opaque: var(--dk-g3-opaque);
+
+  --shadow-c-a: var(--dk-shadow-c-a);  --shadow-c-b: var(--dk-shadow-c-b);
+  --shadow-c-c: var(--dk-shadow-c-c);  --shadow-c-d: var(--dk-shadow-c-d);
+  --shadow-c-e: var(--dk-shadow-c-e);  --shadow-c-f: var(--dk-shadow-c-f);
+  --glass-outer-ring: var(--dk-outer-ring);
+
+  --spec-gain: var(--dk-spec-gain);
+  --spec-shade: var(--dk-spec-shade);
+  --spec-far: var(--dk-spec-far);
+  --scrim: var(--dk-scrim);
+  --edge-dim: var(--dk-edge-dim);
+
+  --focus-inner: var(--dk-focus-inner);
+  --focus-outer: var(--dk-focus-outer);
+
+  --dv-recall: var(--dk-dv-recall);
+  --dv-precision: var(--dk-dv-precision);
+  --ci-band: var(--dk-ci-band);
+  --heat-carries-3: var(--dk-heat-carries-3);
+  --heat-carries-2: var(--dk-heat-carries-2);
+  --heat-carries-1: var(--dk-heat-carries-1);
+  --heat-zero: var(--dk-heat-zero);
+  --heat-costs-1: var(--dk-heat-costs-1);
+  --heat-costs-2: var(--dk-heat-costs-2);
+  --heat-costs-3: var(--dk-heat-costs-3);
+  --sw-carries-3: var(--dk-sw-carries-3);
+  --sw-carries-2: var(--dk-sw-carries-2);
+  --sw-carries-1: var(--dk-sw-carries-1);
+  --sw-zero: var(--dk-sw-zero);
+  --sw-costs-1: var(--dk-sw-costs-1);
+  --sw-costs-2: var(--dk-sw-costs-2);
+  --sw-costs-3: var(--dk-sw-costs-3);
+}
+
+/* Explicit light choice while the system says dark: section 3 already holds
+   the light values and section 5 is guarded, so nothing to restate except the
+   scheme itself. */
+:root[data-theme="light"] { color-scheme: light; }
+
+
+/* ==========================================================================
+   7  PRODUCT AND DENSITY HOOKS
+   ========================================================================== */
+
+/* --- Mailroom: accessibility IS the product (DESIGN.md 10.1) -------------
+   The only product shipping a non-1.0 type scale by default, and it is not
+   negotiable downward. Body lands at 19.55px at a 16px root.                 */
+:root[data-product="mailroom"] {
+  --type-scale: 1.15;
+  --lh-body: 1.6;               /* older eyes; and translated fields in
+                                   Devanagari / Arabic / Thai clip at 1.47    */
+  --hit-min: var(--hit-comfort);          /* 56px targets everywhere          */
+  --measure: 58ch;                        /* shorter line for easier tracking */
+  --spring-bouncy: var(--spring-snappy);  /* no playfulness in a product whose
+                                             bad outcome is being defrauded   */
+  --dur-bouncy: var(--dur-snappy);
+  --verdict-real:    var(--verdict-real-7);
+  --verdict-scam:    var(--verdict-scam-7);
+  --verdict-unverif: var(--verdict-unverif-7);
+  --on-verdict-real: var(--n-000);
+  --on-verdict-scam: var(--n-000);
+  --on-verdict-unverif: var(--n-975);
+}
+
+/* --- Exhibit A: dense, serious, high-stakes (DESIGN.md 10.2) ------------- */
+:root[data-product="exhibit-a"] {
+  --measure: 78ch;
+  --row-h: 2.5rem;
+  --ident-font: var(--font-mono);
+  --ident-numeric: var(--num-ident);   /* ev_ ids and hashes, slashed zeros   */
+  --evidence-rule: 3px solid var(--border-strong);
+}
+:root[data-density="compact"] {
+  --row-h: 2rem;
+  --sp-2: calc(0.375 * var(--t-unit));
+  --sp-3: calc(0.5   * var(--t-unit));
+  --sp-4: calc(0.75  * var(--t-unit));
+  /* --hit-min is NOT reduced. Density shrinks row PADDING; the hit target is
+     restored by an extended pseudo-element in components.css.                */
+}
+
+/* --- Thousand Readers: an instrument, displayed honestly (DESIGN.md 10.3) - */
+:root[data-product="thousand-readers"] {
+  --measure: 72ch;
+  --heat-cell-pad: var(--sp-05);
+  --reliability-good: var(--good);
+  --reliability-caution: var(--caution);
+  --reliability-critical: var(--critical);
+  --disclaimer-surface: var(--unknown-surface);
+  --disclaimer-ink: var(--ink-1);      /* NOT --ink-2: this is not fine print */
+}
+
+
+/* ==========================================================================
+   8  REDUCED TRANSPARENCY  (media + manual toggle; identical, neither lesser)
+   Mirrors the macOS setting of the same name. Every product exposes a
+   "Reduce transparency" switch that sets [data-transparency="reduce"].
+   Nothing is filtered, so nothing costs GPU. Every screen must be VERIFIED in
+   this mode, not spot-checked: for some users it is the only mode they see.
+   ========================================================================== */
+
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-transparency="allow"]) {
+    --g1-backdrop: none;  --g2-backdrop: none;  --g3-backdrop: none;
+    --g1-blur: 0px;       --g2-blur: 0px;       --g3-blur: 0px;
+    --g1-tint: var(--g1-opaque);
+    --g2-tint: var(--g2-opaque);
+    --g3-tint: var(--g3-opaque);
+    --lens-sm: ;  --lens-md: ;  --lens-lg: ;
+    --sheen-a: 0;  --g1-sheen-a: 0;  --g2-sheen-a: 0;  --g3-sheen-a: 0;
+    --spec-gain: 0;
+    --spec-shade: transparent;
+    --spec-far: transparent;
+    --rim-w: 1px;
+    --glass-border: 1px solid var(--border-control);  /* depth by border now  */
+    --ink-2-glass: var(--ink-2);        /* no composite left to fight         */
+    --glass-scrim-a: 0;
+    --scrim-a: 0.42;                    /* the scrim is the only depth cue    */
+    --g1-shadow: 0 1px 2px var(--shadow-c-a), 0 4px 10px -3px var(--shadow-c-b);
+    --g2-shadow: 0 1px 2px var(--shadow-c-a), 0 10px 24px -8px var(--shadow-c-c);
+    --g3-shadow: 0 1px 2px var(--shadow-c-a), 0 26px 60px -18px var(--shadow-c-e);
+    --edge-b1: 0px; --edge-b2: 0px; --edge-b3: 0px; --edge-b4: 0px;
+  }
+}
+
+:root[data-transparency="reduce"] {
+  --g1-backdrop: none;  --g2-backdrop: none;  --g3-backdrop: none;
+  --g1-blur: 0px;       --g2-blur: 0px;       --g3-blur: 0px;
+  --g1-tint: var(--g1-opaque);
+  --g2-tint: var(--g2-opaque);
+  --g3-tint: var(--g3-opaque);
+  --lens-sm: ;  --lens-md: ;  --lens-lg: ;
+  --sheen-a: 0;  --g1-sheen-a: 0;  --g2-sheen-a: 0;  --g3-sheen-a: 0;
+  --spec-gain: 0;
+  --spec-shade: transparent;
+  --spec-far: transparent;
+  --rim-w: 1px;
+  --glass-border: 1px solid var(--border-control);
+  --ink-2-glass: var(--ink-2);
+  --glass-scrim-a: 0;
+  --scrim-a: 0.42;
+  --g1-shadow: 0 1px 2px var(--shadow-c-a), 0 4px 10px -3px var(--shadow-c-b);
+  --g2-shadow: 0 1px 2px var(--shadow-c-a), 0 10px 24px -8px var(--shadow-c-c);
+  --g3-shadow: 0 1px 2px var(--shadow-c-a), 0 26px 60px -18px var(--shadow-c-e);
+  --edge-b1: 0px; --edge-b2: 0px; --edge-b3: 0px; --edge-b4: 0px;
+}
+
+/* Dark theme raises the modal scrim further, since an opaque sheet on a dark
+   page has even less separation to work with. */
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-transparency="allow"]):not([data-theme="light"]) { --scrim-a: 0.62; }
+}
+:root[data-theme="dark"][data-transparency="reduce"] { --scrim-a: 0.62; }
+
+
+/* ==========================================================================
+   9  INCREASED CONTRAST  (media + manual). Applied ON TOP of section 8, and
+   it IMPLIES reduced transparency. A greyed-out secondary label is a contrast
+   failure by definition here, so --ink-2 collapses into --ink-1.
+   ========================================================================== */
+
+@media (prefers-contrast: more) {
+  :root:not([data-contrast="normal"]) {
+    --g1-backdrop: none;  --g2-backdrop: none;  --g3-backdrop: none;
+    --g1-tint: var(--g1-opaque);
+    --g2-tint: var(--g2-opaque);
+    --g3-tint: var(--g3-opaque);
+    --lens-sm: ;  --lens-md: ;  --lens-lg: ;
+    --sheen-a: 0;  --spec-gain: 0;
+    --glass-border: 1px solid var(--border-strong);
+
+    --ink-1: var(--n-900);
+    --ink-2: var(--ink-1);
+    --ink-3: var(--ink-1);
+    --ink-2-glass: var(--ink-1);
+    --hairline: var(--n-400);          /* was decorative; now a real 3:1 line */
+    --border-control: var(--n-600);    /* 9.22:1 on n-000                     */
+
+    --accent:   var(--accent-l-ink-hc);
+    --good:     var(--good-l-ink-hc);
+    --caution:  var(--caution-l-ink-hc);
+    --critical: var(--critical-l-ink-hc);
+    --unknown:  var(--unknown-l-ink-hc);
+
+    --focus-w1: 3px;
+    --focus-w2: 3px;
+    --force-fill-border: 1px;   /* every fill gains a border, not just bright */
+  }
+  :root:not([data-contrast="normal"]):not([data-theme="light"]) {
+    --ink-1: var(--n-025);
+    --hairline: var(--n-500);
+    --border-control: var(--n-300);    /* 7.92:1 on n-900                     */
+    --accent:   var(--accent-d-ink-hc);
+    --good:     var(--good-d-ink-hc);
+    --caution:  var(--caution-d-ink-hc);
+    --critical: var(--critical-d-ink-hc);
+    --unknown:  var(--unknown-d-ink-hc);
+  }
+}
+
+:root[data-contrast="more"] {
+  --g1-backdrop: none;  --g2-backdrop: none;  --g3-backdrop: none;
+  --g1-tint: var(--g1-opaque);
+  --g2-tint: var(--g2-opaque);
+  --g3-tint: var(--g3-opaque);
+  --lens-sm: ;  --lens-md: ;  --lens-lg: ;
+  --sheen-a: 0;  --spec-gain: 0;
+  --glass-border: 1px solid var(--border-strong);
+
+  --ink-1: var(--n-900);
+  --ink-2: var(--ink-1);
+  --ink-3: var(--ink-1);
+  --ink-2-glass: var(--ink-1);
+  --hairline: var(--n-400);
+  --border-control: var(--n-600);
+
+  --accent:   var(--accent-l-ink-hc);
+  --good:     var(--good-l-ink-hc);
+  --caution:  var(--caution-l-ink-hc);
+  --critical: var(--critical-l-ink-hc);
+  --unknown:  var(--unknown-l-ink-hc);
+
+  --focus-w1: 3px;
+  --focus-w2: 3px;
+  --force-fill-border: 1px;
+}
+:root[data-theme="dark"][data-contrast="more"] {
+  --ink-1: var(--n-025);
+  --hairline: var(--n-500);
+  --border-control: var(--n-300);
+  --accent:   var(--accent-d-ink-hc);
+  --good:     var(--good-d-ink-hc);
+  --caution:  var(--caution-d-ink-hc);
+  --critical: var(--critical-d-ink-hc);
+  --unknown:  var(--unknown-d-ink-hc);
+}
+
+
+/* ==========================================================================
+   10  REDUCED MOTION  (media + manual)
+   1ms, NOT 0 and NOT `transition: none` -- transitionend/animationend still
+   fire, so no JS state machine stalls. (Even so: no handler in these products
+   may await a transition event without a timeout. Code-review item.)
+   What STAYS: the scroll edge (a static spatial gradient, and load-bearing for
+   legibility) and the specular rim (depth information, frozen at the default
+   light angle). What GOES: pointer light tracking, parallax, view transitions.
+   The interface must still look composed -- nothing disappears, nothing loses
+   its material, only the movement stops.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) {
+    --spring-snappy: linear;  --dur-snappy: 1ms;
+    --spring-smooth: linear;  --dur-smooth: 1ms;
+    --spring-bouncy: linear;  --dur-bouncy: 1ms;
+    --spring-exit:   linear;  --dur-exit:   1ms;
+    --light-x: 0.5;                 /* pinned; glass-light.js attaches nothing */
+    --light-y: 0.12;
+    --motion-allowed: 0;            /* JS reads this before startViewTransition */
+    --parallax: 0;
+  }
+}
+
+:root[data-motion="reduce"] {
+  --spring-snappy: linear;  --dur-snappy: 1ms;
+  --spring-smooth: linear;  --dur-smooth: 1ms;
+  --spring-bouncy: linear;  --dur-bouncy: 1ms;
+  --spring-exit:   linear;  --dur-exit:   1ms;
+  --light-x: 0.5;
+  --light-y: 0.12;
+  --motion-allowed: 0;
+  --parallax: 0;
+}
+
+
+/* ==========================================================================
+   11  QUALITY GOVERNOR
+   glass-quality.js samples 20 frames after first paint; median > 20ms sets
+   data-glass-quality="low". Users can override in Settings.
+   `low` is deliberately identical to reduced transparency: that mode is
+   already fully designed and fully verified, so the degraded path lands
+   somewhere known to be good rather than somewhere new.
+   ========================================================================== */
+
+:root[data-glass-quality="medium"] {
+  --g1-blur: 3.6px;  --g2-blur: 8.4px;  --g3-blur: 15.6px;   /* x0.6          */
+  --lens-sm: ;  --lens-md: ;  --lens-lg: ;
+  --edge-b1: 0px;                        /* 3 scroll-edge layers, not 4        */
+  --light-x: 0.5;  --light-y: 0.12;      /* static field, no tracking          */
+}
+
+:root[data-glass-quality="low"] {
+  --g1-backdrop: none;  --g2-backdrop: none;  --g3-backdrop: none;
+  --g1-tint: var(--g1-opaque);
+  --g2-tint: var(--g2-opaque);
+  --g3-tint: var(--g3-opaque);
+  --lens-sm: ;  --lens-md: ;  --lens-lg: ;
+  --sheen-a: 0;  --spec-gain: 0;
+  --glass-border: 1px solid var(--border-control);
+  --ink-2-glass: var(--ink-2);
+  --edge-b1: 0px; --edge-b2: 0px; --edge-b3: 0px; --edge-b4: 0px;
+}
+
+/* Refraction kill switch: dev, Settings, and the scroll governor all set it. */
+:root[data-glass-refraction="off"] { --lens-sm: ; --lens-md: ; --lens-lg: ; }
+:root[data-scrolling="1"]          { --lens-sm: ; --lens-md: ; --lens-lg: ; }
+
+
+/* ==========================================================================
+   12  @SUPPORTS FALLBACKS AND FORCED COLORS
+   ========================================================================== */
+
+/* Continuous curvature. The fallback KEEPS THE SAME NUMERIC RADIUS -- every
+   padding and concentricity calculation derives from it, and nudging it under
+   @supports would silently shift layout between browsers. The only thing that
+   changes is the rim width: a circular corner concentrates the specular arc
+   into a shorter sweep, and at 1.5px it reads heavy. */
+@supports not (corner-shape: squircle) {
+  :root { --rim-w: 1px; --corner: round; }
+}
+
+/* Refraction. @supports can report true from parsing alone, so this is the
+   floor and not the whole story -- see DESIGN.md 2.5 for the runtime probe and
+   the acceptance test. The fallback is a DESIGNED state, not an apology:
+   materials.css gives the rim a second tight blur pass and a stronger
+   --rim-bot, so the edge still reads as thick, it just does not bend. */
+@supports not (backdrop-filter: url("#lg-refract-md")) {
+  :root { --lens-sm: ; --lens-md: ; --lens-lg: ; --rim-bot-boost: 1.35; }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  :root {
+    --g1-backdrop: none;  --g2-backdrop: none;  --g3-backdrop: none;
+    --g1-tint: var(--g1-opaque);
+    --g2-tint: var(--g2-opaque);
+    --g3-tint: var(--g3-opaque);
+    --ink-2-glass: var(--ink-2);
+  }
+}
+
+/* atan2() drives the specular angle. Without it, pin the light overhead -- a
+   fixed top-left key light is a perfectly good, older look. */
+@supports not (rotate: atan2(1, 1)) {
+  :root { --light-angle: 315deg; }
+}
+
+/* Windows High Contrast. Colour IS the information in the data ramps, so they
+   opt out of forced colours; everything else surrenders to the system. */
+@media (forced-colors: active) {
+  :root {
+    --bg-app: Canvas;        --bg-app-2: Canvas;
+    --bg-opaque: Canvas;     --bg-sunken: Canvas;
+    --ink-1: CanvasText;     --ink-2: CanvasText;  --ink-3: CanvasText;
+    --ink-2-glass: CanvasText;
+    --hairline: CanvasText;  --border-control: CanvasText;
+    --border-strong: CanvasText;
+    --accent: LinkText;
+    --focus-inner: Highlight; --focus-outer: Canvas;
+    --g1-tint: Canvas; --g2-tint: Canvas; --g3-tint: Canvas;
+    --g1-backdrop: none; --g2-backdrop: none; --g3-backdrop: none;
+    --lens-sm: ; --lens-md: ; --lens-lg: ;
+    --sheen-a: 0; --spec-gain: 0;
+    --g1-shadow: none; --g2-shadow: none; --g3-shadow: none;
+    --glass-border: 1px solid CanvasText;
+  }
+}

@@ -1,0 +1,2142 @@
+/* ============================================================================
+   LIQUID GLASS -- DATA COMPONENTS
+   products/shared/glass/css/data.css
+
+   The eight components the three products actually need. This file is where
+   the material earns its keep: everything above it is surface, everything here
+   carries a value a user will act on.
+
+   Load order:  tokens.css -> base.css -> material.css -> motion.css -> data.css
+
+   THE ONE RULE THAT SHAPES THIS WHOLE FILE  (DESIGN.md rule 1)
+   Data-encoding colour is only ever painted on an OPAQUE surface. A heat cell
+   that means "-0.31 z" must be the same colour over a white paragraph and over
+   a dark code block; a verdict fill that means LIKELY SCAM must not shift hue
+   because the letter photographed behind it was overexposed. So every
+   component in this file declares its own opaque ground -- --bg-opaque,
+   --bg-sunken, or a semantic fill -- and NONE of them is .lg-l1/.lg-l2/.lg-l3.
+   They SIT ON glass. They are never MADE of it.
+
+   THE SECOND RULE  (DESIGN.md rule 3)
+   Nothing is encoded by colour alone. Every state in this file carries at
+   minimum colour + a word, and most carry a third channel -- a glyph, a
+   fill pattern, a rule thickness, a dash style, a count of pips. The channels
+   are named in the comment above each component so a reviewer can count them.
+
+   CONTRAST, MEASURED
+   Ratios quoted inline were measured against the actual composited paint in
+   the target Chromium (scratch harness, section 11 of DESIGN.md), not derived
+   on paper. Where a token's own colour was not legible as TEXT the component
+   uses it as a LINE or a FILL and puts the label in --ink-1 next to it; those
+   places are called out.
+
+   STRUCTURE
+     0  Shared data-surface primitives, figure frame, data tables, focus
+     1  Verdict banner            (Mailroom)
+     2  Deadline card             (Mailroom)
+     3  Provenance chip           (Mailroom + Exhibit A)
+     4  Confidence interval       (shared primitive: TR, Exhibit A)
+     5  Stat tile                 (all three)
+     6  Precision/recall curve    (Exhibit A)
+     7  Timeline / incident clusters (Exhibit A)
+     8  Evidence block            (Exhibit A + Mailroom)
+     9  Ablation heatmap          (Thousand Readers)
+    10  Accessibility states: reduced motion / transparency / contrast,
+        forced-colors, print
+   ========================================================================== */
+
+
+/* ==========================================================================
+   0  SHARED PRIMITIVES
+   ========================================================================== */
+
+/* --- 0.1  Registered properties ------------------------------------------
+   Registered so they interpolate under a spring instead of snapping, and so a
+   bad value falls back to the initial rather than poisoning the whole rule.
+   Positions are <percentage> because every geometry in this file is expressed
+   as a fraction of its own plot box -- that is what makes the components
+   resolution-independent and reflow-proof.                                   */
+/* EVERY ONE OF THESE INHERITS, and that is not a style preference -- it is the
+   one thing about @property that will silently destroy a chart.
+
+   A registered custom property declared `inherits: false` is invisible to the
+   element's own children and pseudo-elements: they resolve it to the INITIAL
+   VALUE, not to the value on the parent. Both of the geometries in this file
+   are set on a container and read by its parts -- .lg-ci sets the interval and
+   its band, whiskers, caps and point read it; a timeline cluster sets its lane
+   and its stem reads it. With inherits:false both failed silently and, worse,
+   PLAUSIBLY: every confidence interval in the system painted the initial
+   25%-75% band with its point dead centre, while the numeric label beside it
+   printed the correct interval. The picture and the number disagreed, and the
+   picture is the half most readers trust.
+
+   Caught by measuring the painted geometry against the declared geometry, not
+   by reading the CSS -- which is why the harness now asserts that every
+   interval's drawn caps land where its numbers say they should. */
+@property --lg-t   { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --lg-v   { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --lg-a   { syntax: "<percentage>"; inherits: true; initial-value: 0%;  }
+@property --lg-b   { syntax: "<percentage>"; inherits: true; initial-value: 100%; }
+@property --lg-lo  { syntax: "<percentage>"; inherits: true; initial-value: 25%; }
+@property --lg-hi  { syntax: "<percentage>"; inherits: true; initial-value: 75%; }
+@property --lg-pt  { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --lg-zero{ syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --lg-lane{ syntax: "<integer>";    inherits: true; initial-value: 0;   }
+@property --lg-x   { syntax: "<length>";     inherits: true; initial-value: 0px; }
+
+:root {
+  /* The CSS half of --dash-ci (3 3). The SVG half uses the token directly as a
+     stroke-dasharray; a CSS gradient cannot read a two-number list, so the
+     same rhythm is restated here as a length. Same number, two syntaxes --
+     if --dash-ci ever changes, this changes with it.                         */
+  --lg-ci-dash: 3px;
+
+  /* Component metrics, all unit-relative so they track --type-scale and the
+     user's root font size (DESIGN.md 6.3). Nothing here is a px box.         */
+  --lg-plot-h:   calc(13 * var(--t-unit));   /* precision/recall plot height  */
+  --lg-lane-h:   var(--hit-min);             /* timeline lane = a hit target  */
+  --lg-rail-h:   calc(0.5 * var(--t-unit));
+  --lg-cap-h:    calc(1.25 * var(--t-unit)); /* CI cap height, block form     */
+}
+
+/* --- 0.2  Visually hidden ------------------------------------------------
+   The standard clip-rect implementation. If base.css ships an identical
+   .lg-sr-only the two are byte-equivalent and neither wins anything.         */
+.lg-sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- 0.3  Numerals -------------------------------------------------------
+   DESIGN.md 6.4. Required on every statistic, amount, date, tick, interval,
+   threshold and count. .tznum adds the slashed zero for anything a user might
+   read aloud or retype: case numbers, ev_ ids, content hashes.
+   Forbidden inside running prose, which is why these are opt-in classes and
+   not a blanket rule on the components.                                      */
+.tnum  { font-variant-numeric: var(--num-tabular); }
+.tznum { font-variant-numeric: var(--num-ident); }
+
+/* --- 0.4  The opaque data ground -----------------------------------------
+   Every component below starts here. --bg-opaque is n-000 in light and n-850
+   in dark; primary ink measures 16.24:1 and 19.01:1 on them respectively, so
+   a data component clears Mailroom's 7:1 floor with more than a doubling of
+   headroom before a single semantic colour is added.
+
+   Note on --ink-2: a data component nested inside .lg-l2/.lg-l3 inherits
+   --ink-2: var(--ink-2-glass) from material.css. That remap is n-700 in light
+   (darker than n-500) and n-200 in dark (lighter than n-300), so on an OPAQUE
+   ground it is strictly MORE contrast, never less. Inheriting it is safe and
+   is deliberately not reset -- resetting would fight glass-verify.js.        */
+.lg-data {
+  position: relative;
+  box-sizing: border-box;
+  background-color: var(--bg-opaque);
+  color: var(--ink-1);
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  border-radius: var(--r-3);
+  corner-shape: var(--corner);
+  --r-outer: var(--r-3);
+  --pad: var(--sp-4);
+  --r-inner: max(var(--r-1), calc(var(--r-outer) - var(--pad)));
+  /* clip, never hidden: overflow-clip-margin is what keeps a focus ring on a
+     child at the container's edge from being sliced off (DESIGN.md 8.5.2).   */
+  overflow: clip;
+  overflow-clip-margin: var(--focus-clip-margin);
+  contain: paint;
+}
+.lg-data * { box-sizing: border-box; }
+
+/* --- 0.5  The figure frame -----------------------------------------------
+   Every chart in this file is a <figure> with a real <figcaption>, because
+   "every chart needs a text alternative" starts with the chart saying what it
+   is before it says what it found.                                           */
+.lg-figure { margin: 0; padding: var(--pad); display: grid; gap: var(--sp-4); }
+.lg-figure__cap { display: grid; gap: var(--sp-1); }
+.lg-figure__title {
+  margin: 0;
+  font-size: var(--t-title3);
+  line-height: var(--lh-title);
+  letter-spacing: var(--tr-title3);
+  font-weight: var(--fw-title);
+  color: var(--ink-1);
+  text-wrap: balance;
+}
+.lg-figure__sub {
+  margin: 0;
+  font-size: var(--t-footnote);
+  line-height: var(--lh-footnote);
+  letter-spacing: var(--tr-footnote);
+  color: var(--ink-2);
+  max-width: var(--measure);
+}
+
+/* --- 0.6  The data table -------------------------------------------------
+   Not a courtesy. A curve, a timeline and a heatmap are all lossy renderings
+   of a table, and the table is the version that survives a screen reader, a
+   greyscale printer and a copy-paste into a filing. It ships open to keyboard
+   users by default via <details>, and its <summary> is a real hit target.    */
+.lg-alt { margin: 0; }
+.lg-alt > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--hit-min);
+  padding-inline: var(--sp-3);
+  font-size: var(--t-footnote);
+  font-weight: var(--fw-emphasis);
+  color: var(--ink-1);
+  cursor: default;
+  list-style: none;
+  border-radius: var(--r-2);
+  corner-shape: var(--corner);
+  border: 1px solid var(--border-control);
+  background-color: transparent;
+  width: fit-content;
+  transition: background-color var(--dur-snappy) var(--spring-snappy);
+}
+.lg-alt > summary::-webkit-details-marker { display: none; }
+.lg-alt > summary::before {
+  content: "";
+  inline-size: calc(0.5 * var(--t-unit));
+  block-size: calc(0.5 * var(--t-unit));
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  rotate: -45deg;
+  translate: 0 -12%;
+  transition: rotate var(--dur-snappy) var(--spring-snappy);
+}
+.lg-alt[open] > summary::before { rotate: 45deg; translate: 0 -25%; }
+.lg-alt > summary:hover { background-color: var(--accent-soft); }
+
+.lg-table {
+  inline-size: 100%;
+  margin-block-start: var(--sp-3);
+  border-collapse: collapse;
+  font-size: var(--t-footnote);
+  line-height: var(--lh-footnote);
+  font-variant-numeric: var(--num-tabular);
+}
+.lg-table caption {
+  text-align: start;
+  color: var(--ink-2);
+  padding-block-end: var(--sp-2);
+  font-size: var(--t-caption);
+  letter-spacing: var(--tr-caption);
+}
+.lg-table th,
+.lg-table td {
+  text-align: start;
+  padding: var(--sp-2) var(--sp-3);
+  border-block-end: 1px solid var(--hairline);
+  vertical-align: baseline;
+}
+.lg-table th { font-weight: var(--fw-headline); color: var(--ink-1); }
+.lg-table td { color: var(--ink-1); }
+.lg-table tbody tr:nth-child(even) { background-color: var(--bg-sunken); }
+.lg-table [data-num] { text-align: end; font-variant-numeric: var(--num-tabular); }
+.lg-table [data-ident] { font-family: var(--font-mono); font-variant-numeric: var(--num-ident); }
+
+/* --- 0.7  Focus, on every material ---------------------------------------
+   Dual-tone concentric ring from tokens.css. The two tones contrast with each
+   other at 18.85:1, so at least one of them contrasts with any possible
+   backdrop; measured worst case across every material in the system is
+   5.14:1 against a required 3:1. box-shadow, not outline, because box-shadow
+   follows corner-shape: squircle and a platform outline may not.
+
+   :where() keeps specificity at 0 so a product can restyle a control without
+   fighting this rule -- but the ring itself is never removed on :hover,
+   :active or inside :focus-within.                                           */
+:where(
+  .lg-verdict, .lg-deadline, .lg-prov, .lg-prc, .lg-tl, .lg-ev, .lg-ab, .lg-stat,
+  .lg-alt, .lg-data
+) :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible,
+.lg-prov:focus-visible,
+.lg-prc__handle:focus-visible,
+.lg-ab__s:focus-visible,
+.lg-tl__cluster:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  /* Lift the focused element above its siblings so the ring is never painted
+     under the next absolutely positioned marker. */
+  z-index: 5;
+}
+
+/* --- 0.8  Semantic tone map ----------------------------------------------
+   One place where "this component is in the caution state" becomes a set of
+   colours. Components set data-tone and read --lg-tone-*; nothing below
+   reaches for --caution-fill directly, so adding a tone is one block, not
+   eight.                                                                     */
+[data-tone] {
+  --lg-tone:        var(--ink-2);
+  --lg-tone-fill:   var(--bg-sunken);
+  --lg-tone-on:     var(--ink-1);
+  --lg-tone-surface:var(--bg-sunken);
+  --lg-tone-border: var(--border-control);
+}
+[data-tone="good"] {
+  --lg-tone: var(--good);            --lg-tone-fill: var(--good-fill);
+  --lg-tone-on: var(--on-good);      --lg-tone-surface: var(--good-surface);
+  --lg-tone-border: var(--good-border);
+}
+[data-tone="caution"] {
+  --lg-tone: var(--caution);         --lg-tone-fill: var(--caution-fill);
+  --lg-tone-on: var(--on-caution);   --lg-tone-surface: var(--caution-surface);
+  --lg-tone-border: var(--caution-border);
+}
+[data-tone="critical"] {
+  --lg-tone: var(--critical);        --lg-tone-fill: var(--critical-fill);
+  --lg-tone-on: var(--on-critical);  --lg-tone-surface: var(--critical-surface);
+  --lg-tone-border: var(--critical-border);
+}
+[data-tone="unknown"] {
+  --lg-tone: var(--unknown);         --lg-tone-fill: var(--unknown-fill);
+  --lg-tone-on: var(--on-unknown);   --lg-tone-surface: var(--unknown-surface);
+  --lg-tone-border: var(--unknown-border);
+}
+[data-tone="accent"] {
+  --lg-tone: var(--accent);          --lg-tone-fill: var(--accent-fill);
+  --lg-tone-on: var(--on-accent);    --lg-tone-surface: var(--accent-soft);
+  --lg-tone-border: var(--accent);
+}
+
+
+/* ==========================================================================
+   1  VERDICT BANNER   (Mailroom)
+
+   The single most important pixel in Mailroom. An 80-year-old holding a letter
+   from the IRS has to know, from across a kitchen table, whether the letter is
+   real. Everything here is sized for that reading distance.
+
+   CHANNELS, per rule 3 -- four, not one:
+     1. semantic fill      good / caution / critical
+     2. the WORD           REAL / UNVERIFIED / LIKELY SCAM
+     3. a glyph SILHOUETTE shield / circle-question / triangle-bang -- three
+                           outlines that are still distinct in a thumbnail, in
+                           greyscale, and to a monochromat
+     4. a fill PATTERN     only on "unverified", where --pattern-nodata says
+                           "we could not check", never "we checked and it is
+                           fine"
+
+   COLOUR: under [data-product="mailroom"] the --verdict-*-7 tokens apply, all
+   three measured at exactly 7.00:1 with their label ink -- Mailroom's body
+   floor, met by the verdict label itself. Outside Mailroom the ordinary
+   semantic fills apply (5.19 / 10.69 / 5.53:1), which clear 4.5:1. The var()
+   fallbacks below are what make one component serve both cases without a
+   product fork.
+
+   NO text-transform. DESIGN.md 10.1: these strings are translated, and
+   uppercasing is meaningless in Devanagari and destroys the Turkish dotted i.
+   If the copy is capitalised it is capitalised in the source string.
+   ========================================================================== */
+
+.lg-verdict {
+  --pad: var(--sp-5);
+  display: grid;
+  border-radius: var(--r-4);
+  corner-shape: var(--corner);
+  --r-outer: var(--r-4);
+}
+
+/* The banner proper: the coloured half. */
+.lg-verdict__banner {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  min-block-size: calc(var(--hit-comfort) + var(--sp-6));
+  background-color: var(--lg-verdict-fill);
+  color: var(--lg-verdict-on);
+  /* Every fill carries a 1px border in its own -ink colour: a bright fill
+     measures as little as 1.84:1 against --bg-app and would otherwise have no
+     boundary at all (DESIGN.md 5.3). --force-fill-border widens nothing here
+     because the border is already unconditional -- it is the fill's edge, and
+     a verdict with a soft edge is a verdict you can miss.                    */
+  border: max(1px, var(--force-fill-border, 1px)) solid var(--lg-verdict-border);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+.lg-verdict:not(:has(.lg-verdict__body)) .lg-verdict__banner {
+  border-radius: inherit;
+}
+
+/* Tone wiring. Mailroom's 7:1 trio when the product hook is present, the
+   ordinary semantic fills otherwise. */
+.lg-verdict[data-verdict="real"] {
+  --lg-verdict-fill:   var(--verdict-real, var(--good-fill));
+  --lg-verdict-on:     var(--on-verdict-real, var(--on-good));
+  --lg-verdict-border: var(--good-border);
+  --lg-verdict-ink:    var(--good);
+}
+.lg-verdict[data-verdict="unverified"] {
+  --lg-verdict-fill:   var(--verdict-unverif, var(--caution-fill));
+  --lg-verdict-on:     var(--on-verdict-unverif, var(--on-caution));
+  --lg-verdict-border: var(--caution-border);
+  --lg-verdict-ink:    var(--caution);
+}
+.lg-verdict[data-verdict="scam"] {
+  --lg-verdict-fill:   var(--verdict-scam, var(--critical-fill));
+  --lg-verdict-on:     var(--on-verdict-scam, var(--on-critical));
+  --lg-verdict-border: var(--critical-border);
+  --lg-verdict-ink:    var(--critical);
+}
+
+/* Channel 3: the glyph, in a wash of its own ink so the silhouette reads even
+   before the shape does. currentColor throughout -- the SVG never names a
+   colour, so it is correct in every theme and in forced-colors.              */
+.lg-verdict__glyph {
+  display: grid;
+  place-items: center;
+  inline-size:  calc(3.25 * var(--t-unit));
+  block-size:   calc(3.25 * var(--t-unit));
+  border-radius: var(--r-full);
+  background-color: oklch(from currentColor l c h / 0.16);
+  flex: none;
+}
+.lg-verdict__glyph svg {
+  inline-size: calc(2 * var(--t-unit));
+  block-size:  calc(2 * var(--t-unit));
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lg-verdict__glyph svg [data-solid] { fill: currentColor; stroke: none; }
+
+.lg-verdict__text { display: grid; gap: var(--sp-1); min-inline-size: 0; }
+
+/* Channel 2: the word. --t-title1 at 700 is 28px x 1.15 = 32.2px in Mailroom.
+   Tracking is negative at this size because SF Pro sets gappy above ~28px.   */
+.lg-verdict__word {
+  margin: 0;
+  font-size: var(--t-title1);
+  line-height: var(--lh-title);
+  letter-spacing: var(--tr-title1);
+  font-weight: var(--fw-display);
+  text-wrap: balance;
+}
+.lg-verdict__detail {
+  margin: 0;
+  font-size: var(--t-callout);
+  line-height: var(--lh-body);
+  letter-spacing: var(--tr-callout);
+  max-inline-size: var(--measure);
+  /* Deliberately NOT a dimmed secondary ink: on a semantic fill there is no
+     secondary tier, because the fill has already spent the contrast budget.
+     This line is the same ink as the word, one step down in size and weight. */
+  font-weight: var(--fw-body);
+  opacity: 1;
+}
+
+/* Channel 4: the "we could not check" hatch, on the unverified state only.
+   It is a repeating rule over the fill at low alpha -- enough to read as a
+   texture at arm's length, not enough to interfere with the label. The
+   pattern token uses currentColor, so it is set on the pseudo-element and the
+   text is unaffected.                                                        */
+.lg-verdict[data-verdict="unverified"] .lg-verdict__banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: oklch(from var(--lg-verdict-on) l c h / 0.14);
+  background-image: var(--pattern-nodata);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+.lg-verdict__banner { position: relative; }
+.lg-verdict__banner > * { position: relative; z-index: 1; }
+
+/* The reasons half: opaque, ordinary ink, ordinary reading. The verdict
+   shouts; the evidence for it does not.                                      */
+.lg-verdict__body {
+  padding: var(--sp-5);
+  background-color: var(--bg-opaque);
+  border: 1px solid var(--hairline);
+  border-block-start: 0;
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+  display: grid;
+  gap: var(--sp-3);
+}
+.lg-verdict__why {
+  margin: 0;
+  font-size: var(--t-footnote);
+  letter-spacing: var(--tr-footnote);
+  font-weight: var(--fw-headline);
+  color: var(--ink-2);
+}
+.lg-verdict__reasons { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-2); }
+.lg-verdict__reasons > li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--sp-3);
+  align-items: start;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  color: var(--ink-1);
+  max-inline-size: var(--measure);
+}
+/* The bullet is the verdict's own ink, at 5.36 / 5.43 / 5.68:1 on the opaque
+   ground -- a 3:1 non-text mark used well above its floor.                   */
+.lg-verdict__reasons > li::before {
+  content: "";
+  inline-size: calc(0.5 * var(--t-unit));
+  block-size:  calc(0.5 * var(--t-unit));
+  margin-block-start: calc(0.5 * var(--t-unit));
+  border-radius: var(--r-full);
+  background-color: var(--lg-verdict-ink);
+  flex: none;
+}
+
+
+/* ==========================================================================
+   2  DEADLINE CARD   (Mailroom)
+
+   A date, the arithmetic that produced it, and an urgency that intensifies as
+   the date nears. The arithmetic is not a footnote: a computed deadline the
+   user cannot check is a claim, and Mailroom does not make unverifiable
+   claims about the thing that costs someone their health coverage.
+
+   CHANNELS, per rule 3 -- four:
+     1. semantic colour     good -> caution -> critical as the date nears
+     2. the COUNTDOWN WORDS "6 days left", "today", "3 days ago"
+     3. a PIP METER         1..5 filled of 5 -- a count, readable with no hue
+     4. the RAIL thickness  the leading edge rule grows 2px -> 6px with urgency
+
+   And a fifth state that is not urgency at all: data-urgency="unknown" uses
+   --unknown + --pattern-nodata, because "we could not compute a deadline" must
+   never look like "there is no deadline". That is rule 3's real point.
+   ========================================================================== */
+
+.lg-deadline {
+  --pad: var(--sp-5);
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  padding-inline-start: calc(var(--sp-5) + var(--lg-rule-w));
+  border: 1px solid var(--hairline);
+  --lg-rule-w: 2px;
+}
+/* Channel 4: the leading rule. Thickness is the channel; it is a border-inline
+   -start drawn as a pseudo-element so it can carry the hatch in the unknown
+   state without a second element.                                            */
+.lg-deadline::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: var(--lg-rule-w);
+  background-color: var(--lg-tone);
+  color: var(--lg-tone);
+}
+.lg-deadline[data-urgency="ok"]      { --lg-rule-w: 2px; }
+.lg-deadline[data-urgency="soon"]    { --lg-rule-w: 3px; }
+.lg-deadline[data-urgency="urgent"]  { --lg-rule-w: 5px; }
+.lg-deadline[data-urgency="today"]   { --lg-rule-w: 6px; }
+.lg-deadline[data-urgency="past"]    { --lg-rule-w: 6px; }
+.lg-deadline[data-urgency="unknown"] { --lg-rule-w: 5px; }
+.lg-deadline[data-urgency="unknown"]::before {
+  background-color: transparent;
+  background-image: var(--pattern-nodata);
+  border-inline-start: 1px solid var(--lg-tone);
+}
+
+.lg-deadline__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.lg-deadline__kicker {
+  font-size: var(--t-footnote);
+  letter-spacing: var(--tr-footnote);
+  font-weight: var(--fw-headline);
+  color: var(--ink-2);
+}
+
+/* Channel 2: the words. On a soft tone surface with its own ink -- both
+   measured above 5:1 on the opaque ground (good 5.36, caution 5.43,
+   critical 5.68, unknown 5.50).                                              */
+/* Ground: --bg-opaque, NOT the tone wash. Measured: critical ink on the
+   critical wash over the card is 5.02:1 light and 6.07:1 dark; on the opaque
+   ground the same ink is 5.68:1 and 7.68:1. The wash bought a tint and cost
+   most of a contrast point, on the one label in this component that tells an
+   80-year-old how many days they have left. The 1px tone border does the
+   colour-coding job the wash was doing, and it is the token that already
+   exists for it (DESIGN.md 5.3, the bright-fill border rule). */
+.lg-deadline__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-full);
+  background-color: var(--bg-opaque);
+  border: 1px solid var(--lg-tone);
+  color: var(--lg-tone);
+  font-size: var(--t-footnote);
+  font-weight: var(--fw-headline);
+  letter-spacing: var(--tr-footnote);
+  font-variant-numeric: var(--num-tabular);
+  white-space: nowrap;
+}
+.lg-deadline__badge svg {
+  inline-size: calc(0.9375 * var(--t-unit));
+  block-size:  calc(0.9375 * var(--t-unit));
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* The date. --t-large at 600, tabular, so a countdown that ticks over does not
+   shift the layout under the reader's eye.                                   */
+.lg-deadline__date {
+  margin: 0;
+  font-size: var(--t-large);
+  line-height: var(--lh-large);
+  letter-spacing: var(--tr-large);
+  font-weight: var(--fw-title);
+  color: var(--ink-1);
+  font-variant-numeric: var(--num-tabular);
+  text-wrap: balance;
+}
+.lg-deadline__date time { color: inherit; }
+
+/* Channel 3: the pip meter. Five pips, N filled. A count survives greyscale,
+   deuteranopia and a fax machine. role="img" + aria-label on the container in
+   js/data.js carries it to a screen reader as one string.                    */
+.lg-deadline__meter { display: flex; gap: var(--sp-1); align-items: center; }
+.lg-deadline__pip {
+  inline-size: calc(1.75 * var(--t-unit));
+  block-size:  calc(0.375 * var(--t-unit));
+  border-radius: var(--r-full);
+  background-color: var(--bg-sunken);
+  border: 1px solid var(--hairline);
+}
+.lg-deadline__pip[data-on] {
+  background-color: var(--lg-tone);
+  border-color: var(--lg-tone);
+}
+.lg-deadline[data-urgency="unknown"] .lg-deadline__pip[data-on] {
+  background-color: transparent;
+  background-image: var(--pattern-nodata);
+  color: var(--lg-tone);
+}
+
+/* The arithmetic. A definition list, because that is what it is: each term is
+   an input and each value is where the input came from. Shown, not hidden
+   behind a disclosure -- Mailroom's trust model is that the user can check.  */
+.lg-deadline__calc {
+  margin: 0;
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  background-color: var(--bg-sunken);
+  border-radius: var(--r-inner);
+  corner-shape: var(--corner);
+  font-size: var(--t-subhead);
+  line-height: var(--lh-subhead);
+  letter-spacing: var(--tr-subhead);
+}
+.lg-deadline__calc > div {
+  display: grid;
+  grid-template-columns: minmax(0, 11ch) 1fr;
+  gap: var(--sp-3);
+  align-items: baseline;
+}
+.lg-deadline__calc dt { color: var(--ink-2); }
+.lg-deadline__calc dd {
+  margin: 0;
+  color: var(--ink-1);
+  font-variant-numeric: var(--num-tabular);
+  /* A value and its provenance chip share a line; the revealed span breaks to
+     a full-width row beneath them. Without this the chip lands under the value
+     and doubles the height of every row that has one. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+}
+/* The sum line: a hairline above it and the operator made explicit, so the
+   card reads as an equation and not as a list of facts.                      */
+.lg-deadline__calc > div[data-sum] {
+  border-block-start: 1px solid var(--border-control);
+  padding-block-start: var(--sp-2);
+  font-weight: var(--fw-headline);
+}
+.lg-deadline__calc > div[data-sum] dt { color: var(--ink-1); }
+
+
+/* ==========================================================================
+   3  PROVENANCE CHIP   (Mailroom fact -> character span,
+                         Exhibit A quote -> event id + hash)
+
+   A small control that answers "where did this number come from?" without
+   leaving the card. Closed it is a pill; open it is the source span with the
+   cited characters marked.
+
+   It is a <button> + a region, not a <details>, because the disclosure has to
+   be able to live somewhere other than immediately after its trigger (a
+   Mailroom card shows the span in a shared drawer under the fields).
+
+   MOTION: the reveal animates grid-template-rows 0fr -> 1fr under --spring-
+   snappy. No blur, no box-shadow, no border-radius is animated anywhere here
+   (DESIGN.md 9.3). Under reduced motion --dur-snappy is 1ms and the row still
+   fires transitionend, so the JS state machine does not stall.
+   ========================================================================== */
+
+.lg-prov {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: calc(1.75 * var(--t-unit));
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-control);
+  background-color: transparent;
+  color: var(--ink-2);
+  font-family: inherit;
+  font-size: var(--t-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--tr-caption);
+  font-weight: var(--fw-emphasis);
+  cursor: default;
+  position: relative;
+  transition:
+    color            var(--dur-snappy) var(--spring-snappy),
+    background-color var(--dur-snappy) var(--spring-snappy),
+    border-color     var(--dur-snappy) var(--spring-snappy);
+}
+/* The hit target is 44px even though the pill is ~24px: density shrinks the
+   PADDING, never the target (DESIGN.md 8.6). The extender is a pseudo-element
+   so it costs no layout.                                                     */
+.lg-prov::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block: 50%;
+  block-size: var(--hit-min);
+  translate: 0 -50%;
+}
+.lg-prov:hover { color: var(--ink-1); border-color: var(--ink-2); background-color: var(--accent-soft); }
+.lg-prov[aria-expanded="true"] {
+  color: var(--on-accent);
+  background-color: var(--accent-fill);
+  border-color: var(--accent-fill);
+}
+.lg-prov__icon {
+  inline-size: calc(0.875 * var(--t-unit));
+  block-size:  calc(0.875 * var(--t-unit));
+  flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.lg-prov__label { white-space: nowrap; }
+
+/* The revealed source span. */
+/* display: contents so the chip and its panel are laid out by whatever
+   contains them -- a flex row of value + chip, with the panel breaking to a
+   line of its own. The wrapper exists to pair them, not to box them. */
+.lg-prov-wrap { display: contents; }
+
+.lg-prov-panel {
+  flex-basis: 100%;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-snappy) var(--spring-snappy);
+}
+.lg-prov-panel[data-open] { grid-template-rows: 1fr; }
+.lg-prov-panel > div { overflow: hidden; min-block-size: 0; }
+.lg-prov-panel__inner {
+  margin-block-start: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background-color: var(--bg-sunken);
+  border: 1px solid var(--hairline);
+  border-inline-start: var(--evidence-rule, 3px solid var(--border-strong));
+  border-radius: var(--r-2);
+  corner-shape: var(--corner);
+  display: grid;
+  gap: var(--sp-2);
+}
+.lg-prov-panel__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  font-size: var(--t-caption);
+  letter-spacing: var(--tr-caption);
+  color: var(--ink-2);
+}
+.lg-prov-panel__meta code,
+.lg-prov-panel__meta [data-ident] {
+  font-family: var(--font-mono);
+  font-variant-numeric: var(--num-ident);
+  color: var(--ink-1);
+}
+/* The span itself: verbatim, so whitespace is preserved and selection is on.
+   A provenance quote a user cannot copy into a reply is provenance they
+   cannot use.                                                                */
+.lg-prov-panel__span {
+  margin: 0;
+  font-size: var(--t-subhead);
+  line-height: var(--lh-subhead);
+  color: var(--ink-1);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+/* The cited characters. --accent-soft is a wash, not a fill, so the ink under
+   it is unchanged and still measures 16.24:1.                                */
+.lg-prov-panel__span mark {
+  background-color: var(--accent-soft);
+  color: var(--ink-1);
+  border-block-end: 2px solid var(--accent);
+  border-radius: var(--r-1);
+  padding: 0.05em 0.15em;
+}
+
+
+/* ==========================================================================
+   4  CONFIDENCE INTERVAL   (shared primitive)
+
+   DESIGN.md 10.3: "Confidence intervals are drawn, not implied. A point
+   estimate with no interval is a bug in this product." So the interval is a
+   real geometry -- band, whiskers, caps, point, and a zero reference -- and
+   every component that reports an estimate composes this rather than printing
+   a plus-minus.
+
+   Geometry is driven entirely by four percentages (--lg-lo, --lg-hi, --lg-pt,
+   --lg-zero) that js/data.js computes from a domain. Nothing is measured in
+   JS at paint time, so a resize is free.
+
+   The parts and their tokens:
+     band     --ci-band       the same hue as the series at alpha 0.16
+     edge     --dash-ci       3 3, restated as --lg-ci-dash for the CSS half
+     whisker  --ci-whisker    1px, --ink-2
+     cap      --ci-cap        5px
+   ========================================================================== */
+
+.lg-ci {
+  --lg-ci-colour: var(--ci-band);
+  --lg-ci-point:  var(--ink-1);
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: var(--lg-cap-h);
+  contain: layout paint;
+}
+/* Inline form, for a CI that sits in running text or in a table cell. */
+.lg-ci--inline {
+  display: inline-block;
+  inline-size: 9ch;
+  block-size: 1em;
+  vertical-align: -0.15em;
+  margin-inline: 0.3ch;
+}
+.lg-ci--block { block-size: calc(var(--lg-cap-h) + var(--sp-2)); }
+
+/* The axis the interval is measured against. Without it a floating bar has no
+   frame and the reader has to trust the caption. */
+.lg-ci__axis {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: 1px;
+  translate: 0 -50%;
+  background-color: var(--hairline);
+}
+/* The zero (or null-hypothesis) reference. Solid --border-strong, because
+   "does the interval cross zero" is the whole question and the line that
+   answers it must be the strongest line in the graphic. */
+.lg-ci__zero {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--lg-zero);
+  inline-size: 1px;
+  translate: -50% 0;
+  background-color: var(--border-strong);
+}
+.lg-ci__band {
+  position: absolute;
+  inset-block: 12%;
+  inset-inline-start: var(--lg-lo);
+  inline-size: max(1px, calc(var(--lg-hi) - var(--lg-lo)));
+  background-color: var(--lg-ci-colour);
+  /* The dashed edge of DESIGN.md 5.4, on the CSS half. --lg-ci-dash mirrors
+     --dash-ci's rhythm; the SVG half in section 6 uses the token itself. */
+  background-image:
+    repeating-linear-gradient(to right,
+      var(--lg-ci-edge) 0 var(--lg-ci-dash),
+      transparent var(--lg-ci-dash) calc(2 * var(--lg-ci-dash))),
+    repeating-linear-gradient(to right,
+      var(--lg-ci-edge) 0 var(--lg-ci-dash),
+      transparent var(--lg-ci-dash) calc(2 * var(--lg-ci-dash)));
+  background-repeat: no-repeat, no-repeat;
+  background-size: 100% 1px, 100% 1px;
+  background-position: 0 0, 0 100%;
+  --lg-ci-edge: var(--ci-whisker);
+}
+.lg-ci__whisk {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--lg-lo);
+  inline-size: max(1px, calc(var(--lg-hi) - var(--lg-lo)));
+  block-size: 1px;
+  translate: 0 -50%;
+  background-color: var(--ci-whisker);
+}
+.lg-ci__cap {
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 1px;
+  block-size: calc(2 * var(--ci-cap));
+  translate: -50% -50%;
+  background-color: var(--ci-whisker);
+}
+.lg-ci__cap--lo { inset-inline-start: var(--lg-lo); }
+.lg-ci__cap--hi { inset-inline-start: var(--lg-hi); }
+/* The point estimate. A filled dot with a ring in the surface colour so it
+   stays legible where it sits on top of the band edge or the zero line. */
+.lg-ci__pt {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--lg-pt);
+  inline-size:  calc(0.5 * var(--t-unit));
+  block-size:   calc(0.5 * var(--t-unit));
+  translate: -50% -50%;
+  border-radius: var(--r-full);
+  background-color: var(--lg-ci-point);
+  box-shadow: 0 0 0 1.5px var(--bg-opaque);
+}
+
+
+/* ==========================================================================
+   5  STAT TILE   (all three products)
+
+   A number with its interval. The rule the tile enforces structurally: you
+   cannot mount one without passing an interval, because the CI element is
+   part of the template and js/data.js throws if lo/hi are missing.
+
+   --t-display is reserved for Thousand Readers' single headline effect size
+   (DESIGN.md 10.3) and is behind .lg-stat--display so it cannot be reached by
+   accident.
+   ========================================================================== */
+
+.lg-stat {
+  --pad: var(--sp-4);
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  border: 1px solid var(--hairline);
+  align-content: start;
+}
+.lg-stat__label {
+  font-size: var(--t-footnote);
+  line-height: var(--lh-footnote);
+  letter-spacing: var(--tr-footnote);
+  font-weight: var(--fw-headline);
+  color: var(--ink-2);
+  text-wrap: balance;
+}
+.lg-stat__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.lg-stat__value {
+  font-size: var(--t-title1);
+  line-height: var(--lh-title);
+  letter-spacing: var(--tr-title1);
+  font-weight: var(--fw-title);
+  color: var(--ink-1);
+  /* tabular, always. A live estimate that jitters horizontally as the user
+     labels message 27 of 40 reads as sloppiness in a product whose entire
+     claim is numerical care (DESIGN.md 6.4). */
+  font-variant-numeric: var(--num-tabular);
+}
+.lg-stat--lg     .lg-stat__value { font-size: var(--t-large);   letter-spacing: var(--tr-large); line-height: var(--lh-large); }
+.lg-stat--sm     .lg-stat__value { font-size: var(--t-title3);  letter-spacing: var(--tr-title3); }
+.lg-stat--display .lg-stat__value{ font-size: var(--t-display); letter-spacing: var(--tr-display); line-height: var(--lh-display); font-weight: var(--fw-display); }
+.lg-stat__unit {
+  font-size: var(--t-subhead);
+  letter-spacing: var(--tr-subhead);
+  color: var(--ink-2);
+  font-weight: var(--fw-emphasis);
+}
+/* The tone dot: the tile's semantic state as a mark next to the number, so
+   the state is not carried by the number's own colour. The number stays
+   --ink-1 at 16.24:1 in every state -- a critical stat printed in critical red
+   would be a 5.68:1 headline, and a headline is the last place to spend
+   contrast. */
+.lg-stat__tone {
+  inline-size: calc(0.625 * var(--t-unit));
+  block-size:  calc(0.625 * var(--t-unit));
+  border-radius: var(--r-full);
+  background-color: var(--lg-tone);
+  flex: none;
+  align-self: center;
+}
+.lg-stat__ciline {
+  font-size: var(--t-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--tr-caption);
+  color: var(--ink-2);
+  font-variant-numeric: var(--num-tabular);
+}
+.lg-stat__note {
+  font-size: var(--t-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--tr-caption);
+  color: var(--ink-2);
+}
+/* Not-significant-after-FDR, at the tile level. The hatch is on a pseudo so
+   it never touches the text. */
+.lg-stat[data-sig="0"] { position: relative; }
+.lg-stat[data-sig="0"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: oklch(from var(--ink-2) l c h / 0.20);
+  background-image: var(--pattern-nonsig);
+  border-radius: inherit;
+}
+.lg-stat[data-sig="0"] > * { position: relative; z-index: 1; }
+
+/* A row of tiles that stays a row until it genuinely cannot. */
+.lg-stat-row {
+  display: grid;
+  gap: var(--sp-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+
+/* ==========================================================================
+   6  PRECISION / RECALL CURVE   (Exhibit A)
+
+   The most important component in the set. A user hand-labels forty messages
+   and watches the operating point move; the chart is the feedback loop that
+   tells them whether another ten labels are worth the hour.
+
+   WHY THE TEXT IS NOT IN THE SVG
+   Everything geometric is SVG (curves, bands, grid). Everything typographic is
+   HTML positioned over it. Three reasons, in order of seriousness:
+     1. DESIGN.md 6.3 -- no font-size may be expressed in px, anywhere. SVG
+        user units under a viewBox are px by another name, and a reader at
+        --type-scale 1.35 with a 24px root would get axis labels that did not
+        move. HTML labels honour the ramp exactly.
+     2. The draggable threshold has to be a real focusable control with
+        role="slider". An SVG circle with tabindex is a worse control than a
+        div with a box-shadow focus ring that follows corner-shape.
+     3. The plot uses preserveAspectRatio="none" so it can fill any box; an
+        SVG circle in that space would render as an ellipse. HTML markers
+        cannot be distorted by the viewBox.
+   Strokes carry vector-effect: non-scaling-stroke, so both the widths and the
+   dash rhythms stay in screen space and survive the non-uniform scale.
+
+   COLOUR, and the one place the obvious answer was wrong
+   --dv-recall (#429A6C) measures 3.46:1 on the light opaque ground. That is
+   fine for a LINE (the 3:1 floor for chart lines) and fails for TEXT. So the
+   end labels print their name in --ink-1 at 16.24:1 and put a stub of the
+   actual line -- solid or dashed, in the actual series colour -- immediately
+   before it. That is still "directly labelled at the line end, no legend"
+   (DESIGN.md 5.4), and it carries the solid/dashed channel into the label
+   itself rather than leaving it in the plot.
+   ========================================================================== */
+
+.lg-prc { --pad: var(--sp-5); }
+
+/* The operating-point readout sits ABOVE the chart, because it is the answer
+   and the chart is the working. */
+.lg-prc__readout {
+  display: grid;
+  gap: var(--sp-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+
+/* Four columns: y-axis title, y ticks, the plot, the end-label gutter.
+   The gutter is a real column so a direct end label can never overlap the
+   curve it names -- which is the usual failure of "no legend, label the line".  */
+.lg-prc__chart {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
+  column-gap: var(--sp-2);
+  align-items: stretch;
+}
+.lg-prc__ytitle,
+.lg-prc__xtitle {
+  font-size: var(--t-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--tr-caption);
+  color: var(--ink-2);
+  font-weight: var(--fw-emphasis);
+}
+.lg-prc__ytitle {
+  grid-column: 1; grid-row: 1;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  place-self: center;
+  padding-inline-end: var(--sp-1);
+}
+.lg-prc__xtitle {
+  grid-column: 3; grid-row: 3;
+  text-align: center;
+  padding-block-start: var(--sp-1);
+}
+
+/* The plot box. Everything inside is positioned in percentages of this box. */
+.lg-prc__plot {
+  grid-column: 3; grid-row: 1;
+  position: relative;
+  block-size: var(--lg-plot-h);
+  min-block-size: calc(8 * var(--t-unit));
+  background-color: var(--bg-opaque);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-2);
+  corner-shape: var(--corner);
+  /* The focus ring on the threshold handle must survive the plot's clip. */
+  overflow: clip;
+  overflow-clip-margin: var(--focus-clip-margin);
+  touch-action: none;   /* the plot is a drag surface; do not pan the page */
+  cursor: ew-resize;
+}
+.lg-prc__svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  display: block;
+  /* Colour IS the information here (DESIGN.md 8.6). */
+  forced-color-adjust: none;
+}
+.lg-prc__grid line {
+  stroke: var(--dv-grid);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+/* The midline is the only major gridline, and it is only one step stronger.
+   At --border-control it read as a third data series next to the threshold
+   rule, which is exactly the confusion a gridline must not create. */
+.lg-prc__grid line[data-major] { stroke: var(--dv-axis); opacity: 0.45; }
+
+/* Confidence bands. alpha 0.16 from --dv-ci-a, and the edge dashed 3 3 from
+   --dash-ci -- both read straight off the tokens, no restatement. */
+.lg-prc__band { stroke: none; }
+.lg-prc__band--recall    { fill: color-mix(in oklab, var(--dv-recall)    calc(var(--dv-ci-a) * 100%), transparent); }
+.lg-prc__band--precision { fill: var(--ci-band); }
+.lg-prc__edge {
+  fill: none;
+  stroke-width: 1;
+  stroke-dasharray: var(--dash-ci);
+  vector-effect: non-scaling-stroke;
+  opacity: 0.75;
+}
+.lg-prc__edge--recall    { stroke: var(--dv-recall); }
+.lg-prc__edge--precision { stroke: var(--dv-precision); }
+
+/* The two curves. Recall solid, precision dashed 6 3 -- the non-colour channel
+   that makes the pair survive greyscale, on top of the 2.80:1 luminance
+   separation the tokens already guarantee. */
+.lg-prc__line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.lg-prc__line--recall    { stroke: var(--dv-recall); }
+.lg-prc__line--precision { stroke: var(--dv-precision); stroke-dasharray: var(--dash-precision); }
+
+/* The threshold rule and its handle. The rule is HTML so it can be a 44px hit
+   target with a 2px visual, which an SVG line cannot be. */
+.lg-prc__handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--lg-t);
+  inline-size: var(--hit-min);
+  translate: -50% 0;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: ew-resize;
+  touch-action: none;
+  border-radius: var(--r-1);
+  display: grid;
+  place-items: start center;
+}
+/* the visible line */
+.lg-prc__handle::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  inline-size: 2px;
+  translate: -50% 0;
+  background-color: var(--ink-1);
+  opacity: 0.55;
+}
+/* the grab knob, at the top where it cannot be confused with a data point */
+.lg-prc__knob {
+  position: relative;
+  inline-size:  calc(1.5 * var(--t-unit));
+  block-size:   calc(0.875 * var(--t-unit));
+  margin-block-start: var(--sp-1);
+  border-radius: var(--r-1);
+  background-color: var(--ink-1);
+  color: var(--bg-opaque);
+  display: grid;
+  place-items: center;
+  transition: scale var(--dur-snappy) var(--spring-snappy);
+}
+/* Vertical grip strokes, because the thing being dragged is a vertical line
+   moving horizontally. Horizontal strokes read as a menu affordance. */
+.lg-prc__knob::after {
+  content: "";
+  inline-size: 1.5px;
+  block-size: calc(0.4375 * var(--t-unit));
+  background-color: currentColor;
+  box-shadow: -3px 0 0 0 currentColor, 3px 0 0 0 currentColor;
+}
+.lg-prc__handle:hover .lg-prc__knob,
+.lg-prc__handle:focus-visible .lg-prc__knob,
+.lg-prc[data-dragging] .lg-prc__knob { scale: 1.12; }
+
+/* The operating points: one dot per series, on the threshold rule. */
+.lg-prc__dot {
+  position: absolute;
+  inset-inline-start: var(--lg-t);
+  inset-block-end: var(--lg-v);
+  inline-size:  calc(0.75 * var(--t-unit));
+  block-size:   calc(0.75 * var(--t-unit));
+  translate: -50% 50%;
+  border-radius: var(--r-full);
+  /* A ring in the surface colour keeps the dot legible where it crosses the
+     other series' line or its own confidence band. */
+  box-shadow: 0 0 0 2px var(--bg-opaque);
+  pointer-events: none;
+}
+.lg-prc__dot--recall    { background-color: var(--dv-recall); }
+.lg-prc__dot--precision { background-color: var(--dv-precision); }
+
+/* Direct end labels. Placed in the right-hand gutter of the chart grid, at the
+   y of each series' final value -- js/data.js nudges them apart if the two
+   values land within a line-height of each other. */
+.lg-prc__labels {
+  grid-column: 4; grid-row: 1;
+  position: relative;
+  inline-size: max-content;
+  padding-inline-start: var(--sp-2);
+}
+.lg-prc__endlabel {
+  position: absolute;
+  inset-inline-start: var(--sp-2);
+  inset-block-end: var(--lg-v);
+  translate: 0 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  white-space: nowrap;
+  font-size: var(--t-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--tr-caption);
+  font-weight: var(--fw-headline);
+  color: var(--ink-1);
+  font-variant-numeric: var(--num-tabular);
+}
+/* The stub: the actual line, in the actual colour, with the actual dash. This
+   is what carries the series identity, so the label text can stay --ink-1 at
+   16.24:1 instead of 3.46:1. */
+.lg-prc__stub {
+  inline-size: calc(1.5 * var(--t-unit));
+  block-size: 0;
+  flex: none;
+  border-block-start: 2.5px solid var(--lg-stub-c);
+}
+.lg-prc__endlabel--recall    { --lg-stub-c: var(--dv-recall); }
+.lg-prc__endlabel--precision { --lg-stub-c: var(--dv-precision); }
+.lg-prc__endlabel--precision .lg-prc__stub { border-block-start-style: dashed; }
+
+/* Axis ticks, in HTML so they scale with the type ramp. */
+/* Both the tick columns and the end-label gutter hold only absolutely
+   positioned children, so they would collapse to zero width and let their
+   contents spill over the neighbouring column. js/data.js appends one static,
+   hidden copy of the widest string to each; that is what gives the column its
+   width, and it re-measures itself for free at any type scale. */
+.lg-prc__sizer {
+  display: block;
+  visibility: hidden;
+  pointer-events: none;
+  font-size: var(--t-caption2);
+  letter-spacing: var(--tr-caption2);
+  font-variant-numeric: var(--num-tabular);
+  white-space: nowrap;
+}
+.lg-prc__labels .lg-prc__sizer {
+  font-size: var(--t-caption);
+  letter-spacing: var(--tr-caption);
+  font-weight: var(--fw-headline);
+  padding-inline-start: calc(1.5 * var(--t-unit) + 2 * var(--sp-2));
+}
+.lg-prc__ticks { position: relative; }
+.lg-prc__ticks--y {
+  grid-column: 2; grid-row: 1;
+  inline-size: max-content;
+  padding-inline-end: var(--sp-1);
+}
+.lg-prc__ticks--x {
+  grid-column: 3; grid-row: 2;
+  block-size: calc(1.25 * var(--t-unit));
+}
+.lg-prc__tick {
+  position: absolute;
+  font-size: var(--t-caption2);
+  line-height: 1;
+  letter-spacing: var(--tr-caption2);
+  color: var(--ink-2);
+  font-variant-numeric: var(--num-tabular);
+  white-space: nowrap;
+}
+.lg-prc__ticks--y .lg-prc__tick { inset-inline-end: 0; inset-block-end: var(--lg-v); translate: 0 50%; }
+.lg-prc__ticks--x .lg-prc__tick { inset-inline-start: var(--lg-t); inset-block-start: var(--sp-1); translate: -50% 0; }
+
+/* --- 6.05  The threshold readout ------------------------------------------
+   A threshold is CHOSEN, not estimated, so it does not get a confidence
+   interval. Drawing one would be a lie told in the system's own visual
+   grammar -- a reader who has learned that a band means uncertainty would read
+   uncertainty that does not exist. It gets a POSITION on its range instead:
+   the same information the slider carries, in the same tile shape as the two
+   estimates beside it, with no borrowed uncertainty.                         */
+.lg-prc__rail {
+  position: relative;
+  block-size: calc(0.5 * var(--t-unit));
+  border-radius: var(--r-full);
+  background-color: var(--bg-sunken);
+  border: 1px solid var(--border-control);
+  margin-block: var(--sp-1);
+}
+.lg-prc__railfill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: var(--lg-t);
+  border-radius: var(--r-full);
+  background-color: var(--ink-2);
+}
+.lg-prc__railmark {
+  position: absolute;
+  inset-block: -35%;
+  inset-inline-start: var(--lg-t);
+  inline-size: calc(0.375 * var(--t-unit));
+  translate: -50% 0;
+  border-radius: var(--r-full);
+  background-color: var(--ink-1);
+  box-shadow: 0 0 0 1.5px var(--bg-opaque);
+}
+.lg-prc__posends {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--t-caption2);
+  letter-spacing: var(--tr-caption2);
+  color: var(--ink-2);
+  font-variant-numeric: var(--num-tabular);
+}
+
+/* --- 6.1  Threshold motion -------------------------------------------------
+   --lg-t and --lg-v are @property-registered <percentage>, so a programmatic
+   threshold change (the user commits a label and the operating point moves)
+   springs instead of snapping. The DRAG path sets [data-dragging] on the
+   figure, which zeroes the duration: a handle that lags the finger by 281ms is
+   not a handle. Under reduced motion --dur-snappy is already 1ms.
+
+   These drive inset-inline-start / inset-block-end rather than transform,
+   because a percentage translate resolves against the ELEMENT's own box and
+   not the plot's. That is three positioned elements moving on a spring, once
+   per commit -- well inside the budget, and nothing in DESIGN.md 9.3's
+   never-animate list is touched.                                            */
+.lg-prc__handle,
+.lg-prc__dot,
+.lg-prc__endlabel,
+.lg-prc__railfill,
+.lg-prc__railmark {
+  transition:
+    --lg-t var(--dur-snappy) var(--spring-snappy),
+    --lg-v var(--dur-snappy) var(--spring-snappy);
+}
+.lg-prc[data-dragging] .lg-prc__handle,
+.lg-prc[data-dragging] .lg-prc__dot,
+.lg-prc[data-dragging] .lg-prc__endlabel,
+.lg-prc[data-dragging] .lg-prc__railfill,
+.lg-prc[data-dragging] .lg-prc__railmark { transition-duration: 0s; }
+
+
+/* ==========================================================================
+   7  TIMELINE / INCIDENT CLUSTERS   (Exhibit A)
+
+   A horizontal time axis with clustered events, and -- the part that matters --
+   coverage gaps rendered as visible HOLES in the rail rather than as empty
+   space. DESIGN.md 10.2: "Coverage gaps must not read as zero." The corpus has
+   a deliberate 127-day hole; a timeline that renders it as a quiet stretch of
+   background is claiming completeness it does not have.
+
+   So the rail is a continuous painted bar, and a gap PUNCHES THROUGH it: it
+   repaints the surface colour, hatches it with --pattern-nodata in --unknown,
+   and dashes its two vertical edges. The eye reads a missing section of a
+   physical thing, which is the correct reading.
+
+   CHANNELS for a gap -- three: the violet hue nobody reads as good or bad, the
+   hatch, and the words "no data in any source" printed inside it.
+   ========================================================================== */
+
+.lg-tl {
+  --pad: var(--sp-5);
+  /* A reserved row at the top of the track, present only when there ARE gaps,
+     where every gap prints its label. Without it a gap label sits in the same
+     band as the cluster callouts and the two collide -- and the thing that
+     loses a collision must never be the sentence that says the record is
+     incomplete. */
+  --lg-gaprow: 0px;
+}
+.lg-tl[data-gaps] { --lg-gaprow: calc(1.75 * var(--t-unit)); }
+
+.lg-tl__track {
+  position: relative;
+  /* lane count drives the height; --lg-lane-h is a full hit target by default
+     and shrinks to --row-h only under [data-density="compact"], where the
+     cluster's pseudo-element restores the 44px target. */
+  block-size: calc(var(--lg-gaprow)
+                   + var(--lg-tl-lanes, 1) * (var(--lg-lane-h) + var(--sp-1))
+                   + var(--lg-rail-h) + var(--sp-4));
+  isolation: isolate;
+}
+
+/* The rail. --bg-sunken is a real painted bar, not a hairline: it is the thing
+   a gap has to be a hole IN. */
+.lg-tl__rail {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--sp-4);
+  block-size: var(--lg-rail-h);
+  border-radius: var(--r-full);
+  background-color: var(--bg-sunken);
+  border: 1px solid var(--border-control);
+  z-index: 0;
+}
+
+/* The hole. Spans the full track height so it reads as a missing column of
+   evidence, not just a missing piece of rail. */
+.lg-tl__gap {
+  position: absolute;
+  inset-block: 0;
+  inset-block-end: var(--sp-4);
+  inset-inline-start: var(--lg-a);
+  inline-size: max(2px, calc(var(--lg-b) - var(--lg-a)));
+  z-index: 1;
+  /* The hatch is a TEXTURE, at 55% of the ink; the dashed edges and the label
+     run at full strength. A full-strength hatch reads as a wall across the
+     timeline rather than as an absence in it. */
+  color: color-mix(in oklab, var(--unknown) 55%, transparent);
+  /* the surface colour first: this is what erases the rail */
+  background-color: var(--bg-opaque);
+  background-image: var(--pattern-nodata);
+  border-inline: 1px dashed var(--unknown);
+}
+/* The gap's label is a CALLOUT, not a caption inside the hole. A 127-day hole
+   in a two-year window is 136 pixels wide at a typical column; the sentence
+   that says the record is incomplete does not fit in 136 pixels, and it is the
+   last sentence in this system that should be dropped for want of room. So it
+   sits in the reserved gap row, centred on the hole, clamped inside the track,
+   and free to be wider than the thing it describes -- exactly the treatment a
+   cluster callout gets, for the same reason. */
+.lg-tl__gaplabel {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: var(--lg-x);
+  z-index: 5;
+  font-size: var(--t-caption2);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--tr-caption2);
+  font-weight: var(--fw-headline);
+  color: var(--unknown);
+  background-color: var(--bg-opaque);
+  padding: var(--sp-05) var(--sp-2);
+  border-radius: var(--r-1);
+  border: 1px solid var(--unknown);
+  font-variant-numeric: var(--num-tabular);
+  /* One line or none: truncated, it would report a wrong number of days. */
+  white-space: nowrap;
+}
+/* Two gaps close enough that their callouts would overlap: the later one
+   stands down, and the data table carries it. Overlapping labels are two
+   unreadable statements where there was one readable one. */
+.lg-tl__gaplabel[data-narrow] { display: none; }
+
+/* Clusters. */
+/* A cluster is drawn in three parts, and splitting them is what makes the
+   component honest:
+
+     .lg-tl__span     the true extent on the rail. Encodes TIME, nothing else,
+                      so it is exactly as wide as the cluster actually lasted.
+     .lg-tl__stem     a hairline from the callout down to the rail at the
+                      cluster's START, so the callout is anchored to a date.
+     .lg-tl__cluster  the callout: count plus label, sized to its CONTENT.
+
+   The first attempt made one element do all three jobs, which forced a choice
+   between a pill wide enough to read and a pill honest about duration. A
+   three-week cluster in a two-year window is four pixels wide; a label does
+   not fit in four pixels, and widening the pill to fit it would have been the
+   chart lying about the calendar to make room for a word. */
+
+.lg-tl__span {
+  position: absolute;
+  inset-block-end: var(--sp-4);
+  block-size: var(--lg-rail-h);
+  inset-inline-start: var(--lg-a);
+  inline-size: max(2px, calc(var(--lg-b) - var(--lg-a)));
+  border-radius: var(--r-full);
+  background-color: var(--lg-tone);
+  z-index: 2;
+}
+.lg-tl__stem {
+  position: absolute;
+  inset-inline-start: var(--lg-a);
+  inset-block-start: calc(var(--lg-gaprow)
+                          + var(--lg-lane) * (var(--lg-lane-h) + var(--sp-1))
+                          + var(--lg-lane-h));
+  block-size: calc((var(--lg-tl-lanes, 1) - var(--lg-lane))
+                   * (var(--lg-lane-h) + var(--sp-1)) - var(--lg-lane-h));
+  inline-size: 1px;
+  background-color: var(--lg-tone);
+  opacity: 0.55;
+  z-index: 3;
+}
+
+.lg-tl__cluster {
+  position: absolute;
+  /* --lg-x is the callout's clamped x in px, written by js/data.js so a
+     callout near the right edge slides back inside the track. The STEM does
+     not move with it, so the anchor stays truthful. */
+  inset-inline-start: var(--lg-x);
+  inset-block-start: calc(var(--lg-gaprow)
+                          + var(--lg-lane) * (var(--lg-lane-h) + var(--sp-1)));
+  block-size: var(--lg-lane-h);
+  inline-size: max-content;
+  max-inline-size: 100%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-2);
+  corner-shape: var(--corner);
+  /* The tone wash is an ALPHA colour, so painted straight onto the track it
+     lets the gap hatch show through the callout and the pill reads as a
+     rendering artefact. Opaque ground first, wash on top -- Rule 1 again, at
+     the smallest scale it applies at. */
+  background-color: var(--bg-opaque);
+  background-image: linear-gradient(var(--lg-tone-surface), var(--lg-tone-surface));
+  border: 1px solid var(--lg-tone);
+  color: var(--ink-1);
+  font-family: inherit;
+  font-size: var(--t-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--tr-caption);
+  text-align: start;
+  cursor: default;
+  transition:
+    background-color var(--dur-snappy) var(--spring-snappy),
+    border-color     var(--dur-snappy) var(--spring-snappy),
+    translate        var(--dur-snappy) var(--spring-snappy);
+}
+.lg-tl__cluster:hover { translate: 0 -2px; }
+.lg-tl__cluster[aria-pressed="true"] {
+  background-color: var(--lg-tone-fill);
+  background-image: none;
+  color: var(--lg-tone-on);
+  border-color: var(--lg-tone);
+}
+/* The count is the cluster's magnitude channel: a number, always tabular. */
+.lg-tl__count {
+  font-variant-numeric: var(--num-tabular);
+  font-weight: var(--fw-display);
+  font-size: var(--t-footnote);
+  flex: none;
+}
+.lg-tl__clabel { font-weight: var(--fw-emphasis); white-space: nowrap; }
+
+/* Density shrinks the visual row, never the target (DESIGN.md 8.6, 10.2). */
+:root[data-density="compact"] .lg-tl { --lg-lane-h: var(--row-h, 2rem); }
+:root[data-density="compact"] .lg-tl__cluster::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block: 50%;
+  block-size: var(--hit-min);
+  translate: 0 -50%;
+}
+
+/* The axis. HTML ticks, so they scale with the type ramp. */
+.lg-tl__axis {
+  position: relative;
+  block-size: calc(1.5 * var(--t-unit));
+  margin-block-start: var(--sp-1);
+}
+.lg-tl__axis .lg-tl__tick {
+  position: absolute;
+  inset-inline-start: var(--lg-a);
+  translate: -50% 0;
+  font-size: var(--t-caption2);
+  line-height: 1;
+  letter-spacing: var(--tr-caption2);
+  color: var(--ink-2);
+  font-variant-numeric: var(--num-tabular);
+  white-space: nowrap;
+  padding-block-start: var(--sp-1);
+}
+.lg-tl__axis .lg-tl__tick::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(-1 * var(--sp-2));
+  inset-inline-start: 50%;
+  inline-size: 1px;
+  block-size: var(--sp-2);
+  background-color: var(--border-control);
+}
+.lg-tl__tick:first-child { translate: 0 0; }
+.lg-tl__tick:first-child::before { inset-inline-start: 0; }
+.lg-tl__tick:last-child  { translate: -100% 0; }
+.lg-tl__tick:last-child::before { inset-inline-start: 100%; }
+
+
+/* ==========================================================================
+   8  EVIDENCE BLOCK   (Exhibit A, and Mailroom's OCR text)
+
+   Verbatim quoted text that has to LOOK verbatim. DESIGN.md 10.2: "a
+   translucent evidence block would imply the text is a rendering rather than a
+   byte-exact copy, and byte-exactness is the product's legal claim."
+
+   Five things make it read as evidence rather than as chat:
+     1. an opaque, slightly sunken ground and a heavy leading rule
+        (--evidence-rule: 3px solid --border-strong)
+     2. white-space: pre-wrap -- the original line breaks and runs of spaces
+        are preserved, because a quote whose whitespace was normalised is not
+        verbatim
+     3. ligatures and smart substitution OFF, so what is on screen is what is
+        in the bytes
+     4. the ev_ id and the content hash printed in --font-mono with slashed
+        zeros, because a user verifying a hash by eye is a supported workflow
+     5. no animation, no glass, and user-select: text -- this quote gets
+        selected and pasted into a filing
+   ========================================================================== */
+
+.lg-ev {
+  --pad: var(--sp-4);
+  display: grid;
+  background-color: var(--bg-opaque);
+  border: 1px solid var(--hairline);
+  border-inline-start: var(--evidence-rule, 3px solid var(--border-strong));
+}
+.lg-ev__head,
+.lg-ev__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  padding: var(--sp-2) var(--sp-4);
+  font-size: var(--t-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--tr-caption);
+  color: var(--ink-2);
+  background-color: var(--bg-sunken);
+}
+.lg-ev__head { border-block-end: 1px solid var(--hairline); }
+.lg-ev__foot { border-block-start: 1px solid var(--hairline); }
+
+/* The "this is untouched" marker. A word, not an icon alone. */
+.lg-ev__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-05) var(--sp-2);
+  border-radius: var(--r-1);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-1);
+  font-weight: var(--fw-headline);
+  font-size: var(--t-caption2);
+  letter-spacing: var(--tr-caption2);
+  background-color: var(--bg-opaque);
+}
+/* Filled, not stroked. A 12px quote mark drawn as a 2px outline is mush; at
+   this size the glyph has to be a shape, not a line drawing. */
+.lg-ev__badge svg {
+  inline-size: calc(0.75 * var(--t-unit));
+  block-size:  calc(0.75 * var(--t-unit));
+  fill: currentColor; stroke: none;
+}
+.lg-ev__id,
+.lg-ev__hash {
+  font-family: var(--font-mono);
+  font-variant-numeric: var(--num-ident);
+  color: var(--ink-1);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.lg-ev__k { color: var(--ink-2); }
+.lg-ev__time { font-variant-numeric: var(--num-tabular); }
+
+.lg-ev__quote {
+  margin: 0;
+  padding: var(--sp-4);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  color: var(--ink-1);
+  /* verbatim: original whitespace, no ligature substitution, selectable */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-variant-ligatures: none;
+  font-kerning: normal;
+  user-select: text;
+  /* A hair of extra tracking and a mono-adjacent rhythm without giving up the
+     text face: the quote must stay readable prose, it just must not read as
+     the interface's own voice. */
+  letter-spacing: 0.005em;
+  max-inline-size: var(--measure);
+}
+.lg-ev--mono .lg-ev__quote {
+  font-family: var(--font-mono);
+  font-size: var(--t-subhead);
+  letter-spacing: 0;
+}
+/* The cited span inside the quote. */
+.lg-ev__quote mark {
+  background-color: var(--accent-soft);
+  color: var(--ink-1);
+  border-block-end: 2px solid var(--accent);
+  padding: 0.05em 0.1em;
+  border-radius: var(--r-1);
+}
+/* A redaction is a positive statement that bytes were removed, so it is drawn
+   as a filled block with a label, never as an elision. */
+.lg-ev__quote [data-redacted] {
+  background-color: var(--ink-1);
+  color: var(--bg-opaque);
+  border-radius: var(--r-1);
+  padding: 0 0.3em;
+  font-size: var(--t-caption);
+  font-weight: var(--fw-headline);
+  user-select: none;
+}
+
+/* Hash state. Three channels: colour, the word, and a glyph. */
+/* An opaque chip, like the Verbatim badge at the other end of the block. On
+   the sunken foot bar the good ink measured 4.72:1 -- above its floor and the
+   tightest number in the whole set; on the opaque ground the same ink is
+   5.30:1. Same colour, same meaning, half a point of headroom back for free. */
+.lg-ev__seal {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-05) var(--sp-2);
+  border-radius: var(--r-1);
+  background-color: var(--bg-opaque);
+  border: 1px solid var(--lg-tone);
+  font-weight: var(--fw-headline);
+  color: var(--lg-tone);
+  margin-inline-start: auto;
+}
+.lg-ev__seal svg {
+  inline-size: calc(0.875 * var(--t-unit));
+  block-size:  calc(0.875 * var(--t-unit));
+  fill: none; stroke: currentColor; stroke-width: 2.2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+
+/* ==========================================================================
+   9  ABLATION HEATMAP   (Thousand Readers)
+
+   The user's own prose with a per-sentence effect painted behind it. This is
+   the sharpest instance of rule 1 in the whole system: a heat cell over a
+   translucent surface would read as a DIFFERENT EFFECT SIZE over a dark
+   paragraph than over a light one, so the document ground is opaque, always.
+
+   The ramp holds LIGHTNESS CONSTANT and lets chroma carry magnitude, which is
+   what lets a reader read their own document through the heatmap -- ink
+   contrast varies by less than half a point across the entire ramp (12.03 to
+   11.62:1 light, 13.30 to 13.88:1 dark).
+
+   Because a constant-lightness chroma ramp is a weak magnitude channel on its
+   own, every cell also carries:
+     - a BOTTOM RULE whose thickness is |effect|, 0/1/2/3px, from the
+       --rule-effect-* tokens, drawn in the full-range swatch colour so it is
+       visible against the pale cell
+     - and, for a sentence that failed BH correction, the --pattern-nonsig
+       hatch at the ZERO step regardless of raw magnitude, so the multiple-
+       comparisons correction is visible in the encoding rather than buried in
+       a footnote.
+
+   The hatch uses currentColor, so the cell sets `color` to the hatch tone and
+   the text lives in an inner .lg-ab__t that sets its own --ink-1. That is why
+   the markup has an inner span.
+   ========================================================================== */
+
+.lg-ab { --pad: var(--sp-5); }
+
+.lg-ab__doc {
+  background-color: var(--bg-opaque);
+  padding: var(--sp-5);
+  border-radius: var(--r-inner);
+  corner-shape: var(--corner);
+  border: 1px solid var(--hairline);
+  max-inline-size: var(--measure);
+  font-size: var(--t-body);
+  /* Loose enough that a padded, ruled cell on one line cannot collide with the
+     cell on the next. This is the one line-height in the system that is set by
+     a component rather than by the ramp, and this is why. */
+  line-height: 1.95;
+  color: var(--ink-1);
+  user-select: text;
+}
+.lg-ab__doc p { margin: 0 0 var(--sp-4); }
+.lg-ab__doc p:last-child { margin-block-end: 0; }
+
+/* A cell. box-decoration-break: clone is what gives every wrapped fragment its
+   own background and its own bottom rule instead of one rule under the last
+   line only. */
+.lg-ab__s {
+  --lg-heat: var(--heat-zero);
+  --lg-swatch: var(--sw-zero);
+  --lg-rule: var(--rule-effect-0);
+  display: inline;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.1em 0.15em;
+  border-radius: var(--r-1);
+  background-color: var(--lg-heat);
+  border-block-end: var(--lg-rule) solid var(--lg-swatch);
+  color: transparent;              /* the hatch tone; text is in .lg-ab__t */
+  font: inherit;
+  text-align: inherit;
+  cursor: default;
+  transition: background-color var(--dur-snappy) var(--spring-snappy);
+  forced-color-adjust: none;       /* colour IS the information */
+}
+.lg-ab__t { color: var(--ink-1); }
+
+.lg-ab__s[data-bucket="carries-3"] { --lg-heat: var(--heat-carries-3); --lg-swatch: var(--sw-carries-3); }
+.lg-ab__s[data-bucket="carries-2"] { --lg-heat: var(--heat-carries-2); --lg-swatch: var(--sw-carries-2); }
+.lg-ab__s[data-bucket="carries-1"] { --lg-heat: var(--heat-carries-1); --lg-swatch: var(--sw-carries-1); }
+.lg-ab__s[data-bucket="zero"]      { --lg-heat: var(--heat-zero);      --lg-swatch: var(--sw-zero); }
+.lg-ab__s[data-bucket="costs-1"]   { --lg-heat: var(--heat-costs-1);   --lg-swatch: var(--sw-costs-1); }
+.lg-ab__s[data-bucket="costs-2"]   { --lg-heat: var(--heat-costs-2);   --lg-swatch: var(--sw-costs-2); }
+.lg-ab__s[data-bucket="costs-3"]   { --lg-heat: var(--heat-costs-3);   --lg-swatch: var(--sw-costs-3); }
+
+.lg-ab__s[data-mag="0"] { --lg-rule: var(--rule-effect-0); border-block-end-style: none; }
+.lg-ab__s[data-mag="1"] { --lg-rule: var(--rule-effect-1); }
+.lg-ab__s[data-mag="2"] { --lg-rule: var(--rule-effect-2); }
+.lg-ab__s[data-mag="3"] { --lg-rule: var(--rule-effect-3); }
+
+/* Did not survive FDR correction. Forced to the zero step, hatched, and the
+   rule collapses -- the correction is doing visible work. */
+.lg-ab__s[data-sig="0"] {
+  --lg-heat: var(--heat-zero);
+  --lg-rule: var(--rule-effect-0);
+  border-block-end-style: none;
+  background-image: var(--pattern-nonsig);
+  color: oklch(from var(--ink-2) l c h / 0.28);
+}
+
+.lg-ab__s:hover  { --lg-heat: oklch(from var(--lg-heat) calc(l - 0.03) c h); }
+.lg-ab__s[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* The legend. The full-range swatch ramp, because nothing is printed on top of
+   these, plus both poles named in words. */
+.lg-ab__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--t-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: var(--tr-caption);
+  color: var(--ink-2);
+}
+.lg-ab__ramp { display: flex; border-radius: var(--r-1); overflow: clip; border: 1px solid var(--hairline); }
+.lg-ab__ramp > i {
+  inline-size: calc(1.5 * var(--t-unit));
+  block-size:  calc(0.75 * var(--t-unit));
+  display: block;
+  forced-color-adjust: none;
+}
+.lg-ab__key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+.lg-ab__key i {
+  inline-size: calc(0.875 * var(--t-unit));
+  block-size:  calc(0.875 * var(--t-unit));
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-1);
+  background-color: var(--heat-zero);
+  background-image: var(--pattern-nonsig);
+  color: oklch(from var(--ink-2) l c h / 0.28);
+  forced-color-adjust: none;
+}
+
+/* The inspector: the selected sentence's stat tile. Lives beside the document
+   so the reader never loses their place in their own prose. */
+.lg-ab__inspect { display: grid; gap: var(--sp-3); align-content: start; }
+.lg-ab__layout {
+  display: grid;
+  gap: var(--sp-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+@container (min-width: 46rem) {
+  .lg-ab__layout { grid-template-columns: minmax(0, 1fr) minmax(0, 18rem); }
+}
+.lg-ab { container-type: inline-size; }
+
+
+/* ==========================================================================
+   10  ACCESSIBILITY STATES
+
+   tokens.css already does most of this by remapping the tokens these
+   components read -- that is the point of a token layer. What is left here is
+   the handful of places a component's own STRUCTURE has to change.
+   ========================================================================== */
+
+/* --- 10.1  Reduced transparency and increased contrast --------------------
+   Both modes make glass opaque. These components were never glass, so almost
+   nothing changes. What does change: every fill gains a border unconditionally
+   (--force-fill-border), and the soft --*-surface washes -- which are alpha
+   colours and therefore composite against whatever is behind them -- are
+   replaced by the flat sunken surface plus a full-strength border, so no
+   remaining alpha can dilute a boundary.                                     */
+/* The soft washes, hardened: an alpha wash cannot guarantee a boundary once
+   the mode's whole point is that boundaries are guaranteed. */
+:root[data-transparency="reduce"] [data-tone],
+:root[data-contrast="more"] [data-tone] {
+  --lg-tone-surface: var(--bg-sunken);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-transparency="allow"]) [data-tone] { --lg-tone-surface: var(--bg-sunken); }
+}
+@media (prefers-contrast: more) {
+  :root:not([data-contrast="normal"]) [data-tone] { --lg-tone-surface: var(--bg-sunken); }
+}
+
+/* In increased contrast --ink-2 collapses into --ink-1, so a hairline that was
+   decorative becomes a real 3:1 line and the components stop leaning on
+   opacity for hierarchy. The only structural change needed is that the
+   verdict's hatch and the heat cells' hatch get stronger, since a 0.14 alpha
+   texture is invisible to the users this mode exists for. */
+@media (prefers-contrast: more) {
+  :root:not([data-contrast="normal"]) .lg-verdict[data-verdict="unverified"] .lg-verdict__banner::before {
+    color: oklch(from var(--lg-verdict-on) l c h / 0.30);
+  }
+  :root:not([data-contrast="normal"]) .lg-ab__s[data-sig="0"],
+  :root:not([data-contrast="normal"]) .lg-ab__key i { color: oklch(from var(--ink-1) l c h / 0.45); }
+  :root:not([data-contrast="normal"]) .lg-stat[data-sig="0"]::after { color: oklch(from var(--ink-1) l c h / 0.34); }
+  :root:not([data-contrast="normal"]) .lg-prc__grid line { stroke: var(--border-control); }
+  :root:not([data-contrast="normal"]) .lg-prc__line { stroke-width: 3.5; }
+  :root:not([data-contrast="normal"]) .lg-ci__band { --lg-ci-edge: var(--ink-1); }
+}
+:root[data-contrast="more"] .lg-verdict[data-verdict="unverified"] .lg-verdict__banner::before {
+  color: oklch(from var(--lg-verdict-on) l c h / 0.30);
+}
+:root[data-contrast="more"] .lg-ab__s[data-sig="0"],
+:root[data-contrast="more"] .lg-ab__key i { color: oklch(from var(--ink-1) l c h / 0.45); }
+:root[data-contrast="more"] .lg-stat[data-sig="0"]::after { color: oklch(from var(--ink-1) l c h / 0.34); }
+:root[data-contrast="more"] .lg-prc__grid line { stroke: var(--border-control); }
+:root[data-contrast="more"] .lg-prc__line { stroke-width: 3.5; }
+:root[data-contrast="more"] .lg-ci__band { --lg-ci-edge: var(--ink-1); }
+
+/* --- 10.1b  Mailroom's raised floor ---------------------------------------
+   DESIGN.md 8.1 puts Mailroom's BODY text at 7:1 and everything else at 4.5:1,
+   and DESIGN.md 1.4 is explicit that the secondary ink tier does not reach 7:1
+   -- that is why --ink-2-glass exists. Measured across every state of the
+   verification harness, the Mailroom components land like this on the default
+   ramp:
+
+     --ink-2 on --bg-sunken   light  5.15:1     dark  9.9:1
+     --ink-2 on --bg-opaque   light  6.03:1     dark 11.3:1
+     --critical on --bg-sunken light 5.02:1     dark  6.07:1
+
+   All of those clear the 4.5:1 UI floor they are actually held to. None of
+   them is comfortable for the reader this product exists for: a 78-year-old
+   reading a Medicaid renewal notice in a kitchen at dusk. So Mailroom -- and
+   only Mailroom -- takes the compressed ramp and the high-contrast semantic
+   pair for its secondary tier, exactly the mechanism material.css uses to fix
+   the same problem on L2/L3 glass and exactly the direction DESIGN.md 8.4
+   takes under prefers-contrast. No new colour is invented; four tokens that
+   already ship are pointed at one more place.
+
+     --ink-2 -> --ink-2-glass        light  5.15:1 -> 10.47:1
+     --critical -> --critical-l-ink-hc, on the opaque badge ground
+                                     light  5.68:1 ->  7.28:1
+                                     dark   7.68:1 ->  7.4:1
+
+   Scoped to the components in this file. If the design director agrees, the
+   right home for it is :root[data-product="mailroom"] in tokens.css, where it
+   would cover every other engineer's components too. */
+/* The secondary tier, both themes. --ink-2-glass is n-700 in light and n-200
+   in dark; on the opaque data ground those measure 10.47:1 and 11.03:1, up
+   from 5.15:1 and 9.90:1. */
+:root[data-product="mailroom"] :is(.lg-data, .lg-prov, .lg-prov-panel) {
+  --ink-2: var(--ink-2-glass);
+}
+
+/* The semantic tier, LIGHT ONLY, and the asymmetry is measured rather than
+   stylistic. The high-contrast pairs are solved to 7.05:1 on --bg-app. A data
+   component's ground is --bg-opaque, which in light is n-000 (lighter than
+   bg-app, so the swap gains) and in dark is n-850 (lighter than bg-app, so the
+   swap LOSES). On the badge chip:
+
+                    light               dark
+     ordinary ink   5.68:1              7.68:1
+     hc ink         7.28:1              6.57:1
+
+   So light takes the high-contrast pair and dark keeps the ordinary one, and
+   dark is simply left alone -- which also means a dark-theme reader who turns
+   on prefers-contrast still gets tokens.css's own high-contrast values without
+   this file arguing with them.
+
+   Structured the way tokens.css sections 5 and 6 are: a media query for the
+   system preference, guarded against an explicit dark choice, plus a rule for
+   the explicit light choice. The un-stamped default state resolves as light,
+   which is the case DESIGN.md 11.1 calls first-class and where theme bugs
+   actually live. */
+@media (prefers-color-scheme: light) {
+  :root[data-product="mailroom"]:not([data-theme="dark"])
+    :is(.lg-data, .lg-prov, .lg-prov-panel) {
+    --good:     var(--good-l-ink-hc);
+    --caution:  var(--caution-l-ink-hc);
+    --critical: var(--critical-l-ink-hc);
+    --unknown:  var(--unknown-l-ink-hc);
+    --accent:   var(--accent-l-ink-hc);
+  }
+}
+:root[data-product="mailroom"][data-theme="light"]
+  :is(.lg-data, .lg-prov, .lg-prov-panel) {
+  --good:     var(--good-l-ink-hc);
+  --caution:  var(--caution-l-ink-hc);
+  --critical: var(--critical-l-ink-hc);
+  --unknown:  var(--unknown-l-ink-hc);
+  --accent:   var(--accent-l-ink-hc);
+}
+
+/* Reduced transparency, increased contrast and the low quality tier all set
+   --ink-2-glass back to --ink-2 in tokens.css -- correctly, because in those
+   modes there is no composite left to fight. That makes the remap above an
+   identity, and Mailroom's secondary tier silently drops back to 5.15:1 in
+   exactly the modes a low-vision reader is most likely to be in. Measured, not
+   assumed: it is how the 85 sub-7:1 nodes in the reduced-transparency run
+   appeared. So in those modes the tier collapses the rest of the way into
+   --ink-1, which is precisely what DESIGN.md 8.4 already prescribes for
+   prefers-contrast -- "a greyed-out label is a contrast failure by definition
+   in this mode". Hierarchy is then carried by size and weight, which is where
+   it should have been carrying most of the load anyway. */
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-product="mailroom"]:not([data-transparency="allow"])
+    :is(.lg-data, .lg-prov, .lg-prov-panel) { --ink-2: var(--ink-1); }
+}
+@media (prefers-contrast: more) {
+  :root[data-product="mailroom"]:not([data-contrast="normal"])
+    :is(.lg-data, .lg-prov, .lg-prov-panel) { --ink-2: var(--ink-1); }
+}
+:root[data-product="mailroom"][data-transparency="reduce"]
+  :is(.lg-data, .lg-prov, .lg-prov-panel) { --ink-2: var(--ink-1); }
+:root[data-product="mailroom"][data-contrast="more"]
+  :is(.lg-data, .lg-prov, .lg-prov-panel) { --ink-2: var(--ink-1); }
+:root[data-product="mailroom"][data-glass-quality="low"]
+  :is(.lg-data, .lg-prov, .lg-prov-panel) { --ink-2: var(--ink-1); }
+
+/* --- 10.2  Reduced motion -------------------------------------------------
+   tokens.css already sets every --dur-* to 1ms and every --spring-* to linear,
+   so every transition in this file is already effectively instant AND still
+   fires transitionend. What remains is the two places motion is expressed as
+   something other than a transition: the cluster's hover lift and the knob's
+   hover scale, both of which are position changes rather than state changes
+   and are simply removed.
+   The components lose nothing else -- no material, no colour, no rule. Under
+   reduced motion this file looks composed, not stripped.                     */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .lg-tl__cluster:hover { translate: none; }
+  :root:not([data-motion="full"]) .lg-prc__handle:hover .lg-prc__knob,
+  :root:not([data-motion="full"]) .lg-prc__handle:focus-visible .lg-prc__knob,
+  :root:not([data-motion="full"]) .lg-prc[data-dragging] .lg-prc__knob { scale: 1; }
+}
+:root[data-motion="reduce"] .lg-tl__cluster:hover { translate: none; }
+:root[data-motion="reduce"] .lg-prc__handle:hover .lg-prc__knob,
+:root[data-motion="reduce"] .lg-prc__handle:focus-visible .lg-prc__knob,
+:root[data-motion="reduce"] .lg-prc[data-dragging] .lg-prc__knob { scale: 1; }
+
+/* --- 10.3  Forced colours (Windows High Contrast) -------------------------
+   Everything surrenders to the system EXCEPT the data ramps, where colour is
+   the information and losing it would lose the measurement. Those keep
+   forced-color-adjust: none and gain a system-coloured boundary so they are
+   still separable from the forced Canvas.                                    */
+@media (forced-colors: active) {
+  .lg-verdict__banner,
+  .lg-deadline,
+  .lg-ev,
+  .lg-stat,
+  .lg-prc__plot,
+  .lg-tl__gap,
+  .lg-tl__cluster { border: 1px solid CanvasText; }
+  .lg-verdict__banner { forced-color-adjust: none; }
+  .lg-ab__s,
+  .lg-ab__ramp > i,
+  .lg-prc__svg { forced-color-adjust: none; }
+  .lg-ab__doc { border: 1px solid CanvasText; }
+  .lg-prc__handle::before,
+  .lg-prc__knob { background-color: CanvasText; }
+  .lg-ci__pt { background-color: CanvasText; box-shadow: 0 0 0 1.5px Canvas; }
+  .lg-tl__cluster[aria-pressed="true"] { background-color: Highlight; color: HighlightText; }
+}
+
+/* --- 10.4  Print ---------------------------------------------------------
+   Mailroom cards get printed and taped to refrigerators, and Exhibit A's
+   generated document goes to a court. Both keep their semantics: colour AND
+   glyph AND word (DESIGN.md 10.1). Shadows go, ink goes to n-1000, and the
+   deadline computation prints in full rather than collapsing.
+   -webkit-print-color-adjust: exact on the fills only -- a verdict that prints
+   as a white rectangle is a verdict that did not print.                      */
+/* The only place in this file that reads Tier 0 directly, and DESIGN.md 8.6
+   prescribes it by name: on paper there is no theme, so the print rules take
+   the theme-independent ends of the ramp -- n-000 for the sheet, n-1000 for the
+   ink, n-600 for a rule that has to survive a cheap laser printer. */
+@media print {
+  .lg-data,
+  .lg-verdict, .lg-deadline, .lg-ev, .lg-stat, .lg-prc, .lg-tl, .lg-ab {
+    background: var(--n-000) !important;
+    box-shadow: none !important;
+    color: var(--n-1000);
+    break-inside: avoid;
+  }
+  .lg-verdict__banner,
+  .lg-ab__s,
+  .lg-ab__ramp > i,
+  .lg-tl__gap,
+  .lg-tl__cluster,
+  .lg-prc__svg {
+    -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+  }
+  .lg-deadline__calc { background: var(--n-000); border: 1px solid var(--n-600); }
+  .lg-alt { display: block; }
+  .lg-alt > summary { display: none; }
+  .lg-alt > *:not(summary) { display: revert; }
+  .lg-prc__handle, .lg-prc__knob { display: none; }
+}
