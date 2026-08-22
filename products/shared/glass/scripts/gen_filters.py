@@ -155,7 +155,13 @@ for _c in re.findall(r"<!--(.*?)-->", doc, re.S):
     assert "--" not in _c, "XML comments may not contain a double hyphen: " + _c[:120]
 
 import pathlib, sys
-out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "filters.svg")
+# Default to the real destination resolved from THIS script's location, not from
+# the caller's cwd. Running `python3 scripts/gen_filters.py` with no argument used
+# to drop a stray filters.svg wherever you happened to be standing, and a second
+# copy of a generated file is a copy that will drift.
+DEFAULT = pathlib.Path(__file__).resolve().parent.parent / "svg" / "filters.svg"
+out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT
+out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(doc, encoding="utf-8")
 print(f"wrote {out}  ({len(doc)} bytes)")
 for name, bevel, scale in BUCKETS:
