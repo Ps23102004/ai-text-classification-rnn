@@ -26,6 +26,12 @@
 /* ==== page ================================================================ */
 html { font-size: 100%; }
 * { box-sizing: border-box; }
+/* An author `display` on a type selector beats the UA's `[hidden]{display:none}`
+   -- author rules win over UA rules regardless of specificity -- so `.hidden = true`
+   on a <button> that this file also gives `display: inline-flex` does nothing at
+   all, and a morph whose apply() "hides the trigger" silently leaves it on
+   screen. Restate it once, with !important, and the trap is closed. */
+[hidden] { display: none !important; }
 body {
   margin: 0;
   font-family: var(--font-text);

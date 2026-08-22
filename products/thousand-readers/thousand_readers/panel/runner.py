@@ -62,6 +62,7 @@ from thousand_readers.types import (
     PanelResult,
     Persona,
     Read,
+    Reliability,
     RunManifest,
     StatsConfig,
     stable_seed,
@@ -114,6 +115,19 @@ def run_panel(
     """
     started_monotonic = time.monotonic()
     started_at = datetime.now(timezone.utc).isoformat()
+
+    # The run's cache identity (run_id_for) is derived from the GRID, but the
+    # reads actually executed come from the PERSONAS sequence. If the two
+    # disagree, a cache directory whose id says "32 personas" would hold a
+    # 3-persona run, and a later resume with a matching panel would silently
+    # mix grids. Loud failure here is what keeps resume trustworthy.
+    if len(personas) != grid.n_personas:
+        raise ValueError(
+            f"run_panel got {len(personas)} personas but grid.n_personas="
+            f"{grid.n_personas}; the grid describes the run (and names its cache), so "
+            "the two must match exactly. Sample the panel with "
+            "sample_personas(grid.n_personas, grid.panel_seed) or fix the grid."
+        )
 
     entries, dropped = build_read_plan(document, personas, grid, allow_truncate=allow_truncate)
     _guard_variants(document, entries)
@@ -200,7 +214,39 @@ def run_panel(
     )
     sentence_texts = tuple(document.sentences[i].text for i in sentence_indices)
     effects = estimate_effects(matrix, counts, sentence_indices, sentence_texts, stats)
-    reliability = split_half_reliability(matrix, stats)
+
+    # M5's split_half_reliability requires >= 4 personas and >= 3 measured
+    # sentences (two half-panels of >= 2 personas, correlated over a sentence
+    # profile of >= 3 points) and raises below that -- correctly, for direct
+    # callers. A grid this small is still a legal run (the SPEC's own tiny-grid
+    # tests use 3 personas over 1-2 sentences), so the runner does not die: it
+    # reports reliability 0.0 with a method string that says, in plain language,
+    # that the statistic was NOT estimable at this panel size. 0.0 lands in the
+    # report's "unstable: increase repeats or panel size" band, which is exactly
+    # the honest message for a panel too small to check its own stability.
+    n_matrix_personas, n_matrix_sentences = matrix.shape
+    if n_matrix_personas >= 4 and n_matrix_sentences >= 3:
+        reliability = split_half_reliability(matrix, stats)
+    else:
+        logger.warning(
+            "panel too small for split-half reliability (%d personas, %d measured "
+            "sentences; needs >= 4 and >= 3): reporting reliability 0.0 (unstable band), "
+            "not an estimate",
+            n_matrix_personas,
+            n_matrix_sentences,
+        )
+        reliability = Reliability(
+            split_half_r=0.0,
+            spearman_brown=0.0,
+            n_splits=1,
+            method=(
+                "Not estimated: split-half reliability needs at least 4 personas and 3 "
+                "measured sentences to correlate two half-panel sentence profiles; this "
+                f"run has {n_matrix_personas} persona(s) and {n_matrix_sentences} measured "
+                "sentence(s). Reported as 0.0 -- the unstable band -- because a panel this "
+                "small cannot demonstrate its own stability."
+            ),
+        )
 
     # The label call is this run's one piece of free-text model interpretation
     # (SPEC.md section 13); seeding it from both the panel and the stats seed

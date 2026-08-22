@@ -571,11 +571,8 @@
   }
 }
 
-/* The same rung, reached by the kill switch instead of by @supports: dev, the
-   product Settings pane, and the scroll governor all set these. Refraction is
-   dropped for 120ms while a scroll is in flight (DESIGN.md 9.3), and during
-   those 120ms we do NOT buy a second blur pass to replace it -- the point of
-   dropping it was to spend less. */
+/* The same rung, reached by the kill switch instead of by @supports: dev and
+   the product Settings pane both set it. */
 :root[data-glass-refraction="off"] .lg-l2,
 :root[data-glass-refraction="off"] .lg-l3 {
   --lg-rim-pass: blur(var(--lg-rim-blur));
@@ -585,6 +582,26 @@
   padding: var(--lg-rim-band);
   --lg-rim-peak: 0.36;
 }
+
+/* The other half of DESIGN.md 2.5's fallback: a stronger inner bottom shade, so
+   the edge still reads as THICK when it can no longer bend. tokens.css raises
+   --rim-bot-boost to 1.35 inside its `@supports not (backdrop-filter: url())`
+   block, which covers a browser that cannot do it -- but NOT the two runtime
+   paths that reach the same visual state: the kill switch, and the quality
+   governor's medium tier, which empties --lens-* without touching the boost.
+   Restated here for those two, on the surfaces only, so no token is redefined
+   globally. The boost is a shadow alpha: it costs nothing, so unlike the rim
+   blur pass it is applied on all three layers and in the medium tier too.
+
+   The scroll governor's `data-scrolling` is deliberately NOT in this list. It
+   comes and goes on a 120ms timer, and a bottom shade that changed weight
+   every time the user flicked a list would be a flicker, not a depth cue.   */
+:root[data-glass-refraction="off"] .lg-l1,
+:root[data-glass-refraction="off"] .lg-l2,
+:root[data-glass-refraction="off"] .lg-l3,
+:root[data-glass-quality="medium"] .lg-l1,
+:root[data-glass-quality="medium"] .lg-l2,
+:root[data-glass-quality="medium"] .lg-l3 { --rim-bot-boost: 1.35; }
 
 
 /* ==========================================================================
@@ -671,8 +688,10 @@
 }
 
 /* The quality governor's medium tier keeps the material and drops refraction
-   and light tracking (tokens.css pins --light-x/--light-y). Nothing to add
-   here: the static field is still a correct light field, just a still one. */
+   and light tracking (tokens.css pins --light-x/--light-y, and material.js
+   reads the tier and attaches no pointer listener so an inline style cannot
+   beat that pin). It gets the rim-bot boost from section 9 and nothing else:
+   the static field is still a correct light field, just a still one. */
 
 
 /* ==========================================================================

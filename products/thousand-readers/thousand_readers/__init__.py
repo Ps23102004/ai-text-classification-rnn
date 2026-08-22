@@ -28,4 +28,6 @@ from thousand_readers.types import (  # noqa: F401
     StatsConfig,
 )
 
+from thousand_readers.pipeline import run_panel  # noqa: F401  (the one-call entry point)
+
 __version__ = "0.1.0"

@@ -173,7 +173,9 @@ def test_truncation_is_loud(caplog: pytest.LogCaptureFixture, tmp_path) -> None:
     document2 = _two_sentence_document()  # 2 sentences
     ground_truth = _tiny_ground_truth(document2)
     tiny_personas = sample_personas(3, panel_seed=7)
-    tiny_grid = GridConfig(max_sentences=1, ablated_repeats=1, baseline_repeats=2, panel_seed=7)
+    tiny_grid = GridConfig(
+        n_personas=3, max_sentences=1, ablated_repeats=1, baseline_repeats=2, panel_seed=7
+    )
     stats = StatsConfig(bootstrap_n=100, stats_seed=1)
     backend = SimulatedBackend(ground_truth)
     embedder = HashingEmbedder()
@@ -263,7 +265,9 @@ def test_resume_makes_only_missing_calls(tmp_path) -> None:
     document = _two_sentence_document()
     ground_truth = _tiny_ground_truth(document)
     personas = sample_personas(3, panel_seed=99)
-    grid = GridConfig(baseline_repeats=2, ablated_repeats=1, max_sentences=25, panel_seed=99)
+    grid = GridConfig(
+        n_personas=3, baseline_repeats=2, ablated_repeats=1, max_sentences=25, panel_seed=99
+    )
     stats = StatsConfig(bootstrap_n=100, stats_seed=3)
     embedder = HashingEmbedder()
 

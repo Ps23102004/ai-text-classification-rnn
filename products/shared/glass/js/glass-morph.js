@@ -125,6 +125,15 @@ function flip(fromRect, panel, spring, contentSpring, content) {
  * @param {() => void|Promise<void>} apply  the DOM change itself: hide the
  *                           trigger, show the panel. Runs exactly once on every
  *                           path, including the reduced-motion one.
+ *                           GOTCHA: `el.hidden = true` relies on the UA rule
+ *                           `[hidden] { display: none }`, and ANY author
+ *                           `display` on that element beats it -- author rules
+ *                           win over UA rules regardless of specificity. A
+ *                           stylesheet with `button { display: inline-flex }`
+ *                           makes `trigger.hidden = true` a no-op, the trigger
+ *                           stays on screen through the whole transition, and
+ *                           the morph reads as a crossfade. Every product using
+ *                           this should ship `[hidden] { display: none !important }`.
  * @param {object}  [opts]
  * @param {string}  [opts.name='lg-morph']  view-transition-name to share.
  * @param {'snappy'|'smooth'|'bouncy'|'exit'} [opts.spring='smooth']  box curve.
