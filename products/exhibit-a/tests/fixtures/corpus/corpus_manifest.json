@@ -1,0 +1,38 @@
+{
+  "generator": {
+    "seed": 20250821,
+    "version": "1.0.0"
+  },
+  "total_events": 2026,
+  "events_by_file": {
+    "email/archive.mbox": 409,
+    "photos/IMG_1247.jpg": 1,
+    "photos/IMG_2101.jpg": 1,
+    "photos/IMG_4415.jpg": 1,
+    "photos/IMG_5233.jpg": 1,
+    "sms/sms_export.csv": 545,
+    "whatsapp/landlord-dale/_chat.txt": 109,
+    "whatsapp/sharma-fam.txt": 959
+  },
+  "span_utc": {
+    "first": "2022-09-05T12:30:00+00:00",
+    "last": "2025-08-10T19:47:00+00:00"
+  },
+  "coverage_gap": {
+    "start_date": "2023-11-12",
+    "end_date": "2024-03-18"
+  },
+  "relevant_count": 43,
+  "incident_count": 9,
+  "hard_negative_count": 35,
+  "file_sha256": {
+    "email/archive.mbox": "eeda8d1e0c01f2eba63f429b1d78f84e57475fd5bd8b1fa90a6a007ecd2bbc82",
+    "photos/IMG_1247.jpg": "c786a7fead7d10e0c07e3339fcaeb33bde0ec3e026b23bcf931a4ec5de4547ce",
+    "photos/IMG_2101.jpg": "692885221b7f97b7a75c328ee28c03c674a13a86d24220d650c7117796235a53",
+    "photos/IMG_4415.jpg": "7c6ccd5ea3eac9927bfba69fdd0e78b694c85656a265a660d8a7a154eb04af3b",
+    "photos/IMG_5233.jpg": "2a6a62dc8d2202227fd879ac260e570b2ac2b800d58a073afbb3fe3c8b56a33f",
+    "sms/sms_export.csv": "53a2b8daf3a1deea2df576e26bca5061bb7ffb6924db54a315a7f46f3f4c8d38",
+    "whatsapp/landlord-dale/_chat.txt": "289545cf349a0a934a13c48bcbee907a6a37b750944b9770e92af7bef99cbc54",
+    "whatsapp/sharma-fam.txt": "47f03ce5036f0aa009f01321094de06ab9a1ca2f1c166d4b6f01bd0626bcbfee"
+  }
+}
