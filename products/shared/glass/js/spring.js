@@ -454,16 +454,16 @@ async function cliCheck() {
   process.exit(bad ? 1 : 0);
 }
 
-function cliTable(springs) {
+/** @param {Array} rows  built springs, in the order to print them. */
+function cliTable(rows) {
   const h = ['name', 'w0(rad/s)', 'zeta', 'f(Hz)', 'overshoot', 'settle(ms)', 'stops', 'max err'];
   console.log(
     h[0].padEnd(8) + h[1].padStart(10) + h[2].padStart(8) + h[3].padStart(8) +
     h[4].padStart(11) + h[5].padStart(11) + h[6].padStart(7) + h[7].padStart(10)
   );
-  for (const name of SPRING_ORDER) {
-    const s = springs[name];
+  for (const s of rows) {
     console.log(
-      s.name.padEnd(8) +
+      String(s.name ?? 'custom').padEnd(8) +
       s.omega0.toFixed(3).padStart(10) +
       s.zeta.toFixed(4).padStart(8) +
       s.frequencyHz.toFixed(3).padStart(8) +
@@ -485,11 +485,11 @@ if (isMain) {
       name: kv.name ?? 'custom',
       mass: Number(kv.m ?? 1), stiffness: Number(kv.k), damping: Number(kv.c)
     });
-    cliTable({ [s.name]: s });
+    cliTable([s]);
     console.log('\n' + s.css);
   } else {
     const springs = generateAll();
-    cliTable(springs);
+    cliTable(SPRING_ORDER.map(n => springs[n]));
     if (args.includes('--css')) {
       console.log('\n:root {\n' + toCSSBlock(springs) + '\n}');
     } else {

@@ -4,9 +4,8 @@
 
    The three depth layers of DESIGN.md 1, the refraction chain of 2, the
    specular highlight of 3, and the text scrim of 1.5. Everything here is
-   composed out of tokens.css. There is not a single literal colour, radius,
-   blur or duration in this file that is not quoted verbatim from DESIGN.md
-   with its section number next to it.
+   composed out of tokens.css. Every literal that remains carries either the
+   DESIGN.md section it is quoted from or the derivation that produced it.
 
    Load order:  tokens.css -> base.css -> material.css -> components.css
 
@@ -204,7 +203,26 @@
    the floor, and 0.55 was chosen for look. Measured worst case 13.92:1.
    sigma 6 is about half the cap height of 17px body text: counters fill in and
    glyph identity dies while the page's colour field survives, which is what
-   makes it read as glass over a page rather than as an opaque card.        */
+   makes it read as glass over a page rather than as an opaque card.
+
+   "ONLY" IS LOAD-BEARING, AND IT IS THE ONE WAY TO BREAK THIS FILE.
+   L1's alpha was solved against --bg-app and nothing else, so it has no
+   headroom for arbitrary content. Put an L1 over a photo, a dark hero, or a
+   scanned letter and it fails, silently and immediately. Measured, rendered
+   pixels, this surface over a pure backdrop at each extreme:
+
+       L1 light over #000    primary 6.41:1     secondary 2.37:1   FAIL
+       L1 dark  over #FFF    primary 4.05:1     secondary 1.88:1   FAIL
+       L2 light over #000    primary 9.31:1     secondary 7.09:1   ok
+       L2 dark  over #FFF    primary 7.74:1     secondary 5.28:1   ok
+
+   There is no CSS that can detect this: a stylesheet cannot read the pixels
+   behind an element. The remedy is not a fix here, it is using the right
+   layer. A surface over arbitrary content is L2 by definition -- that is what
+   L2's derived alpha is FOR. DESIGN.md 11.2's glass-verify.js is the automated
+   catch; this note is the manual one.
+   (The text scrim recovers primary ink -- 6.41 becomes 8.86, 4.05 becomes 7.74
+   -- but not secondary, because L1 correctly keeps the uncompressed ramp.)  */
 .lg-l1 {
   border-radius: var(--r-3);
   --r-outer: var(--r-3);
@@ -316,6 +334,20 @@
    its own radius maths. A conic gradient's 0% sits at its `from` angle, so the
    peak is at 0% and the falloff runs out both ways; 1 turn = 360deg, so
    10deg = 2.78%.
+
+   KNOWN LIMIT, INHERITED FROM THE MODEL AND MEASURED
+   "the outward normal at perimeter angle theta is approximately theta" holds
+   for a squarish box and degrades with aspect ratio. On a 1270x56 toolbar the
+   conic puts the whole lobe where the ray at the light's angle crosses the
+   perimeter -- one bright patch partway along the top edge -- rather than
+   lighting the whole top edge, whose normal points at the light everywhere.
+   Measured on a full-width bar with the light at (0.14, 0.05): peak at x=635
+   of 1270, and the ends at Δ>50deg where I(theta) is 0. It reads as a light
+   sweeping the bar, which is not wrong, but it is not what the model claims.
+   Fixing it properly needs a per-element normal field, i.e. per-element
+   geometry in JS every frame, which is the exact cost DESIGN.md 3.3 designed
+   the viewport-space field to avoid. Left as specified, recorded here so the
+   next person does not think it is a bug in the stop list.
    ========================================================================== */
 
 .lg-l1::before,

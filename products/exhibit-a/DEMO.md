@@ -17,8 +17,9 @@ Two things to know before reading it:
   heuristic, NOT a language model -- the transcript says so itself. Its
   precision is honest and mediocre (0.41): it selects 140 messages to be
   sure of catching the ~76 it estimates are relevant. A real local LLM via
-  `--backend ollama` judges far more precisely. The plumbing, statistics,
-  hashing and verification below are exactly the production path.
+  `--backend ollama` should judge far more precisely. The plumbing,
+  statistics, hashing and verification below are exactly the production
+  path.
 - In real use a human hand-labels the 40 calibration messages
   interactively. The demo labels them from the corpus's bundled answer key
   so it can run unattended, and prints that disclosure.
