@@ -91,13 +91,28 @@ function lensStops(bevel) {
 function lensMapURI(bevel) {
   const s = lensStops(bevel);
   const off = (o) => String(+o.toFixed(4));
-  const gx = s.map(([o, b]) => `<stop offset='${off(o)}' stop-color='rgb(${b},128,128)'/>`).join('');
-  const gy = s.map(([o, b]) => `<stop offset='${off(o)}' stop-color='rgb(128,${b},128)'/>`).join('');
+  // The unused channels of each ramp, and the base, must be 255 -- NOT 128.
+  //
+  // multiply is a*b/255 per channel, so a 128 base multiplied by a 128 ramp
+  // gives 64, and the second ramp halves it again to 32. The map's neutral
+  // then sits at 32 instead of 128, and since feDisplacementMap reads
+  // (channel/255 - 0.5) as the offset, EVERY pixel comes out displaced in one
+  // direction: the pane slides its backdrop sideways instead of bending it at
+  // the rim. Measured before this fix: centre R=G=32, and the whole x range
+  // compressed into 3..62 -- entirely below neutral.
+  //
+  // With 255 in the unused channels, multiply is an identity there, so R is
+  // carried by the x ramp alone and G by the y ramp alone. Measured after:
+  // centre R=G=128 exactly, left R=246, right R=9 -- symmetric about neutral,
+  // zero displacement at the centre, opposite bend at each edge. B is 255 and
+  // ignored; feDisplacementMap uses R for x and G for y.
+  const gx = s.map(([o, b]) => `<stop offset='${off(o)}' stop-color='rgb(${b},255,255)'/>`).join('');
+  const gy = s.map(([o, b]) => `<stop offset='${off(o)}' stop-color='rgb(255,${b},255)'/>`).join('');
   const svg =
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'>" +
     `<defs><linearGradient id='x' x1='0' y1='0' x2='1' y2='0'>${gx}</linearGradient>` +
     `<linearGradient id='y' x1='0' y1='0' x2='0' y2='1'>${gy}</linearGradient></defs>` +
-    "<rect width='100' height='100' fill='rgb(128,128,128)'/>" +
+    "<rect width='100' height='100' fill='rgb(255,255,255)'/>" +
     "<rect width='100' height='100' fill='url(#x)' style='mix-blend-mode:multiply'/>" +
     "<rect width='100' height='100' fill='url(#y)' style='mix-blend-mode:multiply'/></svg>";
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);

@@ -43,15 +43,30 @@ def map_datauri(bevel):
     it to whatever box the filter is applied to, so one URI serves every element size.
     """
     st = stops(bevel)
-    gx = "".join(f"<stop offset='{fmt_off(o)}' stop-color='rgb({b},128,128)'/>" for o, b in st)
-    gy = "".join(f"<stop offset='{fmt_off(o)}' stop-color='rgb(128,{b},128)'/>" for o, b in st)
+    # The unused channels of each ramp, and the base, are 255 -- NOT 128.
+    #
+    # multiply is a*b/255 per channel, so a 128 base multiplied by a 128 ramp
+    # gives 64, and the second ramp halves it again to 32. The neutral of the
+    # map then sits at 32 rather than 128, and because feDisplacementMap reads
+    # (channel/255 - 0.5) as the offset, every pixel ends up displaced the same
+    # way: the pane slides its backdrop sideways instead of bending it at the
+    # rim. Measured before this fix: centre R=G=32, x range squeezed into
+    # 3..62, all of it below neutral.
+    #
+    # With 255 in the unused channels multiply is an identity there, so R is
+    # carried by the x ramp alone and G by the y ramp alone. Measured after:
+    # centre R=G=128 exactly, left R=246, right R=9 -- symmetric about neutral,
+    # no displacement at the centre, opposite bend at each edge. B stays 255
+    # and is ignored; feDisplacementMap reads R for x and G for y.
+    gx = "".join(f"<stop offset='{fmt_off(o)}' stop-color='rgb({b},255,255)'/>" for o, b in st)
+    gy = "".join(f"<stop offset='{fmt_off(o)}' stop-color='rgb(255,{b},255)'/>" for o, b in st)
     svg = (
         "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'>"
         "<defs>"
         f"<linearGradient id='x' x1='0' y1='0' x2='1' y2='0'>{gx}</linearGradient>"
         f"<linearGradient id='y' x1='0' y1='0' x2='0' y2='1'>{gy}</linearGradient>"
         "</defs>"
-        "<rect width='100' height='100' fill='rgb(128,128,128)'/>"
+        "<rect width='100' height='100' fill='rgb(255,255,255)'/>"
         "<rect width='100' height='100' fill='url(#x)' style='mix-blend-mode:multiply'/>"
         "<rect width='100' height='100' fill='url(#y)' style='mix-blend-mode:multiply'/>"
         "</svg>"
